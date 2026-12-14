@@ -252,6 +252,22 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .guide h3{margin:6px 0 8px;font-size:20px}.guide p{margin:0;line-height:1.6}
 .gDots{display:flex;gap:6px;margin-bottom:10px}.gDots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.gDots i.on{background:var(--accent);width:22px;border-radius:4px}
 @media(max-width:700px){.weekSum{grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:6px}.ws{padding:7px 9px;border-radius:12px}.ws b{font-size:16px}.ws small{font-size:10.5px}}
+.stockForm{grid-template-columns:2fr 1fr 1fr 1fr auto;align-items:end}
+table.stockT{width:100%;border-collapse:collapse}
+.stockT th,.stockT td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.stockT th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;background:var(--soft)}
+.stockT .n{text-align:right}
+.stockT tr.out td:first-child b{color:var(--warn)}
+.stockT tr.out td:first-child b::after{content:' · out of stock';font-weight:500;font-size:12px}
+.qtyBox{display:inline-flex;align-items:center;gap:4px}
+.qtyBox input{width:64px;text-align:center;padding:6px}
+.qb{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;font-weight:700;cursor:pointer}
+.qb:active{background:var(--accent-soft)}
+.stockT input.money{width:90px;text-align:right;padding:6px}
+@media(max-width:700px){.stockForm{grid-template-columns:1fr 1fr}.stockForm>div:first-child,.stockForm>div:last-child{grid-column:1/-1}.stockT .d{display:none}#skFind{width:100%!important}.qb{width:40px;height:40px}}
+.msgPrev{white-space:pre-wrap;font:13px/1.5 inherit;font-family:inherit;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0;max-height:40vh;overflow:auto}
+.sentTag{font-size:13px;color:var(--walk);font-weight:700}
+@media(max-width:440px){.qtyBox{gap:2px}.qtyBox input{width:42px;padding:6px 2px}.qb{width:34px;height:38px}.stockT th,.stockT td{padding:8px 5px}.stockT td:first-child{word-break:break-word}.stockT .iconBtn{min-width:26px;min-height:30px;padding:2px}.stockT th{font-size:10.5px}}
 .pillx{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--warn-soft);color:var(--warn)}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;font-weight:600;z-index:60}
 .toast.show{opacity:1}
@@ -275,7 +291,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
     <button data-t="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>Report</span></button>
     <button data-t="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Hours<span class="lg"> &amp; week</span></span></button>
     <button data-t="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></svg><span>Team<span class="lg"> &amp; shifts</span></span></button>
-    <button data-t="setup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button>
+    <button data-t="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>Stock</span></button><button data-t="setup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button>
   </nav>
 </div></header>
 
@@ -343,7 +359,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
   <div class="weekbar"><div class="btns"><button class="btn ghost sm" id="prevWk2" aria-label="Previous week">‹</button><h2 id="weekTitle2"></h2><button class="btn ghost sm" id="nextWk2" aria-label="Next week">›</button></div>
     <div class="btns"><button class="btn" id="exportCsv">Download hours for payroll (CSV)</button><button class="btn ghost" id="shareAll">Copy rota for group chat</button></div><p class="privNote">🔒 Payroll files include pay and sick days. Save them somewhere private, send them only to whoever runs payroll, and delete old copies from Downloads.</p></div>
   <div class="card"><h2>Hours this week</h2><p class="sub">From the rota, including any times you adjusted. When you change someone's shifts, they're flagged here so you can send them the update in one tap.</p>
-    <p class="note" id="pendingNote" style="font-weight:600;color:var(--accent)"></p>
+    <p class="note" id="pendingNote" style="font-weight:600;color:var(--accent)"></p><div id="msgAllWrap"></div>
     <div class="tablewrap"><table class="t" id="hoursTable"></table></div></div>
   <div class="card"><h2>Nights this week</h2><div class="kpis" id="weekStats" style="margin-bottom:14px"></div>
     <div class="tablewrap"><table class="t"><thead><tr><th>Date</th><th class="n">Walk-ins</th><th class="n">Pre-booked</th><th class="n">Tickets</th><th class="n">Incidents</th></tr></thead><tbody id="nightRows"></tbody></table></div></div>
@@ -367,6 +383,18 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
       <div class="row"><div><label class="f" for="rName">New role</label><input id="rName" placeholder="e.g. Skate hire" enterkeyhint="done"></div><div><button class="btn" id="addRole" style="width:100%">Add role</button></div></div>
       <div id="roleList" style="margin-top:12px"></div>
     </div>
+  </div>
+</section>
+
+<!-- STOCK -->
+<section id="stock" class="hide">
+  <div class="card"><h2>Stock</h2><p class="sub">A simple stock list for the shop. Add each item and how many you have, then update the numbers when you count or restock. Cost and price are optional. Sales tracking and till balancing are coming later.</p>
+    <div class="row stockForm"><div><label class="f" for="skName">Item</label><input id="skName" placeholder="e.g. Hot chocolate" enterkeyhint="next"></div><div><label class="f" for="skQty">Quantity</label><input id="skQty" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></div><div><label class="f" for="skCost">Cost each (€)</label><input id="skCost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Optional"></div><div><label class="f" for="skPrice">Price each (€)</label><input id="skPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Optional"></div><div><button class="btn" id="skAdd" style="width:100%">Add item</button></div></div>
+  </div>
+  <div class="weekSum" id="skSum"></div>
+  <div class="card"><div class="btns" style="justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">In stock</h2><span class="btns"><input id="skFind" placeholder="Search items" style="width:170px"><button class="btn ghost sm" id="skExport">Download spreadsheet (CSV)</button></span></div>
+    <div class="gridwrap"><table class="stockT" id="skTable"></table></div>
+    <p class="note" id="skCounted" style="margin:10px 0 0"></p>
   </div>
 </section>
 
@@ -460,7 +488,7 @@ const sel={staff:new Set(),days:new Set()};
 // ---------- tabs ----------
 function showTab(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
   document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hide',s.id!==t));
-  ({rota:renderRota,tonight:loadNight,report:buildReport,week:renderWeek,team:renderTeam})[t]?.();}
+  ({rota:renderRota,tonight:loadNight,report:buildReport,week:renderWeek,team:renderTeam,stock:renderStock})[t]?.();}
 $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)showTab(b.dataset.t)};
 
 // ---------- rota ----------
@@ -486,6 +514,19 @@ function openCustom(){$('modalHost').innerHTML=`<div class="modalBack" id="mb"><
 
 
 function cellSig(sid,d){return shiftsOn(sid,d).map(s=>(s.sick?'S':'')+s.start+'-'+s.end).join(',')}
+function pendingPeople(days){return db.staff.filter(p=>{const t=personWeekText(p,days),s=(db.sent||{})[p.id+'|'+week];return s!==t&&(s||days.some(d=>shiftsOn(p.id,d).length))})}
+function openMsgQueue(ids,i){const days=weekDays(week);ids=ids.filter(id=>staffById(id));if(i>=ids.length){closeModal();refreshAll();if(!$('week').classList.contains('hide'))renderWeek();toast('All done. Everyone on the list has been messaged');return}
+  const p=staffById(ids[i]),txt=personWeekText(p,days),key=p.id+'|'+week,sent=(db.sent||{})[key]===txt,first=p.name.split(' ')[0];
+  const wa=p.phone?`<a class="btn ${p.contact==='text'?'ghost':''}" id="mqWa" href="${esc(waLink(p.phone,txt))}" target="_blank" rel="noopener">WhatsApp ${esc(first)}</a>`:'',sms=p.phone?`<a class="btn ${p.contact==='text'?'':'ghost'}" id="mqSms" href="${esc(smsLink(p.phone,txt))}">Text ${esc(first)}</a>`:'';
+  $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><small class="note">Message ${i+1} of ${ids.length}</small><h3 style="margin:4px 0 8px">${esc(p.name)}${sent?' <span class="sentTag">Sent ✓</span>':''}</h3>
+  <pre class="msgPrev">${esc(txt)}</pre>
+  ${p.phone?`<div class="btns" style="margin-top:12px">${p.contact==='text'?sms+wa:wa+sms}</div><p class="note" style="margin:8px 0 0">Your messaging app opens with this typed in. Press send there, then come back here.</p>`:`<p class="note">${esc(first)} has no mobile saved.</p><button class="btn ghost" id="mqAdd">+ Add ${esc(first)}'s mobile</button>`}
+  <div class="btns" style="margin-top:14px;justify-content:space-between"><span class="btns">${i>0?'<button class="btn ghost sm" id="mqBack">Back</button>':''}<button class="btn ${sent?'':'ghost '}sm" id="mqNext">${i<ids.length-1?(sent?'Next person':'Skip'):(sent?'Finish':'Skip and finish')}</button></span><button class="btn ghost sm" id="mCancel">Stop</button></div></div></div>`;
+  const markSent=()=>{db.sent=db.sent||{};db.sent[key]=txt;save();setTimeout(()=>openMsgQueue(ids,i),600)};
+  if($('mqWa'))$('mqWa').addEventListener('click',markSent);if($('mqSms'))$('mqSms').addEventListener('click',markSent);
+  if($('mqAdd'))$('mqAdd').onclick=()=>{closeModal();openPersonEditor(p.id);setTimeout(()=>{const f=$('pf_phone');if(f)f.focus()},60)};
+  if($('mqBack'))$('mqBack').onclick=()=>openMsgQueue(ids,i-1);$('mqNext').onclick=()=>openMsgQueue(ids,i+1);
+  $('mCancel').onclick=()=>{closeModal();refreshAll();if(!$('week').classList.contains('hide'))renderWeek()};$('mb').onclick=e=>{if(e.target.id==='mb')$('mCancel').click()}}
 function needUpdate(w){const pub=(db.published||{})[w];if(!pub)return[];const days=weekDays(w);
   return db.staff.filter(p=>days.some(d=>(pub.snap[p.id+'|'+d]??'')!==cellSig(p.id,d))&&(db.sent||{})[p.id+'|'+w]!==personWeekText(p,days))}
 function remind(msg,undo){const n=needUpdate(week);if(!n.length){toast(msg,undo);return}
@@ -530,7 +571,7 @@ function renderRota(){
     const when=new Date(pub.at).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     $('pubBar').className='pubBar'+(nCh?' warn':'');
     const need=needUpdate(week);
-    $('pubBar').innerHTML=nCh?`<span><b>${nCh} ${nCh===1?'change':'changes'} since you published</b> on ${esc(when)}. Changed days are outlined. ${need.length?`<br><b>Still to send:</b> ${need.map(p=>esc(p.name)).join(', ')}.`:'Everyone affected has been sent their update.'}</span><span class="btns">${need.length?'<button class="btn sm" id="goSend">Send updates</button>':''}<button class="btn ${need.length?'ghost ':''}sm" id="pubBtn">Republish</button></span>`:`<span>Published ${esc(when)}. No changes since.</span><button class="btn ghost sm" id="pubBtn">Republish</button>`}
+    $('pubBar').innerHTML=nCh?`<span><b>${nCh} ${nCh===1?'change':'changes'} since you published</b> on ${esc(when)}. Changed days are outlined. ${need.length?`<br><b>Still to send:</b> ${need.map(p=>esc(p.name)).join(', ')}.`:'Everyone affected has been sent their update.'}</span><span class="btns">${need.length?'<button class="btn sm" id="msgAffected">Message everyone affected</button>':''}<button class="btn ${need.length?'ghost ':''}sm" id="pubBtn">Republish</button></span>`:`<span>Published ${esc(when)}. No changes since.</span><button class="btn ghost sm" id="pubBtn">Republish</button>`}
   const ph=phone(),cols=ph?[mDay]:days;
   let h='<thead>';
   if(ph)h+=`<tr><th colspan="3"><div class="dayStrip">${days.map(d=>{const dt=parse(d);return`<button data-mday="${d}" class="${d===mDay?'on':''} ${d===t?'isToday':''}"><small>${dt.toLocaleDateString('en-IE',{weekday:'short'})}</small><b>${dt.getDate()}</b><input type="checkbox" data-selday="${d}" ${sel.days.has(d)?'checked':''} aria-label="Tick ${esc(short(d))} for bulk"></button>`}).join('')}</div></th></tr>`;
@@ -557,11 +598,12 @@ function renderWeekSum(days){let hrsT=0,cost=0,shifts=0,sick=0,noRate=0,short=0;
     (noRate&&db.staff.length?`<p class="note wsNote">${cost?'Wage cost leaves out':'Wage cost shows once hourly rates are added.'} ${cost?noRate+' '+(noRate===1?'person':'people')+' with no hourly rate.':''} Tap a name to add a rate.</p>`:'')}
 $('pubBar').addEventListener('click',e=>{
   if(e.target.id==='goSend'){showTab('week');return}
+  if(e.target.id==='msgAffected'){openMsgQueue(needUpdate(week).map(p=>p.id),0);return}
   if(e.target.id!=='pubBtn')return;const need=needUpdate(week);
   if(!need.length){publishWeek();return}
   $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Send the updates first?</h3><p class="note">${need.length===1?'This person hasn\'t':'These people haven\'t'} been sent their changed shifts yet:</p><p style="font-weight:600;margin:6px 0 0">${need.map(p=>esc(p.name)).join(', ')}</p><p class="note">If you republish now, the changes stop being highlighted, so it's easy to forget who still needs telling.</p>
-  <div class="btns" style="margin-top:14px"><button class="btn" id="rpSend">Send updates</button><button class="btn ghost" id="rpAnyway">Republish anyway</button><button class="btn ghost" id="mCancel">Cancel</button></div></div></div>`;
-  $('rpSend').onclick=()=>{closeModal();showTab('week')};$('rpAnyway').onclick=()=>{closeModal();publishWeek()};$('mCancel').onclick=closeModal;$('mb').onclick=ev=>{if(ev.target.id==='mb')closeModal()}});
+  <div class="btns" style="margin-top:14px"><button class="btn" id="rpSend">Message them now</button><button class="btn ghost" id="rpAnyway">Republish anyway</button><button class="btn ghost" id="mCancel">Cancel</button></div></div></div>`;
+  $('rpSend').onclick=()=>openMsgQueue(need.map(p=>p.id),0);$('rpAnyway').onclick=()=>{closeModal();publishWeek()};$('mCancel').onclick=closeModal;$('mb').onclick=ev=>{if(ev.target.id==='mb')closeModal()}});
 $('rotaGrid').addEventListener('click',e=>{
   if(e.target.matches('input[type=checkbox]'))return;
   const md=e.target.closest('[data-mday]');if(md){mDay=md.dataset.mday;renderRota();return}
@@ -722,10 +764,44 @@ function renderWeek(){const days=weekDays(week);
   const wages=db.staff.reduce((a,p)=>a+(p.rate?days.reduce((x,d)=>x+shiftsOn(p.id,d).reduce((y,s)=>y+wh(s),0),0)*p.rate:0),0);
   $('hoursTable').innerHTML=db.staff.length?`<thead><tr><th>Name</th>${days.map(d=>`<th class="n d">${esc(short(d))}</th>`).join('')}<th class="n">Total</th><th class="n d">Wages</th><th class="n">Send their week</th></tr></thead><tbody>${body}<tr><td><b>Everyone</b></td>${days.map(()=>'<td class="d"></td>').join('')}<td class="n"><b>${fmt(all)}</b></td><td class="n d"><b>${wages?'€'+wages.toFixed(2):'–'}</b></td><td></td></tr></tbody>`:'<tbody><tr><td class="empty">Add your team to see hours.</td></tr></tbody>';
   const pending=db.staff.filter(p=>{const t=personWeekText(p,days),s=(db.sent||{})[p.id+'|'+week];return s!==t&&(s||days.some(d=>shiftsOn(p.id,d).length))}).length;
+  const pl=pendingPeople(days);$('msgAllWrap').innerHTML=pl.length?`<button class="btn" id="msgAll" style="margin:4px 0 10px">Message everyone who needs it (${pl.length})</button>`:'';if(pl.length)$('msgAll').onclick=()=>openMsgQueue(pl.map(p=>p.id),0);
   $('pendingNote').textContent=pending?`${pending} ${pending===1?'person needs':'people need'} their rota sent or updated. Tap WhatsApp or Text next to each name.`:'Everyone is up to date.';
   let walk=0,booked=0,tix=0,take=0,inc=0;days.forEach(d=>{const n=db.nights[d];if(n){walk+=+n.walk||0;booked+=+n.booked||0;tix+=+n.tix||0;take+=+n.take||0;inc+=lines(n.inc).length}});
   $('weekStats').innerHTML=[['Walk-ins',walk],['Pre-booked',booked],['Walk-in share',pct(walk,booked)+'%'],['Tickets sold',tix],['Takings','€'+fmt(take)],['Incidents',inc],['Staff hours',fmt(all)]].map(([k,v])=>`<div class="kpi"><small>${k}</small><b>${v}</b></div>`).join('');
   $('nightRows').innerHTML=days.map(d=>{const n=db.nights[d]||{};return`<tr><td>${esc(short(d))}</td><td class="n">${n.walk||'–'}</td><td class="n">${n.booked||'–'}</td><td class="n">${n.tix||'–'}</td><td class="n">${lines(n.inc).length}</td></tr>`}).join('')}
+// ---------- stock ----------
+const eur=n=>'€'+(+n||0).toLocaleString('en-IE',{minimumFractionDigits:2,maximumFractionDigits:2});
+function stockList(){if(!Array.isArray(db.stock))db.stock=[];return db.stock}
+function renderStock(){const all=stockList().slice().sort((a,b)=>a.name.localeCompare(b.name)),q=($('skFind').value||'').trim().toLowerCase(),list=q?all.filter(i=>i.name.toLowerCase().includes(q)):all;
+  let units=0,vc=0,vp=0,low=0;all.forEach(i=>{units+=+i.qty||0;vc+=(+i.qty||0)*(+i.cost||0);vp+=(+i.qty||0)*(+i.price||0);if((+i.qty||0)===0)low++});
+  const tile=(l,v,c='')=>`<div class="ws ${c}"><small>${l}</small><b>${v}</b></div>`;
+  $('skSum').innerHTML=tile('Items',all.length)+tile('Units in stock',units)+tile('Value at cost',vc?eur(vc):'–')+tile('Value at price',vp?eur(vp):'–')+tile('Out of stock',low,low?'warnT':'');
+  $('skTable').innerHTML=all.length?`<thead><tr><th>Item</th><th class="n">In stock</th><th class="n d">Cost each</th><th class="n d">Price each</th><th class="n">Value</th><th></th></tr></thead><tbody>${list.map(i=>`<tr class="${(+i.qty||0)===0?'out':''}"><td><b>${esc(i.name)}</b></td>
+    <td class="n"><span class="qtyBox"><button class="qb" data-skdec="${i.id}" aria-label="One less ${esc(i.name)}">−</button><input type="number" min="0" step="1" inputmode="numeric" value="${+i.qty||0}" data-skqty="${i.id}" aria-label="Quantity of ${esc(i.name)}"><button class="qb" data-skinc="${i.id}" aria-label="One more ${esc(i.name)}">+</button></span></td>
+    <td class="n d"><input class="money" type="number" min="0" step="0.01" inputmode="decimal" value="${i.cost??''}" placeholder="–" data-skcost="${i.id}" aria-label="Cost each of ${esc(i.name)}"></td>
+    <td class="n d"><input class="money" type="number" min="0" step="0.01" inputmode="decimal" value="${i.price??''}" placeholder="–" data-skprice="${i.id}" aria-label="Price each of ${esc(i.name)}"></td>
+    <td class="n">${i.cost!==''&&i.cost!=null?eur((+i.qty||0)*(+i.cost||0)):'–'}</td>
+    <td class="n"><button class="iconBtn" data-skdel="${i.id}" title="Remove ${esc(i.name)}" aria-label="Remove ${esc(i.name)}">✕</button></td></tr>`).join('')||`<tr><td colspan="6" class="empty">No items match "${esc(q)}".</td></tr>`}</tbody>`:'<tbody><tr><td class="empty">No stock yet. Add your first item above.</td></tr></tbody>';
+  $('skCounted').textContent=db.stockUpdated?'Last updated: '+new Date(db.stockUpdated).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}
+function stockTouched(){db.stockUpdated=new Date().toISOString();save()}
+function addStock(){const name=$('skName').value.trim();if(!name){toast('Type the item name first');$('skName').focus();return}
+  if(stockList().some(i=>i.name.toLowerCase()===name.toLowerCase())){toast(name+' is already on the list. Change its number below');return}
+  const num=v=>v===''?'':Math.max(0,+v||0);mark();
+  stockList().push({id:uid(),name,qty:Math.max(0,Math.round(+$('skQty').value||0)),cost:num($('skCost').value),price:num($('skPrice').value)});stockTouched();
+  ['skName','skQty','skCost','skPrice'].forEach(k=>$(k).value='');$('skName').focus();renderStock();toast(name+' added',true)}
+$('skAdd').onclick=addStock;['skName','skQty','skCost','skPrice'].forEach((k,ix,arr)=>$(k).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ix<arr.length-1?$(arr[ix+1]).focus():addStock()}});
+$('skFind').oninput=renderStock;
+$('skTable').addEventListener('click',e=>{const t=e.target,f=id=>stockList().find(i=>i.id===id);
+  if(t.dataset.skinc||t.dataset.skdec){const it=f(t.dataset.skinc||t.dataset.skdec);if(!it)return;it.qty=Math.max(0,(+it.qty||0)+(t.dataset.skinc?1:-1));stockTouched();renderStock();return}
+  if(t.dataset.skdel){const it=f(t.dataset.skdel);if(!it)return;mark();db.stock=stockList().filter(i=>i!==it);stockTouched();renderStock();toast(it.name+' removed',true)}});
+$('skTable').addEventListener('change',e=>{const t=e.target,id=t.dataset.skqty||t.dataset.skcost||t.dataset.skprice;if(!id)return;const it=stockList().find(i=>i.id===id);if(!it)return;
+  if(t.dataset.skqty)it.qty=Math.max(0,Math.round(+t.value||0));else{const k=t.dataset.skcost?'cost':'price';it[k]=t.value===''?'':Math.max(0,+t.value||0)}stockTouched();renderStock()});
+$('skExport').onclick=()=>{const all=stockList().slice().sort((a,b)=>a.name.localeCompare(b.name));if(!all.length){toast('Add some stock first');return}
+  const cell=v=>{let t=String(v);if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`},m=n=>n===''||n==null?'':(+n).toFixed(2);
+  const rows=[[`Stock list${db.settings.venue?', '+db.settings.venue:''}, ${new Date().toLocaleDateString('en-IE')}`],[],['Item','Quantity','Cost each (€)','Price each (€)','Value at cost (€)','Value at price (€)']];let u=0,vc=0,vp=0;
+  all.forEach(i=>{const q=+i.qty||0;u+=q;const c=i.cost===''||i.cost==null?'':q*i.cost,pr=i.price===''||i.price==null?'':q*i.price;if(c!=='')vc+=c;if(pr!=='')vp+=pr;rows.push([i.name,q,m(i.cost),m(i.price),m(c),m(pr)])});
+  rows.push(['Total',u,'','',vc?m(vc):'',vp?m(vp):'']);
+  download(`Stock ${today()}.csv`,'\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv');setTimeout(()=>longToast('Stock list downloaded. It opens in Excel or Google Sheets'),300)};
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
 function longToast(m){toast(m);clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),5000)}
 $('exportCsv').onclick=()=>{setTimeout(()=>longToast('🔒 Payroll file downloaded. Keep it somewhere private.'),300);const days=weekDays(week);const ie=d=>d.split('-').reverse().join('/');const money=n=>n.toFixed(2);
