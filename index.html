@@ -237,6 +237,21 @@ ol.steps{margin:0;padding-left:20px;color:var(--muted);font-size:14px;line-heigh
 .splitBox b{display:block;font-size:14px}
 a.btn{text-decoration:none;display:inline-flex;align-items:center}
 @media(max-width:420px){.rota td.name{min-width:0;width:112px;max-width:112px}.rota td.name .av{display:none}.rota td.name .person{padding:2px;gap:4px}.rota th.day{min-width:100px}.rota td.name{width:134px;max-width:134px}}
+.weekSum{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:14px}
+.ws{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow)}
+.ws small{display:block;color:var(--muted);font-size:12px;font-weight:600}
+.ws b{font-size:20px;font-variant-numeric:tabular-nums}
+.ws.warnT b{color:var(--warn)}.ws.okT b{color:var(--walk)}
+.wsNote{grid-column:1/-1;margin:0}
+.backupTip{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--warn-soft);border:1px solid var(--warn);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14px}
+.backupTip>span:first-child{flex:1 1 260px}
+.rota tfoot td{background:var(--soft);vertical-align:top}
+.coverLbl small{display:block;color:var(--muted);font-size:11px}
+.cv{display:block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;margin:2px 0;white-space:nowrap}
+.cv.ok{color:var(--walk);background:var(--walk-soft)}.cv.short{color:var(--warn);background:var(--warn-soft)}
+.guide h3{margin:6px 0 8px;font-size:20px}.guide p{margin:0;line-height:1.6}
+.gDots{display:flex;gap:6px;margin-bottom:10px}.gDots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.gDots i.on{background:var(--accent);width:22px;border-radius:4px}
+@media(max-width:700px){.weekSum{grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:6px}.ws{padding:7px 9px;border-radius:12px}.ws b{font-size:16px}.ws small{font-size:10.5px}}
 .pillx{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--warn-soft);color:var(--warn)}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;font-weight:600;z-index:60}
 .toast.show{opacity:1}
@@ -268,10 +283,13 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <!-- ROTA -->
 <section id="rota">
   <div class="privTip hide" id="privTip"><b>🔒 Keep staff details private</b><span>Everything you enter is saved only in this browser, on this computer. Use it on your own password-protected computer or account, and don't leave it open where staff or customers can see the screen.</span><span class="btns"><button class="btn sm" id="privOk">Got it</button></span></div>
+  <div class="backupTip hide" id="backupTip"></div>
   <div class="todayCard" id="todayCard"></div>
   <div class="weekbar">
     <div class="btns"><button class="btn ghost sm" id="prevWk" aria-label="Previous week">‹</button><h2 id="weekTitle"></h2><button class="btn ghost sm" id="nextWk" aria-label="Next week">›</button><button class="btn ghost sm" id="thisWk">This week</button></div>
     <div class="btns"><button class="btn ghost sm" id="copyPrev">Copy last week</button><button class="btn ghost sm" id="clearWk">Clear week</button></div>
+  </div>
+  <div class="weekSum" id="weekSum">
   </div>
   <div class="card paletteCard" id="paletteCard">
     <div class="palette" id="palette"></div>
@@ -356,8 +374,9 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 <section id="setup" class="hide">
   <div class="card"><h2>Settings</h2><p class="sub">Used for the report.</p>
     <div class="row"><div><label class="f" for="venue">Venue name</label><input id="venue" placeholder="e.g. The Ice Rink"></div><div><label class="f" for="boss">Report goes to</label><input id="boss" placeholder="e.g. General manager"></div><div><label class="f" for="bossMail">Their email</label><input id="bossMail" type="email"></div><div><label class="f" for="me">Your name</label><input id="me"></div></div><label class="chk"><input type="checkbox" id="paidBreaks"> Breaks are paid (don't take them off the hours)</label></div>
-  <div class="card"><h2>Backup</h2><p class="sub">Everything is stored on this computer, in this browser. Download a backup now and then, or to move to another computer.</p>
+  <div class="card"><h2>Backup</h2><p class="sub">Everything is stored on this computer, in this browser. Download a backup now and then, or to move to another computer.</p><p class="note" id="lastBackup" style="margin:-6px 0 12px"></p>
     <div class="btns"><button class="btn" id="exportJson">Download backup</button><label class="btn ghost" style="display:inline-flex;align-items:center">Restore backup<input type="file" id="importJson" accept=".json" class="hide"></label></div></div>
+  <div class="card"><h2>Help</h2><p class="sub">A quick walkthrough of how Shift Desk works.</p><button class="btn ghost" id="showGuide">Show the quick guide</button></div>
 </section>
 </main>
 
@@ -522,8 +541,20 @@ function renderRota(){
     const cells=cols.map(d=>{const sh=shiftsOn(p.id,d);const ch=pub&&(pub.snap[p.id+'|'+d]??'')!==cellSig(p.id,d);return`<td class="cell${ch?' changed':''}" data-cell="${p.id}|${d}">${sh.map(chipHtml).join('')}</td>`}).join('');
     const over=p.contract&&tot>+p.contract?` title="Over contracted ${p.contract} h"` :'';
     return`<tr><td class="name"><div class="nameRow"><label class="tick"><input type="checkbox" data-selstaff="${p.id}" ${sel.staff.has(p.id)?'checked':''} aria-label="Tick ${esc(p.name)} for bulk"></label><button class="person" data-editp="${p.id}" title="Edit ${esc(p.name)}"><span class="av" style="background:${avColor(p.id)}">${esc(initials(p.name))}</span><span class="pn">${esc(p.name)}<small class="${p.example?'ex':''}">${esc(p.role||'')}${p.example?' · example':''}</small></span></button></div></td>${cells}<td class="tot"${over}>${fmt(tot)}${p.contract?`<small class="note" style="display:block;font-weight:400">of ${esc(p.contract)}</small>`:''}</td></tr>`}).join('');
-  $('rotaGrid').innerHTML=h+'</tbody>';
+  // minimum cover row
+  const mins=db.templates.filter(x=>+x.min>0);
+  if(mins.length){h+='</tbody><tfoot><tr><td class="name coverLbl"><b>Cover</b><small>min staff per shift</small></td>'+cols.map(d=>`<td class="cover">${mins.map(x=>{const n=coverCount(x,d);return`<span class="cv ${n<+x.min?'short':'ok'}" title="${esc(x.name)}: ${n} of ${x.min} needed">${n<+x.min?'⚠ ':''}${esc(x.name)} ${n}/${x.min}</span>`}).join('')}</td>`).join('')+'<td></td></tr></tfoot>';$('rotaGrid').innerHTML=h;}
+  else $('rotaGrid').innerHTML=h+'</tbody>';
+  renderWeekSum(days);
 }
+function coverCount(t,d){const[a,b]=[t.start,t.end].map(x=>{const[h,m]=x.split(':').map(Number);return h*60+m});
+  return db.staff.filter(p=>shiftsOn(p.id,d).some(s=>{if(s.sick||!s.start)return false;if(s.tpl===t.id)return true;const[x,y]=[s.start,s.end].map(v=>{const[h,m]=v.split(':').map(Number);return h*60+m});return x<=a&&y>=b})).length}
+function renderWeekSum(days){let hrsT=0,cost=0,shifts=0,sick=0,noRate=0,short=0;
+  db.staff.forEach(p=>{let ph=0;days.forEach(d=>shiftsOn(p.id,d).forEach(s=>{if(s.sick){sick++;return}shifts++;ph+=wh(s)}));hrsT+=ph;const r=parseFloat(p.rate);if(r)cost+=ph*r;else if(ph)noRate++});
+  db.templates.filter(x=>+x.min>0).forEach(x=>days.forEach(d=>{if(coverCount(x,d)<+x.min)short++}));
+  const tile=(l,v,cls='')=>`<div class="ws ${cls}"><small>${l}</small><b>${v}</b></div>`;
+  $('weekSum').innerHTML=tile('Paid hours',fmt(hrsT))+tile('Wage cost',cost?'€'+cost.toLocaleString('en-IE',{minimumFractionDigits:2,maximumFractionDigits:2}):'–')+tile('Shifts',shifts)+tile('Sick',sick,sick?'warnT':'')+(db.templates.some(x=>+x.min>0)?tile('Short shifts',short,short?'warnT':'okT'):'')+
+    (noRate&&db.staff.length?`<p class="note wsNote">${cost?'Wage cost leaves out':'Wage cost shows once hourly rates are added.'} ${cost?noRate+' '+(noRate===1?'person':'people')+' with no hourly rate.':''} Tap a name to add a rate.</p>`:'')}
 $('pubBar').addEventListener('click',e=>{
   if(e.target.id==='goSend'){showTab('week');return}
   if(e.target.id!=='pubBtn')return;const need=needUpdate(week);
@@ -604,7 +635,7 @@ function openShiftEditor(id){const s=db.shifts.find(x=>x.id===id);if(!s)return;c
 function renderTeam(){if($('tRole'))$('tRole').outerHTML=roleSelect('tRole',$('tRole').value||'');
   $('roleList').innerHTML=db.roles.length?db.roles.map((r,i)=>{const n=db.staff.filter(p=>p.role===r).length;return`<div class="listrow"><span><b>${esc(r)}</b> <span class="note">${n} ${n===1?'person':'people'}</span></span><button class="btn ghost sm" data-delrole="${i}">Remove</button></div>`}).join(''):'<p class="empty">No roles yet. Add one above.</p>';
   $('staffList').innerHTML=db.staff.length?db.staff.map(p=>`<div class="listrow"><span><b>${esc(p.name)}</b> <span class="note">${[p.role,p.phone,p.email,p.rate?'€'+p.rate+'/h':'',p.contract?p.contract+' h/week':''].filter(Boolean).map(esc).join(' · ')}</span>${p.notes?`<br><span class="note">${esc(p.notes)}</span>`:''}</span><span class="btns"><button class="btn ghost sm" data-editstaff="${p.id}">Edit</button><button class="btn ghost sm" data-delstaff="${p.id}">Remove</button></span></div>`).join(''):'<p class="empty">No one added yet.</p>';
-  $('tplList').innerHTML=db.templates.length?db.templates.map(t=>`<div class="listrow"><span><span class="dot" style="background:${t.color}"></span><b>${esc(t.name)}</b> <span class="note">${t.start}–${t.end} · ${fmt(Math.max(0,hrs(t.start,t.end)-(db.settings.paidBreaks?0:(+t.brk||0)/60)))} h ${db.settings.paidBreaks?'paid':'paid after break'}</span></span><span class="btns"><label class="brkIn">Break <input type="number" min="0" step="5" inputmode="numeric" value="${+t.brk||0}" data-tplbrk="${t.id}" aria-label="Break minutes for ${esc(t.name)}"> min</label><button class="btn ghost sm" data-deltpl="${t.id}">Remove</button></span></div>`).join(''):'<p class="empty">No shift types yet.</p>';
+  $('tplList').innerHTML=db.templates.length?db.templates.map(t=>`<div class="listrow"><span><span class="dot" style="background:${t.color}"></span><b>${esc(t.name)}</b> <span class="note">${t.start}–${t.end} · ${fmt(Math.max(0,hrs(t.start,t.end)-(db.settings.paidBreaks?0:(+t.brk||0)/60)))} h ${db.settings.paidBreaks?'paid':'paid after break'}</span></span><span class="btns"><label class="brkIn">Break <input type="number" min="0" step="5" inputmode="numeric" value="${+t.brk||0}" data-tplbrk="${t.id}" aria-label="Break minutes for ${esc(t.name)}"> min</label><label class="brkIn">Min staff <input type="number" min="0" step="1" inputmode="numeric" value="${+t.min||0}" data-tplmin="${t.id}" aria-label="Minimum staff for ${esc(t.name)}"></label><button class="btn ghost sm" data-deltpl="${t.id}">Remove</button></span></div>`).join(''):'<p class="empty">No shift types yet.</p>';
 }
 $('addStaff').onclick=()=>{const name=$('tName').value.trim();if(!name){toast('Add a name');return}
   db.staff.push({id:uid(),name,role:$('tRole').value.trim(),phone:$('tPhone').value.trim()});save();$('tName').value=$('tRole').value=$('tPhone').value='';renderTeam();toast(name+' added')};
@@ -630,7 +661,8 @@ function addRole(){const v=$('rName').value.trim();if(!v){toast('Type the role n
 $('addRole').onclick=addRole;$('rName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addRole()}};
 $('roleList').onclick=e=>{const i=e.target.dataset.delrole;if(i===undefined)return;mark();const r=db.roles[+i];db.roles.splice(+i,1);save();renderTeam();
   const n=db.staff.filter(p=>p.role===r).length;toast(`${r} removed${n?`. ${n} ${n===1?'person keeps':'people keep'} it until you change them`:''}`,true)};
-$('tplList').addEventListener('change',e=>{const id=e.target.dataset.tplbrk;if(!id)return;const t=tplById(id);if(!t)return;mark();t.brk=Math.max(0,+e.target.value||0);save();renderTeam();renderRota();toast(`${t.name} break set to ${t.brk} min`,true)});
+$('tplList').addEventListener('change',e=>{const mid=e.target.dataset.tplmin;if(mid){const t=tplById(mid);if(!t)return;mark();t.min=Math.max(0,Math.round(+e.target.value||0));save();renderTeam();renderRota();toast(t.min?`${t.name} needs at least ${t.min} on. Short days get flagged on the Rota`:`No minimum for ${t.name}`,true);return}
+  const id=e.target.dataset.tplbrk;if(!id)return;const t=tplById(id);if(!t)return;mark();t.brk=Math.max(0,+e.target.value||0);save();renderTeam();renderRota();toast(`${t.name} break set to ${t.brk} min`,true)});
 $('tplList').onclick=e=>{const id=e.target.dataset.deltpl;if(!id)return;mark();db.templates=db.templates.filter(t=>t.id!==id);if(brush===id)brush='custom';save();renderTeam();toast('Shift type removed',true)};
 
 // ---------- tonight ----------
@@ -722,7 +754,15 @@ function showVenue(){$('venueLabel').textContent=db.settings.venue?'· '+db.sett
 $('paidBreaks').checked=!!db.settings.paidBreaks;$('paidBreaks').onchange=()=>{db.settings.paidBreaks=$('paidBreaks').checked;save();refreshAll();toast(db.settings.paidBreaks?'Breaks now count as paid':'Unpaid breaks now taken off hours')};
 ['venue','boss','bossMail','me'].forEach(k=>{$(k).value=db.settings[k]||'';$(k).addEventListener('input',()=>{if(k==='pin')$(k).value=$(k).value.replace(/\D/g,'');db.settings[k]=$(k).value;save();showVenue()})});
 showVenue();
-$('exportJson').onclick=()=>download(`shift-desk-backup-${today()}.json`,JSON.stringify(db,null,2),'application/json');
+function doBackup(){db.lastBackup=new Date().toISOString();save();download(`shift-desk-backup-${today()}.json`,JSON.stringify(db,null,2),'application/json');renderBackupTip();showLastBackup();toast('Backup downloaded. Keep it somewhere safe')}
+$('exportJson').onclick=doBackup;
+function showLastBackup(){$('lastBackup').textContent=db.lastBackup?'Last backup: '+new Date(db.lastBackup).toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'}):'No backup downloaded yet.'}
+function renderBackupTip(){const now=Date.now(),since=db.lastBackup||db.firstUse,days=(now-new Date(since).getTime())/864e5;
+  const show=days>=7&&now>(db.backupSnooze||0)&&db.staff.some(p=>!p.example);const el=$('backupTip');el.classList.toggle('hide',!show);if(!show)return;
+  el.innerHTML=`<span><b>💾 Time for a backup.</b> ${db.lastBackup?'Your last backup was '+Math.floor(days)+' days ago.':'You haven\'t downloaded a backup yet.'} Everything lives on this device, so a backup keeps the rota safe if it's lost or replaced.</span><span class="btns"><button class="btn sm" id="bkNow">Download backup</button><button class="btn ghost sm" id="bkLater">Remind me in 3 days</button></span>`;
+  $('bkNow').onclick=doBackup;$('bkLater').onclick=()=>{db.backupSnooze=now+3*864e5;save();renderBackupTip()}}
+if(!db.firstUse){db.firstUse=new Date().toISOString();save()}
+showLastBackup();renderBackupTip();
 $('importJson').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.staff&&d.shifts&&d.shifts[0]&&d.shifts[0].name)throw 0;db=Object.assign(db,d);save();location.reload()}catch(err){toast('That file is not a Shift Desk backup')}})};
 
 function applyTheme(){const th=db.settings.theme||'auto';if(th==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',th);$('themeBtn').textContent=th==='dark'?'Dark mode':th==='light'?'Light mode':'Auto theme'}
@@ -730,7 +770,17 @@ function applyTheme(){const th=db.settings.theme||'auto';if(th==='auto')document
   const done=()=>{try{localStorage.setItem('shiftdesk-priv','1')}catch(e){}$('privTip').classList.add('hide')};
   $('privOk').onclick=done}
 $('themeBtn').onclick=()=>{const order=['auto','dark','light'];db.settings.theme=order[(order.indexOf(db.settings.theme||'auto')+1)%3];save();applyTheme()};applyTheme();
-save();renderRota();
+function openGuide(step=0){const steps=[
+  ['Build the rota','Pick a shift at the top of the Rota, like Morning or Evening, then tap a day next to someone to add it. Tap it again to remove it. For a split shift, add a second shift on the same day.'],
+  ['Add your team','Tap "Remove examples" to clear the sample staff. Then use "+ Add person". Tap anyone\'s name to add their mobile, hourly rate and role. Tap a shift to change its times, break or mark it sick.'],
+  ['Publish and tell staff','Press "Publish rota" when the week is ready. Then go to Hours and tap WhatsApp or Text next to each name to send them their week. After any change, the app reminds you who to update.'],
+  ['End of the night','Fill in Tonight\'s numbers and incidents, then send the Report. Download a backup from Settings every week or so.']];
+  const [t,b]=steps[step];
+  $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal guide"><div class="gDots">${steps.map((_,i)=>`<i class="${i===step?'on':''}"></i>`).join('')}</div><small class="note">Step ${step+1} of ${steps.length}</small><h3>${t}</h3><p>${b}</p><div class="btns" style="margin-top:16px">${step<steps.length-1?'<button class="btn" id="gNext">Next</button>':'<button class="btn" id="gDone">Got it</button>'}${step>0?'<button class="btn ghost" id="gBack">Back</button>':''}<button class="btn ghost" id="gSkip">${step<steps.length-1?'Skip':'Close'}</button></div></div></div>`;
+  const done=()=>{db.seenGuide=true;save();closeModal()};
+  if($('gNext'))$('gNext').onclick=()=>openGuide(step+1);if($('gBack'))$('gBack').onclick=()=>openGuide(step-1);if($('gDone'))$('gDone').onclick=done;$('gSkip').onclick=done}
+$('showGuide').onclick=()=>openGuide(0);
+save();renderRota();if(!db.seenGuide)setTimeout(()=>openGuide(0),400);
 setTimeout(()=>{const b=$('boot');b.classList.add('gone');setTimeout(()=>b.remove(),400)},250);
 }
 </script>
