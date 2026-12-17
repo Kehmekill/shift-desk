@@ -260,6 +260,11 @@ table.stockT{width:100%;border-collapse:collapse}
 .stockT td.neg{color:var(--warn);font-weight:700}.stockT td.pos{font-weight:700}.stockT tr.tot td{font-weight:700;border-bottom:none}
 .stockT input.cnt{width:84px;text-align:right;padding:6px}
 .stockT tr.grp td{background:var(--soft);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em;padding:6px 10px}.stockT tr.grp small{text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)}
+.lowTag{}@media(max-width:700px){#skTable [data-skdel]{display:none}}
+.lowTag{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:700;color:var(--warn);border:1px solid var(--warn);border-radius:999px;padding:0 7px;vertical-align:2px}
+.olGrp{margin:10px 0 4px;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.olRow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.olRow:last-child{border-bottom:none}.olRow b.q{font-variant-numeric:tabular-nums}
+.shortBox{background:var(--warn-soft);border:1px solid var(--warn);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px}
+#slTable td{font-size:14px}#slTable td.n{font-variant-numeric:tabular-nums}
 .areaSel{margin-top:4px;padding:3px 6px;font-size:12px;width:auto;border-radius:8px}
 .stockT .qb.eq{font-size:16px}
 @media(max-width:700px){#tkTable thead{display:none}#tkTable,#tkTable tbody,#tkTable tfoot{display:block}#tkTable{width:100%}#tkTable tbody tr:not(.grp):not(.hide){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:12px 10px;border-bottom:1px solid var(--line)}#tkTable tr.grp{display:block}#tkTable tr.grp td{display:block;padding:6px 10px!important}#tkTable tbody td{border:none;padding:0!important;text-align:left}#tkTable td.nm{grid-column:1/-1;font-size:17px}#tkTable td.ex{grid-row:2;grid-column:1;color:var(--muted)}#tkTable td.ex::before{content:'Expected: '}#tkTable td.df{grid-row:2;grid-column:2;text-align:right!important}#tkTable td.df::before{content:'Difference: ';color:var(--muted);font-weight:500}#tkTable td.ct{grid-row:3;grid-column:1/-1}#tkTable .tkCtl{display:flex;width:100%;min-width:0;gap:8px}#tkTable td.ct{min-width:0}#tkTable .tkCtl .qb{width:56px!important;height:52px!important;font-size:24px;flex:none}#tkTable .tkCtl input.cnt{flex:1 1 0;min-width:0;width:auto!important;height:52px;font-size:22px;text-align:center}#tkTable .d{display:none}#tkTable tfoot tr{display:flex;justify-content:space-between;align-items:center;padding:12px 10px}#tkTable tfoot td{border:none;padding:0}#tkTable tfoot td:empty{display:none}}
@@ -395,19 +400,21 @@ table.stockT{width:100%;border-collapse:collapse}
 
 <!-- STOCK -->
 <section id="stock" class="hide">
-  <div class="card"><h2>Stock</h2><p class="sub">A simple stock list for the shop. Add each item and how many you have, then update the numbers when you count or restock. Cost and price are optional. Use Stock take, further down, when you do a full count.</p>
+  <div class="card"><h2>Stock</h2><p class="sub">A simple stock list for the shop. Add each item and how many you have, then update the numbers when you count or restock. Cost and price are optional. Tap ✎ on an item to set a minimum, and anything running low goes on the order list. Use Delivery in when stock arrives, Write off for breakages, and Stock take for a full count.</p>
     <div class="row stockForm"><div><label class="f" for="skName">Item</label><input id="skName" placeholder="e.g. Hot chocolate" enterkeyhint="next"></div><div><label class="f" for="skQty">Quantity</label><input id="skQty" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></div><div><label class="f" for="skCost">Cost each (€)</label><input id="skCost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Optional"></div><div><label class="f" for="skPrice">Price each (€)</label><input id="skPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Optional"></div><div><label class="f" for="skArea">Kept in</label><select id="skArea"><option>Shop</option><option>Store</option></select></div><div><button class="btn" id="skAdd" style="width:100%">Add item</button></div></div>
   </div>
   <div class="weekSum" id="skSum"></div>
-  <div class="card"><div class="btns" style="justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">In stock</h2><span class="btns"><input id="skFind" placeholder="Search items" style="width:170px"><button class="btn ghost sm" id="skExport">Download spreadsheet (CSV)</button></span></div>
+  <div class="card"><div class="btns" style="justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">In stock</h2><span class="btns"><input id="skFind" placeholder="Search items" style="width:170px"><button class="btn sm" id="skDelivery">Delivery in</button><button class="btn ghost sm" id="skWriteoff">Write off</button><button class="btn ghost sm" id="skExport">Download spreadsheet (CSV)</button></span></div>
     <div class="gridwrap"><table class="stockT" id="skTable"></table></div>
     <p class="note" id="skCounted" style="margin:10px 0 0"></p>
   </div>
+  <div class="card" id="orderCard"><div class="btns" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">Order list</h2><span class="btns" id="olBtns"><button class="btn ghost sm" id="olCopy">Copy order list</button><button class="btn ghost sm" id="olCsv">Download (CSV)</button></span></div><div id="olBody"></div></div>
   <div class="card" id="takeCard"><div class="btns" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">Stock take</h2><span class="btns" id="takeBtns"></span></div>
     <p class="sub" id="takeIntro"></p>
     <div id="takeBody"></div>
   </div>
-  <div class="card"><h2>Past stock takes</h2><div id="takeHist"></div></div>
+  <div class="card"><h2>Past stock takes</h2><div id="takeShort"></div><div id="takeHist"></div></div>
+  <div class="card"><div class="btns" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">Recent stock changes</h2><button class="btn ghost sm" id="slCsv">Download all (CSV)</button></div><div id="slSum"></div><div class="gridwrap"><table class="stockT" id="slTable"></table></div></div>
 </section>
 
 <!-- SETTINGS -->
@@ -740,6 +747,7 @@ function buildReport(){const d=$('d').value,n=db.nights[d]||{},S=db.settings;con
   if(w+b)r+=`Walk-in share: ${pct(w,b)}%\n`;r+=`Tickets sold: ${n.tix||'–'}\n`;if(n.take)r+=`Takings: €${n.take}\n`;
   r+=`\nIncidents:\n${inc.length?inc.map(x=>'- '+x).join('\n'):'- None'}\n\nTo address going forward:\n${fwd.length?fwd.map(x=>'- '+x).join('\n'):'- Nothing new'}\n`;
   const worked=on.filter(x=>!x.s.sick),sickToday=on.filter(x=>x.s.sick);if(worked.length)r+=`\nStaff on: ${[...new Set(worked.map(x=>x.p.name))].join(', ')} (${fmt(tot)} hours total)\n`;if(sickToday.length)r+=`Off sick: ${[...new Set(sickToday.map(x=>x.p.name))].join(', ')}\n`;
+  const lowNow=stockList().filter(isLow);if(lowNow.length)r+=`\nRunning low: ${lowNow.map(i=>`${i.name} (${+i.qty||0} left)`).join(', ')}\n`;
   r=(r+`\nThanks,\n${S.me||''}`).trim();$('reportText').textContent=r;$('mailHead').textContent=`To: ${S.bossMail||S.boss||'—'}  ·  Subject: End-of-night report ${d}`;return r}
 async function copyText(text,ok,title){
   try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);toast(ok);return}}catch(e){}
@@ -790,36 +798,43 @@ function bySpot(order){return(a,b)=>areaRank(areaOf(a),order)-areaRank(areaOf(b)
 function areaSel(i){return`<select class="areaSel" data-skarea="${i.id}" aria-label="Where ${esc(i.name)} is kept"><option value=""${areaOf(i)?'':' selected'}>Where is it?</option>${AREAS.map(a=>`<option${areaOf(i)===a?' selected':''}>${a}</option>`).join('')}</select>`}
 function grpRow(a,n,cols){return`<tr class="grp"><td colspan="${cols}">${a?esc(a):'Not sorted yet'} <small>· ${n} item${n===1?'':'s'}</small></td></tr>`}
 function withGroups(list,cols,rowFn){let out='',cur=null;list.forEach((x,ix)=>{const a=x.area!==undefined?x.area:areaOf(x);if(a!==cur){cur=a;out+=grpRow(a,list.filter(y=>(y.area!==undefined?y.area:areaOf(y))===a).length,cols)}out+=rowFn(x)});return out}
+function hasNum(v){return v!==''&&v!=null&&!isNaN(+v)}
+function isLow(i){return hasNum(i.min)&&(+i.qty||0)<=+i.min}
+function orderQty(i){const q=+i.qty||0;if(hasNum(i.target)&&+i.target>q)return +i.target-q;return Math.max(1,(+i.min||0)*2-q)}
+function logStock(it,type,chg,note){if(!chg&&type!=='Added')return;if(!Array.isArray(db.stockLog))db.stockLog=[];const now=new Date(),last=db.stockLog[0];
+  if(type==='Adjusted'&&last&&last.type==='Adjusted'&&last.name===it.name&&now-new Date(last.ts)<120000){last.chg+=chg;last.after=+it.qty||0;last.ts=now.toISOString();if(!last.chg)db.stockLog.shift();return}
+  db.stockLog.unshift({ts:now.toISOString(),name:it.name,type,chg,after:+it.qty||0,note:note||''});db.stockLog=db.stockLog.slice(0,500)}
 function stockList(){if(!Array.isArray(db.stock))db.stock=[];return db.stock}
 function renderStock(){const all=stockList().slice().sort(bySpot()),q=($('skFind').value||'').trim().toLowerCase(),list=q?all.filter(i=>i.name.toLowerCase().includes(q)):all;
   let units=0,vc=0,vp=0,low=0;all.forEach(i=>{units+=+i.qty||0;vc+=(+i.qty||0)*(+i.cost||0);vp+=(+i.qty||0)*(+i.price||0);if((+i.qty||0)===0)low++});
   const tile=(l,v,c='')=>`<div class="ws ${c}"><small>${l}</small><b>${v}</b></div>`;
-  $('skSum').innerHTML=tile('Items',all.length)+tile('Units in stock',units)+tile('Value at cost',vc?eur(vc):'–')+tile('Value at price',vp?eur(vp):'–')+tile('Out of stock',low,low?'warnT':'');
-  $('skTable').innerHTML=all.length?`<thead><tr><th>Item</th><th class="n">In stock</th><th class="n d">Cost each</th><th class="n d">Price each</th><th class="n">Value</th><th></th></tr></thead><tbody>${withGroups(list,6,i=>`<tr class="${(+i.qty||0)===0?'out':''}"><td><b>${esc(i.name)}</b><br>${areaSel(i)}</td>
+  $('skSum').innerHTML=tile('Items',all.length)+tile('Units in stock',units)+tile('Value at cost',vc?eur(vc):'–')+tile('Value at price',vp?eur(vp):'–')+tile('Out of stock',low,low?'warnT':'')+(all.some(i=>hasNum(i.min))?tile('Running low',all.filter(isLow).length,all.some(isLow)?'warnT':'okT'):'');
+  $('skTable').innerHTML=all.length?`<thead><tr><th>Item</th><th class="n">In stock</th><th class="n d">Cost each</th><th class="n d">Price each</th><th class="n">Value</th><th></th></tr></thead><tbody>${withGroups(list,6,i=>`<tr class="${(+i.qty||0)===0?'out':''}"><td><b>${esc(i.name)}</b>${isLow(i)?`<span class="lowTag">Low · order ${orderQty(i)}</span>`:''}<br>${areaSel(i)}${i.supplier?` <small class="note">${esc(i.supplier)}</small>`:''}</td>
     <td class="n"><span class="qtyBox"><button class="qb" data-skdec="${i.id}" aria-label="One less ${esc(i.name)}">−</button><input type="number" min="0" step="1" inputmode="numeric" value="${+i.qty||0}" data-skqty="${i.id}" aria-label="Quantity of ${esc(i.name)}"><button class="qb" data-skinc="${i.id}" aria-label="One more ${esc(i.name)}">+</button></span></td>
     <td class="n d"><input class="money" type="number" min="0" step="0.01" inputmode="decimal" value="${i.cost??''}" placeholder="–" data-skcost="${i.id}" aria-label="Cost each of ${esc(i.name)}"></td>
     <td class="n d"><input class="money" type="number" min="0" step="0.01" inputmode="decimal" value="${i.price??''}" placeholder="–" data-skprice="${i.id}" aria-label="Price each of ${esc(i.name)}"></td>
     <td class="n">${i.cost!==''&&i.cost!=null?eur((+i.qty||0)*(+i.cost||0)):'–'}</td>
-    <td class="n"><button class="iconBtn" data-skdel="${i.id}" title="Remove ${esc(i.name)}" aria-label="Remove ${esc(i.name)}">✕</button></td></tr>`)||`<tr><td colspan="6" class="empty">No items match "${esc(q)}".</td></tr>`}</tbody>`:'<tbody><tr><td class="empty">No stock yet. Add your first item above.</td></tr></tbody>';
-  $('skCounted').textContent=(db.stockTake?'A stock take is in progress further down. ':'')+(db.stockUpdated?'Last updated: '+new Date(db.stockUpdated).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'');renderTake()}
+    <td class="n" style="white-space:nowrap"><button class="iconBtn" data-skedit="${i.id}" title="Edit ${esc(i.name)}" aria-label="Edit ${esc(i.name)}">✎</button><button class="iconBtn" data-skdel="${i.id}" title="Remove ${esc(i.name)}" aria-label="Remove ${esc(i.name)}">✕</button></td></tr>`)||`<tr><td colspan="6" class="empty">No items match "${esc(q)}".</td></tr>`}</tbody>`:'<tbody><tr><td class="empty">No stock yet. Add your first item above.</td></tr></tbody>';
+  $('skCounted').textContent=(db.stockTake?'A stock take is in progress further down. ':'')+(db.stockUpdated?'Last updated: '+new Date(db.stockUpdated).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'');renderTake();renderOrder();renderStockLog()}
 function stockTouched(){db.stockUpdated=new Date().toISOString();save()}
 function addStock(){const name=$('skName').value.trim();if(!name){toast('Type the item name first');$('skName').focus();return}
   if(stockList().some(i=>i.name.toLowerCase()===name.toLowerCase())){toast(name+' is already on the list. Change its number below');return}
   const num=v=>v===''?'':Math.max(0,+v||0);mark();
-  stockList().push({id:uid(),name,area:$('skArea').value,qty:Math.max(0,Math.round(+$('skQty').value||0)),cost:num($('skCost').value),price:num($('skPrice').value)});stockTouched();
+  const it={id:uid(),name,area:$('skArea').value,qty:Math.max(0,Math.round(+$('skQty').value||0)),cost:num($('skCost').value),price:num($('skPrice').value)};stockList().push(it);logStock(it,'Added',it.qty);stockTouched();
   ['skName','skQty','skCost','skPrice'].forEach(k=>$(k).value='');$('skName').focus();renderStock();toast(name+' added',true)}
 $('skAdd').onclick=addStock;['skName','skQty','skCost','skPrice'].forEach((k,ix,arr)=>$(k).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ix<arr.length-1?$(arr[ix+1]).focus():addStock()}});
 $('skFind').oninput=renderStock;
 $('skTable').addEventListener('click',e=>{const t=e.target,f=id=>stockList().find(i=>i.id===id);
-  if(t.dataset.skinc||t.dataset.skdec){const it=f(t.dataset.skinc||t.dataset.skdec);if(!it)return;it.qty=Math.max(0,(+it.qty||0)+(t.dataset.skinc?1:-1));stockTouched();renderStock();return}
-  if(t.dataset.skdel){const it=f(t.dataset.skdel);if(!it)return;mark();db.stock=stockList().filter(i=>i!==it);stockTouched();renderStock();toast(it.name+' removed',true)}});
+  if(t.dataset.skinc||t.dataset.skdec){const it=f(t.dataset.skinc||t.dataset.skdec);if(!it)return;const was=+it.qty||0;it.qty=Math.max(0,was+(t.dataset.skinc?1:-1));logStock(it,'Adjusted',it.qty-was);stockTouched();renderStock();return}
+  if(t.dataset.skedit){openItemEditor(t.dataset.skedit);return}
+  if(t.dataset.skdel){const it=f(t.dataset.skdel);if(!it)return;mark();const q=+it.qty||0;it.qty=0;logStock(it,'Removed',-q);db.stock=stockList().filter(i=>i!==it);stockTouched();renderStock();toast(it.name+' removed',true)}});
 $('skTable').addEventListener('change',e=>{if(e.target.dataset.skarea){const it=stockList().find(i=>i.id===e.target.dataset.skarea);if(it){it.area=e.target.value;stockTouched();renderStock()}return}const t=e.target,id=t.dataset.skqty||t.dataset.skcost||t.dataset.skprice;if(!id)return;const it=stockList().find(i=>i.id===id);if(!it)return;
-  if(t.dataset.skqty)it.qty=Math.max(0,Math.round(+t.value||0));else{const k=t.dataset.skcost?'cost':'price';it[k]=t.value===''?'':Math.max(0,+t.value||0)}stockTouched();renderStock()});
+  if(t.dataset.skqty){const was=+it.qty||0;it.qty=Math.max(0,Math.round(+t.value||0));logStock(it,'Adjusted',it.qty-was)}else{const k=t.dataset.skcost?'cost':'price';it[k]=t.value===''?'':Math.max(0,+t.value||0)}stockTouched();renderStock()});
 $('skExport').onclick=()=>{const all=stockList().slice().sort((a,b)=>a.name.localeCompare(b.name));if(!all.length){toast('Add some stock first');return}
   const cell=v=>{let t=String(v);if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`},m=n=>n===''||n==null?'':(+n).toFixed(2);
-  const rows=[[`Stock list${db.settings.venue?', '+db.settings.venue:''}, ${new Date().toLocaleDateString('en-IE')}`],[],['Item','Quantity','Cost each (€)','Price each (€)','Value at cost (€)','Value at price (€)']];let u=0,vc=0,vp=0;
-  all.forEach(i=>{const q=+i.qty||0;u+=q;const c=i.cost===''||i.cost==null?'':q*i.cost,pr=i.price===''||i.price==null?'':q*i.price;if(c!=='')vc+=c;if(pr!=='')vp+=pr;rows.push([i.name,q,m(i.cost),m(i.price),m(c),m(pr)])});
-  rows.push(['Total',u,'','',vc?m(vc):'',vp?m(vp):'']);
+  const rows=[[`Stock list${db.settings.venue?', '+db.settings.venue:''}, ${new Date().toLocaleDateString('en-IE')}`],[],['Item','Kept in','Quantity','Minimum','Order up to','Supplier','Cost each (€)','Price each (€)','Value at cost (€)','Value at price (€)']];let u=0,vc=0,vp=0;
+  all.forEach(i=>{const q=+i.qty||0;u+=q;const c=i.cost===''||i.cost==null?'':q*i.cost,pr=i.price===''||i.price==null?'':q*i.price;if(c!=='')vc+=c;if(pr!=='')vp+=pr;rows.push([i.name,areaOf(i),q,hasNum(i.min)?+i.min:'',hasNum(i.target)?+i.target:'',i.supplier||'',m(i.cost),m(i.price),m(c),m(pr)])});
+  rows.push(['Total','',u,'','','','','',vc?m(vc):'',vp?m(vp):'']);
   download(`Stock ${today()}.csv`,'\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv');setTimeout(()=>longToast('Stock list downloaded. It opens in Excel or Google Sheets'),300)};
 // ---------- stock take ----------
 const signed=n=>n>0?'+'+n:n<0?'−'+Math.abs(n):'0',signedEur=n=>n>0?'+'+eur(n):n<0?'−'+eur(Math.abs(n)):eur(0);
@@ -858,12 +873,12 @@ $('takeBody').addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.datas
 function finishTake(){const t=db.stockTake;if(!t)return;const lines=takeLines(),done=lines.filter(l=>l.counted!=null),left=lines.length-done.length;
   if(!done.length){toast('Count at least one item first');return}
   if(left&&!takeSure){takeSure=true;$('tkWarn').textContent=(left===1?'1 item hasn\'t been counted. It\'ll keep its current number.':left+' items haven\'t been counted. They\'ll keep their current numbers.')+' Press Finish again to go ahead.';return}
-  takeSure=false;hideDone=false;mark();done.forEach(l=>{const it=stockList().find(i=>i.id===l.id);if(it)it.qty=l.counted});
+  takeSure=false;hideDone=false;mark();done.forEach(l=>{const it=stockList().find(i=>i.id===l.id);if(it){const was=+it.qty||0;it.qty=l.counted;logStock(it,'Stock take',it.qty-was,'Counted '+l.counted+(t.by?' by '+t.by:''))}});
   const tt=takeTotals(lines);if(!Array.isArray(db.stockTakes))db.stockTakes=[];
   db.stockTakes.unshift({id:uid(),started:t.started,finished:new Date().toISOString(),by:t.by||'',lines:done.map(l=>({name:l.name,exp:l.exp,counted:l.counted,cost:l.cost})),items:lines.length,units:tt.u,value:tt.anyCost?tt.v:null});
   db.stockTakes=db.stockTakes.slice(0,50);db.stockTake=null;stockTouched();renderStock();
   toast(`Stock take saved: ${done.length} counted, ${signed(tt.u)} units`,true)}
-function renderTakeHist(){const h=Array.isArray(db.stockTakes)?db.stockTakes:[];
+function renderTakeHist(){renderShort();const h=Array.isArray(db.stockTakes)?db.stockTakes:[];
   $('takeHist').innerHTML=h.length?h.slice(0,10).map(r=>`<div class="takeHist"><span><b>${new Date(r.finished).toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</b>${r.by?' · '+esc(r.by):''} · ${r.lines.length} of ${r.items} counted · <span style="${r.units<0?'color:var(--warn);font-weight:700':''}">${signed(r.units)} units</span>${r.value!=null?' · '+signedEur(r.value):''}</span><button class="btn ghost sm" data-tkdl="${r.id}">Download (CSV)</button></div>`).join(''):'<p class="empty">No stock takes yet. Your first one will show here when you finish it.</p>'}
 $('takeHist').addEventListener('click',e=>{const id=e.target.dataset.tkdl;if(!id)return;const r=(db.stockTakes||[]).find(x=>x.id===id);if(!r)return;
   const cell=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`},m=n=>n==null?'':(+n).toFixed(2);
@@ -875,6 +890,65 @@ function countSheet(){const all=stockList().slice().sort((a,b)=>a.name.localeCom
   const cell=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`};
   const rows=[[`Count sheet${db.settings.venue?', '+db.settings.venue:''}, ${new Date().toLocaleDateString('en-IE')}`],[],['Where','Item','Expected','Counted']];all.sort(bySpot(takeOrder())).forEach(i=>rows.push([areaOf(i)||'Not sorted',i.name,+i.qty||0,'']));
   download(`Count sheet ${today()}.csv`,'\ufeff'+rows.map(x=>x.map(cell).join(',')).join('\r\n'),'text/csv');setTimeout(()=>longToast('Count sheet downloaded. Print it, count, then type the numbers into the stock take'),300)}
+// ---------- stock: order list, deliveries, write-offs, editor, change log ----------
+function orderGroups(){const low=stockList().filter(isLow).sort((a,b)=>(a.supplier||'~').localeCompare(b.supplier||'~')||a.name.localeCompare(b.name));const g={};low.forEach(i=>{const k=i.supplier||'';(g[k]=g[k]||[]).push(i)});return g}
+function renderOrder(){const g=orderGroups(),keys=Object.keys(g),anyMin=stockList().some(i=>hasNum(i.min));$('olBtns').classList.toggle('hide',!keys.length);
+  if(!keys.length){$('olBody').innerHTML=`<p class="empty">${anyMin?'Nothing is running low. Items at or below their minimum show here with how many to order.':'Tap ✎ on an item and set a minimum. Anything at or below it shows here with how many to order.'}</p>`;return}
+  let cost=0,anyCost=false;keys.forEach(k=>g[k].forEach(i=>{if(hasNum(i.cost)){anyCost=true;cost+=orderQty(i)*i.cost}}));
+  $('olBody').innerHTML=keys.map(k=>`<div class="olGrp">${k?esc(k):'No supplier set'}</div>${g[k].map(i=>`<div class="olRow"><span><b>${esc(i.name)}</b> <small class="note">${+i.qty||0} left, minimum ${+i.min}</small></span><b class="q">Order ${orderQty(i)}</b></div>`).join('')}`).join('')+(anyCost?`<p class="note" style="margin:10px 0 0">Roughly ${eur(cost)} at cost.</p>`:'')}
+function orderText(){const g=orderGroups(),S=db.settings;let t=`Order list${S.venue?', '+S.venue:''}, ${new Date().toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'})}\n`;
+  Object.keys(g).forEach(k=>{t+=`\n${k||'No supplier set'}:\n`+g[k].map(i=>`- ${i.name}: ${orderQty(i)}`).join('\n')+'\n'});return t.trim()}
+$('olCopy').onclick=()=>copyText(orderText(),'Order list copied. Paste it into a message or email','Order list');
+$('olCsv').onclick=()=>{const g=orderGroups(),cell=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`};const rows=[[`Order list${db.settings.venue?', '+db.settings.venue:''}, ${new Date().toLocaleDateString('en-IE')}`],[],['Supplier','Item','In stock','Minimum','Order']];
+  Object.keys(g).forEach(k=>g[k].forEach(i=>rows.push([k,i.name,+i.qty||0,+i.min,orderQty(i)])));download(`Order list ${today()}.csv`,'\ufeff'+rows.map(x=>x.map(cell).join(',')).join('\r\n'),'text/csv');setTimeout(()=>longToast('Order list downloaded'),300)};
+function openItemEditor(id){const i=stockList().find(x=>x.id===id);if(!i)return;const sups=[...new Set(stockList().map(x=>x.supplier).filter(Boolean))].sort();
+  $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal wide"><h3>Edit ${esc(i.name)}</h3><p class="note">Set a minimum and anything at or below it goes on the order list. "Order up to" is how many you like to have after a delivery.</p>
+    <div class="row" style="margin-top:10px"><div><label class="f" for="ieName">Item</label><input id="ieName" value="${esc(i.name)}"></div><div><label class="f" for="ieArea">Kept in</label><select id="ieArea">${AREAS.map(a=>`<option${areaOf(i)===a?' selected':''}>${a}</option>`).join('')}</select></div></div>
+    <div class="row"><div><label class="f" for="ieMin">Minimum</label><input id="ieMin" type="number" min="0" step="1" inputmode="numeric" value="${hasNum(i.min)?+i.min:''}" placeholder="Optional"></div><div><label class="f" for="ieTarget">Order up to</label><input id="ieTarget" type="number" min="0" step="1" inputmode="numeric" value="${hasNum(i.target)?+i.target:''}" placeholder="Optional"></div></div>
+    <div class="row"><div><label class="f" for="ieCost">Cost each (€)</label><input id="ieCost" type="number" min="0" step="0.01" inputmode="decimal" value="${i.cost??''}" placeholder="Optional"></div><div><label class="f" for="iePrice">Price each (€)</label><input id="iePrice" type="number" min="0" step="0.01" inputmode="decimal" value="${i.price??''}" placeholder="Optional"></div></div>
+    <label class="f" for="ieSup">Supplier</label><input id="ieSup" list="ieSupList" value="${esc(i.supplier||'')}" placeholder="Optional, e.g. the cash and carry"><datalist id="ieSupList">${sups.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+    <div class="btns" style="margin-top:14px"><button class="btn" id="ieSave">Save</button><button class="btn ghost" id="mCancel">Cancel</button><button class="btn danger" id="ieDel" style="margin-left:auto">Remove item</button></div></div></div>`;
+  $('ieDel').onclick=()=>{closeModal();const b=document.querySelector(`[data-skdel="${id}"]`);if(b)b.click()};
+  $('ieSave').onclick=()=>{const name=$('ieName').value.trim();if(!name){toast('Type the item name');return}
+    if(stockList().some(x=>x!==i&&x.name.toLowerCase()===name.toLowerCase())){toast(name+' is already on the list');return}
+    const n=v=>v===''?'':Math.max(0,+v||0),w=v=>v===''?'':Math.max(0,Math.round(+v||0));mark();
+    Object.assign(i,{name,area:$('ieArea').value,min:w($('ieMin').value),target:w($('ieTarget').value),cost:n($('ieCost').value),price:n($('iePrice').value),supplier:$('ieSup').value.trim()});
+    stockTouched();closeModal();renderStock();toast(name+' saved',true)};
+  $('mCancel').onclick=closeModal;$('mb').onclick=e=>{if(e.target.id==='mb')closeModal()};$('ieMin').focus()}
+function openDelivery(){const all=stockList().slice().sort(bySpot());if(!all.length){toast('Add some stock first');return}
+  $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal wide"><h3>Delivery in</h3><p class="note">Type how many of each item arrived and leave the rest blank. The numbers are added to what's in stock.</p>
+    ${all.some(isLow)?'<div class="btns" style="margin:8px 0"><button class="btn ghost sm" id="dvFill">Fill in from the order list</button></div>':''}
+    <div class="gridwrap"><table class="stockT"><tbody>${withGroups(all,2,i=>`<tr><td><b>${esc(i.name)}</b><br><small class="note">In stock: ${+i.qty||0}</small></td><td class="n"><input class="cnt" type="number" min="0" step="1" inputmode="numeric" placeholder="0" data-dv="${i.id}" aria-label="Received ${esc(i.name)}"></td></tr>`)}</tbody></table></div>
+    <label class="f" for="dvNote" style="margin-top:10px">Note (optional)</label><input id="dvNote" placeholder="e.g. supplier or docket number">
+    <div class="btns" style="margin-top:14px"><button class="btn" id="dvSave">Add to stock</button><button class="btn ghost" id="mCancel">Cancel</button></div></div></div>`;
+  if($('dvFill'))$('dvFill').onclick=()=>all.filter(isLow).forEach(i=>{document.querySelector(`[data-dv="${i.id}"]`).value=orderQty(i)});
+  $('dvSave').onclick=()=>{const got=[...document.querySelectorAll('[data-dv]')].map(x=>[x.dataset.dv,Math.max(0,Math.round(+x.value||0))]).filter(x=>x[1]>0);if(!got.length){toast('Type at least one number first');return}
+    mark();const note=$('dvNote').value.trim();got.forEach(([id,n])=>{const it=stockList().find(x=>x.id===id);if(it){it.qty=(+it.qty||0)+n;logStock(it,'Delivery',n,note)}});
+    stockTouched();closeModal();renderStock();toast(`Delivery added: ${got.length} item${got.length===1?'':'s'}`,true)};
+  $('mCancel').onclick=closeModal;$('mb').onclick=e=>{if(e.target.id==='mb')closeModal()}}
+function openWriteoff(){const all=stockList().slice().sort(bySpot());if(!all.length){toast('Add some stock first');return}
+  $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Write off stock</h3><p class="note">For anything broken, out of date or otherwise lost. It comes off the stock and is kept in the changes list.</p>
+    <label class="f" for="woItem" style="margin-top:10px">Item</label><select id="woItem">${all.map(i=>`<option value="${i.id}">${esc(i.name)} (${+i.qty||0} in stock)</option>`).join('')}</select>
+    <div class="row"><div><label class="f" for="woQty">How many</label><input id="woQty" type="number" min="1" step="1" inputmode="numeric" value="1"></div><div><label class="f" for="woWhy">Reason</label><select id="woWhy"><option>Damaged</option><option>Out of date</option><option>Spilt or dropped</option><option>Staff use</option><option>Missing</option><option>Other</option></select></div></div>
+    <label class="f" for="woNote">Note (optional)</label><input id="woNote" placeholder="e.g. box crushed in delivery">
+    <div class="btns" style="margin-top:14px"><button class="btn danger" id="woSave">Write off</button><button class="btn ghost" id="mCancel">Cancel</button></div></div></div>`;
+  $('woSave').onclick=()=>{const it=stockList().find(x=>x.id===$('woItem').value),n=Math.max(0,Math.round(+$('woQty').value||0));if(!it||!n){toast('Pick an item and a number');return}
+    mark();const was=+it.qty||0;it.qty=Math.max(0,was-n);const note=$('woWhy').value+($('woNote').value.trim()?': '+$('woNote').value.trim():'');logStock(it,'Write-off',it.qty-was,note);
+    stockTouched();closeModal();renderStock();toast(`${n} ${it.name} written off`+(hasNum(it.cost)?` (${eur(n*it.cost)})`:''),true)};
+  $('mCancel').onclick=closeModal;$('mb').onclick=e=>{if(e.target.id==='mb')closeModal()}}
+$('skDelivery').onclick=openDelivery;$('skWriteoff').onclick=openWriteoff;
+function renderStockLog(){const L=Array.isArray(db.stockLog)?db.stockLog:[];
+  const m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);const costOf=n=>{const it=stockList().find(i=>i.name===n);return it&&hasNum(it.cost)?+it.cost:null};
+  let wu=0,wv=0,wc=false;L.filter(x=>x.type==='Write-off'&&new Date(x.ts)>=m0).forEach(x=>{wu+=-x.chg;const c=costOf(x.name);if(c!=null){wc=true;wv+=-x.chg*c}});
+  $('slSum').innerHTML=wu?`<p class="note" style="margin:0 0 10px">Written off this month: <b>${wu} unit${wu===1?'':'s'}</b>${wc?` · about ${eur(wv)} at cost`:''}.</p>`:'';
+  $('slTable').innerHTML=L.length?`<thead><tr><th>When</th><th>Item</th><th class="d">What</th><th class="n">Change</th><th class="n">Left</th></tr></thead><tbody>${L.slice(0,20).map(x=>`<tr><td>${new Date(x.ts).toLocaleString('en-IE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td><b>${esc(x.name)}</b></td><td class="d">${esc(x.type)}${x.note?` <small class="note">${esc(x.note)}</small>`:''}</td><td class="n ${x.chg<0?'neg':''}" style="${x.chg<0?'color:var(--warn);font-weight:700':''}">${signed(x.chg)}</td><td class="n">${x.after}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="empty">Changes show here as you add stock, take deliveries, write things off or do a stock take.</td></tr></tbody>'}
+$('slCsv').onclick=()=>{const L=Array.isArray(db.stockLog)?db.stockLog:[];if(!L.length){toast('No changes yet');return}const cell=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`};
+  const rows=[[`Stock changes${db.settings.venue?', '+db.settings.venue:''}`],[],['When','Item','What','Note','Change','Left after']];L.forEach(x=>rows.push([new Date(x.ts).toLocaleString('en-IE'),x.name,x.type,x.note,x.chg,x.after]));
+  download(`Stock changes ${today()}.csv`,'\ufeff'+rows.map(x=>x.map(cell).join(',')).join('\r\n'),'text/csv');setTimeout(()=>longToast('Stock changes downloaded'),300)};
+function renderShort(){const h=(Array.isArray(db.stockTakes)?db.stockTakes:[]).slice(0,10);if(h.length<2){$('takeShort').innerHTML='';return}const t={};
+  h.forEach(r=>r.lines.forEach(l=>{const d=l.counted-l.exp;const x=t[l.name]=t[l.name]||{u:0,v:0,c:false,n:0};x.u+=d;if(d<0)x.n++;if(l.cost!=null){x.c=true;x.v+=d*l.cost}}));
+  const top=Object.entries(t).filter(([,x])=>x.u<0&&x.n>=2).sort((a,b)=>a[1].u-b[1].u).slice(0,5);
+  $('takeShort').innerHTML=top.length?`<div class="shortBox"><b>Often short</b> over the last ${h.length} stock takes: ${top.map(([n,x])=>`${esc(n)} ${signed(x.u)}${x.c?' ('+signedEur(x.v)+')':''}`).join(', ')}. Worth a look at how these are stored, sold or recorded.</div>`:''}
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
 function longToast(m){toast(m);clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),5000)}
 $('exportCsv').onclick=()=>{setTimeout(()=>longToast('🔒 Payroll file downloaded. Keep it somewhere private.'),300);const days=weekDays(week);const ie=d=>d.split('-').reverse().join('/');const money=n=>n.toFixed(2);
@@ -923,6 +997,7 @@ function openGuide(step=0){const steps=[
   ['Build the rota','Pick a shift at the top of the Rota, like Morning or Evening, then tap a day next to someone to add it. Tap it again to remove it. For a split shift, add a second shift on the same day.'],
   ['Add your team','Tap "Remove examples" to clear the sample staff. Then use "+ Add person". Tap anyone\'s name to add their mobile, hourly rate and role. Tap a shift to change its times, break or mark it sick.'],
   ['Publish and tell staff','Press "Publish rota" when the week is ready. Then go to Hours and tap WhatsApp or Text next to each name to send them their week. After any change, the app reminds you who to update.'],
+  ['Keep on top of stock','In Stock, add each item and whether it\'s kept in the Shop or the Store. Tap ✎ to set a minimum, and anything running low goes on the order list and into your end-of-night report. Use Delivery in when stock arrives, Write off for breakages, and Stock take for a full count.'],
   ['End of the night','Fill in Tonight\'s numbers and incidents, then send the Report. Download a backup from Settings every week or so.']];
   const [t,b]=steps[step];
   $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal guide"><div class="gDots">${steps.map((_,i)=>`<i class="${i===step?'on':''}"></i>`).join('')}</div><small class="note">Step ${step+1} of ${steps.length}</small><h3>${t}</h3><p>${b}</p><div class="btns" style="margin-top:16px">${step<steps.length-1?'<button class="btn" id="gNext">Next</button>':'<button class="btn" id="gDone">Got it</button>'}${step>0?'<button class="btn ghost" id="gBack">Back</button>':''}<button class="btn ghost" id="gSkip">${step<steps.length-1?'Skip':'Close'}</button></div></div></div>`;
