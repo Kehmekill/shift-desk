@@ -63,7 +63,11 @@ textarea{min-height:90px;resize:vertical}
 .swatch{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:14px;font-weight:600}
 .swatch .dot{width:12px;height:12px;border-radius:50%}
 .swatch small{font-weight:400;color:var(--muted)}
-.swatch.on{border-color:var(--accent);background:var(--accent-soft)}
+.swatch.on{border-color:var(--accent);background:var(--accent);color:var(--accent-ink);box-shadow:0 0 0 3px var(--accent-soft)}
+.swatch.on::before{content:'✓';font-weight:800;font-size:15px;margin-right:-2px}
+.swatch.on small,.swatch.on .note{color:rgba(255,255,255,.9)}.swatch.on .dot{box-shadow:0 0 0 2px #fff}
+.selLine{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;color:var(--ink)}.selLine .selLab{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
+.selPill{display:inline-flex;align-items:center;gap:6px;font-weight:700;border:2px solid var(--accent);border-radius:999px;padding:2px 10px;background:var(--card)}.selPill .dot{width:10px;height:10px;border-radius:50%}.selLine .how{color:var(--muted)}
 .custom{display:flex;gap:6px;align-items:center}
 .custom input{width:110px;padding:6px 8px}
 /* rota grid */
@@ -520,7 +524,11 @@ function renderPalette(){
   $('palette').innerHTML=sw+`<button class="swatch ${brush==='custom'?'on':''}" data-b="custom"><span class="dot" style="background:var(--muted)"></span>Custom <small>${custom.start}–${custom.end}</small> <span class="note" style="font-size:12px">✎</span></button>`+
     `<button class="swatch ${brush==='sick'?'on':''}" data-b="sick"><span class="dot sickdot"></span>Sick</button>`+`<button class="swatch ${brush==='erase'?'on':''}" data-b="erase"><span class="dot" style="background:transparent;border:2px solid var(--warn)"></span>Day off / clear</button>`;
   const t=tplById(brush);
-  $('brushHint').innerHTML=brush==='erase'?'<b>Clear</b> selected. Tap a day to clear it.':brush==='sick'?'<b>Sick</b> selected. Tap a day to mark someone off sick.':`<b>${esc(t?t.name:'Custom')} ${t?t.start+'–'+t.end:custom.start+'–'+custom.end}</b> selected. Tap a day to add it, tap it again to remove it. Add a second shift to the same day for a split shift.`;
+  const pillDot=brush==='erase'?'background:transparent;border:2px solid var(--warn)':brush==='sick'?'':`background:${t?t.color:'var(--muted)'}`;
+  const pillTxt=brush==='erase'?'Day off / clear':brush==='sick'?'Sick':`${esc(t?t.name:'Custom')} ${t?t.start+'–'+t.end:custom.start+'–'+custom.end}`;
+  const how=brush==='erase'?'Tap a day to clear it.':brush==='sick'?'Tap a day to mark someone off sick.':'Tap a day to add it, and tap it again to remove it. For a split shift, add a second shift to the same day.';
+  $('brushHint').innerHTML=`<span class="selLine"><span class="selLab">Selected</span><span class="selPill"><span class="dot ${brush==='sick'?'sickdot':''}" style="${pillDot}"></span>${pillTxt}</span><span class="how">${how}</span></span>`;
+  document.querySelectorAll('#palette .swatch').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')));
   updateBulk();
 }
 function brushName(){const t=tplById(brush);return brush==='erase'?'Clear':brush==='sick'?'Sick':t?t.name:'Custom'}
