@@ -257,6 +257,9 @@ table.stockT{width:100%;border-collapse:collapse}
 .stockT th,.stockT td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 .stockT th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;background:var(--soft)}
 .stockT .n{text-align:right}
+.stockT td.neg{color:var(--warn);font-weight:700}.stockT td.pos{font-weight:700}.stockT tr.tot td{font-weight:700;border-bottom:none}
+.stockT input.cnt{width:84px;text-align:right;padding:6px}
+.takeHist{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.takeHist:last-child{border-bottom:none}
 .stockT tr.out td:first-child b{color:var(--warn)}
 .stockT tr.out td:first-child b::after{content:' · out of stock';font-weight:500;font-size:12px}
 .qtyBox{display:inline-flex;align-items:center;gap:4px}
@@ -267,7 +270,7 @@ table.stockT{width:100%;border-collapse:collapse}
 @media(max-width:700px){.stockForm{grid-template-columns:1fr 1fr}.stockForm>div:first-child,.stockForm>div:last-child{grid-column:1/-1}.stockT .d{display:none}#skFind{width:100%!important}.qb{width:40px;height:40px}}
 .msgPrev{white-space:pre-wrap;font:13px/1.5 inherit;font-family:inherit;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0;max-height:40vh;overflow:auto}
 .sentTag{font-size:13px;color:var(--walk);font-weight:700}
-@media(max-width:440px){.qtyBox{gap:2px}.qtyBox input{width:42px;padding:6px 2px}.qb{width:34px;height:38px}.stockT th,.stockT td{padding:8px 5px}.stockT td:first-child{word-break:break-word}.stockT .iconBtn{min-width:26px;min-height:30px;padding:2px}.stockT th{font-size:10.5px}}
+@media(max-width:440px){.qtyBox{gap:2px}.qtyBox input{width:42px;padding:6px 2px}.qb{width:34px;height:38px}.stockT th,.stockT td{padding:8px 5px}.stockT td:first-child{word-break:break-word}.stockT .iconBtn{min-width:26px;min-height:30px;padding:2px}.stockT input.cnt{width:58px;padding:6px 4px}.stockT th{font-size:10.5px}}
 .pillx{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--warn-soft);color:var(--warn)}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;font-weight:600;z-index:60}
 .toast.show{opacity:1}
@@ -388,7 +391,7 @@ table.stockT{width:100%;border-collapse:collapse}
 
 <!-- STOCK -->
 <section id="stock" class="hide">
-  <div class="card"><h2>Stock</h2><p class="sub">A simple stock list for the shop. Add each item and how many you have, then update the numbers when you count or restock. Cost and price are optional. Sales tracking and till balancing are coming later.</p>
+  <div class="card"><h2>Stock</h2><p class="sub">A simple stock list for the shop. Add each item and how many you have, then update the numbers when you count or restock. Cost and price are optional. Use Stock take, further down, when you do a full count.</p>
     <div class="row stockForm"><div><label class="f" for="skName">Item</label><input id="skName" placeholder="e.g. Hot chocolate" enterkeyhint="next"></div><div><label class="f" for="skQty">Quantity</label><input id="skQty" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></div><div><label class="f" for="skCost">Cost each (€)</label><input id="skCost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Optional"></div><div><label class="f" for="skPrice">Price each (€)</label><input id="skPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Optional"></div><div><button class="btn" id="skAdd" style="width:100%">Add item</button></div></div>
   </div>
   <div class="weekSum" id="skSum"></div>
@@ -396,6 +399,11 @@ table.stockT{width:100%;border-collapse:collapse}
     <div class="gridwrap"><table class="stockT" id="skTable"></table></div>
     <p class="note" id="skCounted" style="margin:10px 0 0"></p>
   </div>
+  <div class="card" id="takeCard"><div class="btns" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">Stock take</h2><span class="btns" id="takeBtns"></span></div>
+    <p class="sub" id="takeIntro"></p>
+    <div id="takeBody"></div>
+  </div>
+  <div class="card"><h2>Past stock takes</h2><div id="takeHist"></div></div>
 </section>
 
 <!-- SETTINGS -->
@@ -694,7 +702,7 @@ function openPersonEditor(id){const p=staffById(id);if(!p)return;
   $('mDel').onclick=()=>removePerson(id);$('mCancel').onclick=closeModal;$('mb').onclick=e=>{if(e.target.id==='mb')closeModal()}}
 function removePerson(id){const p=staffById(id);if(!p)return;closeModal();mark();
   const t=today();db.staff=db.staff.filter(s=>s.id!==id);db.shifts=db.shifts.filter(s=>!(s.staffId===id&&s.date>=t));sel.staff.delete(id);save();refreshAll();toast(p.name+' removed',true)}
-function refreshAll(){renderRota();renderTeam();if(!$('week').classList.contains('hide'))renderWeek()}
+function refreshAll(){renderRota();renderTeam();if(!$('week').classList.contains('hide'))renderWeek();if(!$('stock').classList.contains('hide'))renderStock()}
 $('staffList').onclick=e=>{const ed=e.target.dataset.editstaff;if(ed){openPersonEditor(ed);return}
   const id=e.target.dataset.delstaff;if(id)removePerson(id)};
 function addRole(){const v=$('rName').value.trim();if(!v){toast('Type the role name first');$('rName').focus();return}
@@ -782,7 +790,7 @@ function renderStock(){const all=stockList().slice().sort((a,b)=>a.name.localeCo
     <td class="n d"><input class="money" type="number" min="0" step="0.01" inputmode="decimal" value="${i.price??''}" placeholder="–" data-skprice="${i.id}" aria-label="Price each of ${esc(i.name)}"></td>
     <td class="n">${i.cost!==''&&i.cost!=null?eur((+i.qty||0)*(+i.cost||0)):'–'}</td>
     <td class="n"><button class="iconBtn" data-skdel="${i.id}" title="Remove ${esc(i.name)}" aria-label="Remove ${esc(i.name)}">✕</button></td></tr>`).join('')||`<tr><td colspan="6" class="empty">No items match "${esc(q)}".</td></tr>`}</tbody>`:'<tbody><tr><td class="empty">No stock yet. Add your first item above.</td></tr></tbody>';
-  $('skCounted').textContent=db.stockUpdated?'Last updated: '+new Date(db.stockUpdated).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}
+  $('skCounted').textContent=db.stockUpdated?'Last updated: '+new Date(db.stockUpdated).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'';renderTake()}
 function stockTouched(){db.stockUpdated=new Date().toISOString();save()}
 function addStock(){const name=$('skName').value.trim();if(!name){toast('Type the item name first');$('skName').focus();return}
   if(stockList().some(i=>i.name.toLowerCase()===name.toLowerCase())){toast(name+' is already on the list. Change its number below');return}
@@ -802,6 +810,53 @@ $('skExport').onclick=()=>{const all=stockList().slice().sort((a,b)=>a.name.loca
   all.forEach(i=>{const q=+i.qty||0;u+=q;const c=i.cost===''||i.cost==null?'':q*i.cost,pr=i.price===''||i.price==null?'':q*i.price;if(c!=='')vc+=c;if(pr!=='')vp+=pr;rows.push([i.name,q,m(i.cost),m(i.price),m(c),m(pr)])});
   rows.push(['Total',u,'','',vc?m(vc):'',vp?m(vp):'']);
   download(`Stock ${today()}.csv`,'\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv');setTimeout(()=>longToast('Stock list downloaded. It opens in Excel or Google Sheets'),300)};
+// ---------- stock take ----------
+const signed=n=>n>0?'+'+n:n<0?'−'+Math.abs(n):'0',signedEur=n=>n>0?'+'+eur(n):n<0?'−'+eur(Math.abs(n)):eur(0);
+const hasCost=i=>i.cost!==''&&i.cost!=null;
+function takeLines(){const t=db.stockTake;return stockList().slice().sort((a,b)=>a.name.localeCompare(b.name)).map(i=>{const exp=t.expected[i.id]??(+i.qty||0),c=t.counts[i.id];const counted=c===''||c==null?null:+c;return{id:i.id,name:i.name,exp,counted,diff:counted==null?null:counted-exp,cost:hasCost(i)?+i.cost:null}})}
+function takeTotals(lines){let n=0,u=0,v=0,anyCost=false;lines.forEach(l=>{if(l.counted==null)return;n++;u+=l.diff;if(l.cost!=null){anyCost=true;v+=l.diff*l.cost}});return{n,u,v,anyCost}}
+function diffCells(l){return`<td class="n ${l.diff<0?'neg':l.diff>0?'pos':''}" data-tkd="${l.id}">${l.diff==null?'–':signed(l.diff)}</td><td class="n d" data-tkv="${l.id}">${l.diff==null||l.cost==null?'–':signedEur(l.diff*l.cost)}</td>`}
+function totalsRow(lines){const t=takeTotals(lines);return`<td>Total<br><small style="font-weight:500;color:var(--muted)">${t.n} of ${lines.length} counted</small></td><td></td><td></td><td class="n ${t.u<0?'neg':t.u>0?'pos':''}">${t.n?signed(t.u):'–'}</td><td class="n d">${t.anyCost?signedEur(t.v):'–'}</td>`}
+function renderTake(){const t=db.stockTake,btns=$('takeBtns'),body=$('takeBody'),intro=$('takeIntro');
+  if(!t){intro.textContent='Count everything on the shelves and Shift Desk shows the difference from what it expected, item by item. When you finish, the stock numbers update to what you counted and the stock take is saved below.';
+    btns.innerHTML='<button class="btn ghost sm" id="tkSheet">Download count sheet</button><button class="btn sm" id="tkStart">Start a stock take</button>';body.innerHTML='';
+    $('tkStart').onclick=startTake;$('tkSheet').onclick=countSheet;renderTakeHist();return}
+  const lines=takeLines();
+  intro.textContent='Started '+new Date(t.started).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'. Type what you count for each item. Leave an item blank if you didn\'t count it: it keeps its current number. Your counts save as you go, so you can close the app and come back.';
+  btns.innerHTML='<button class="btn ghost sm" id="tkCancel">Cancel stock take</button><button class="btn sm" id="tkFinish">Finish and update stock</button>';
+  body.innerHTML=`<div class="row" style="margin-bottom:10px"><div><label class="f" for="tkBy">Counted by</label><input id="tkBy" placeholder="Your name" value="${esc(t.by||'')}"></div></div>
+    <div class="gridwrap"><table class="stockT" id="tkTable"><thead><tr><th>Item</th><th class="n">Expected</th><th class="n">Counted</th><th class="n">Difference</th><th class="n d">Value</th></tr></thead><tbody>${lines.map(l=>`<tr><td><b>${esc(l.name)}</b></td><td class="n">${l.exp}</td><td class="n"><input class="cnt" type="number" min="0" step="1" inputmode="numeric" enterkeyhint="next" value="${l.counted??''}" placeholder="–" data-tkc="${l.id}" aria-label="Counted ${esc(l.name)}"></td>${diffCells(l)}</tr>`).join('')}</tbody><tfoot><tr class="tot" id="tkTot">${totalsRow(lines)}</tr></tfoot></table></div>
+    <p class="note" id="tkWarn" style="margin:10px 0 0"></p>`;
+  $('tkBy').oninput=e=>{t.by=e.target.value;save()};
+  $('tkCancel').onclick=()=>{mark();db.stockTake=null;save();renderTake();toast('Stock take cancelled',true)};
+  $('tkFinish').onclick=finishTake;renderTakeHist()}
+function startTake(){if(!stockList().length){toast('Add some stock first');return}mark();const expected={};stockList().forEach(i=>expected[i.id]=+i.qty||0);
+  db.stockTake={started:new Date().toISOString(),by:db.settings.me||'',expected,counts:{}};save();renderTake();const f=document.querySelector('[data-tkc]');if(f)f.focus()}
+$('takeBody').addEventListener('input',e=>{const id=e.target.dataset.tkc;if(!id||!db.stockTake)return;const v=e.target.value;db.stockTake.counts[id]=v===''?'':Math.max(0,Math.round(+v||0));save();
+  const lines=takeLines(),l=lines.find(x=>x.id===id),row=e.target.closest('tr');
+  const tmp=document.createElement('tbody');tmp.innerHTML='<tr>'+diffCells(l)+'</tr>';const [d,vv]=tmp.firstChild.children;row.replaceChild(d,row.querySelector('[data-tkd]'));row.replaceChild(vv,row.querySelector('[data-tkv]'));
+  $('tkTot').innerHTML=totalsRow(lines);$('tkWarn').textContent='';$('tkFinish').dataset.sure=''});
+$('takeBody').addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.dataset.tkc)return;e.preventDefault();const all=[...document.querySelectorAll('[data-tkc]')],i=all.indexOf(e.target);if(all[i+1])all[i+1].focus();else e.target.blur()});
+function finishTake(){const t=db.stockTake;if(!t)return;const lines=takeLines(),done=lines.filter(l=>l.counted!=null),left=lines.length-done.length;
+  if(!done.length){toast('Count at least one item first');return}
+  const b=$('tkFinish');if(left&&!b.dataset.sure){b.dataset.sure='1';$('tkWarn').textContent=(left===1?'1 item hasn\'t been counted. It\'ll keep its current number.':left+' items haven\'t been counted. They\'ll keep their current numbers.')+' Press Finish again to go ahead.';return}
+  mark();done.forEach(l=>{const it=stockList().find(i=>i.id===l.id);if(it)it.qty=l.counted});
+  const tt=takeTotals(lines);if(!Array.isArray(db.stockTakes))db.stockTakes=[];
+  db.stockTakes.unshift({id:uid(),started:t.started,finished:new Date().toISOString(),by:t.by||'',lines:done.map(l=>({name:l.name,exp:l.exp,counted:l.counted,cost:l.cost})),items:lines.length,units:tt.u,value:tt.anyCost?tt.v:null});
+  db.stockTakes=db.stockTakes.slice(0,50);db.stockTake=null;stockTouched();renderStock();
+  toast(`Stock take saved: ${done.length} counted, ${signed(tt.u)} units`,true)}
+function renderTakeHist(){const h=Array.isArray(db.stockTakes)?db.stockTakes:[];
+  $('takeHist').innerHTML=h.length?h.slice(0,10).map(r=>`<div class="takeHist"><span><b>${new Date(r.finished).toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</b>${r.by?' · '+esc(r.by):''} · ${r.lines.length} of ${r.items} counted · <span style="${r.units<0?'color:var(--warn);font-weight:700':''}">${signed(r.units)} units</span>${r.value!=null?' · '+signedEur(r.value):''}</span><button class="btn ghost sm" data-tkdl="${r.id}">Download (CSV)</button></div>`).join(''):'<p class="empty">No stock takes yet. Your first one will show here when you finish it.</p>'}
+$('takeHist').addEventListener('click',e=>{const id=e.target.dataset.tkdl;if(!id)return;const r=(db.stockTakes||[]).find(x=>x.id===id);if(!r)return;
+  const cell=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`},m=n=>n==null?'':(+n).toFixed(2);
+  const rows=[[`Stock take${db.settings.venue?', '+db.settings.venue:''}, ${new Date(r.finished).toLocaleString('en-IE')}${r.by?', counted by '+r.by:''}`],[],['Item','Expected','Counted','Difference','Cost each (€)','Value of difference (€)']];
+  r.lines.forEach(l=>rows.push([l.name,l.exp,l.counted,l.counted-l.exp,m(l.cost),l.cost==null?'':m((l.counted-l.exp)*l.cost)]));
+  rows.push(['Total','','',r.units,'',m(r.value)]);
+  download(`Stock take ${r.finished.slice(0,10)}.csv`,'\ufeff'+rows.map(x=>x.map(cell).join(',')).join('\r\n'),'text/csv');setTimeout(()=>longToast('Stock take downloaded. It opens in Excel or Google Sheets'),300)});
+function countSheet(){const all=stockList().slice().sort((a,b)=>a.name.localeCompare(b.name));if(!all.length){toast('Add some stock first');return}
+  const cell=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`};
+  const rows=[[`Count sheet${db.settings.venue?', '+db.settings.venue:''}, ${new Date().toLocaleDateString('en-IE')}`],[],['Item','Expected','Counted']];all.forEach(i=>rows.push([i.name,+i.qty||0,'']));
+  download(`Count sheet ${today()}.csv`,'\ufeff'+rows.map(x=>x.map(cell).join(',')).join('\r\n'),'text/csv');setTimeout(()=>longToast('Count sheet downloaded. Print it, count, then type the numbers into the stock take'),300)}
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
 function longToast(m){toast(m);clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),5000)}
 $('exportCsv').onclick=()=>{setTimeout(()=>longToast('🔒 Payroll file downloaded. Keep it somewhere private.'),300);const days=weekDays(week);const ie=d=>d.split('-').reverse().join('/');const money=n=>n.toFixed(2);
