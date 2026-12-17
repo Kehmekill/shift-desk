@@ -252,13 +252,17 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .guide h3{margin:6px 0 8px;font-size:20px}.guide p{margin:0;line-height:1.6}
 .gDots{display:flex;gap:6px;margin-bottom:10px}.gDots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.gDots i.on{background:var(--accent);width:22px;border-radius:4px}
 @media(max-width:700px){.weekSum{grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:6px}.ws{padding:7px 9px;border-radius:12px}.ws b{font-size:16px}.ws small{font-size:10.5px}}
-.stockForm{grid-template-columns:2fr 1fr 1fr 1fr auto;align-items:end}
+.stockForm{grid-template-columns:2fr 1fr 1fr 1fr 1fr auto;align-items:end}
 table.stockT{width:100%;border-collapse:collapse}
 .stockT th,.stockT td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
 .stockT th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;background:var(--soft)}
 .stockT .n{text-align:right}
 .stockT td.neg{color:var(--warn);font-weight:700}.stockT td.pos{font-weight:700}.stockT tr.tot td{font-weight:700;border-bottom:none}
 .stockT input.cnt{width:84px;text-align:right;padding:6px}
+.stockT tr.grp td{background:var(--soft);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em;padding:6px 10px}.stockT tr.grp small{text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)}
+.areaSel{margin-top:4px;padding:3px 6px;font-size:12px;width:auto;border-radius:8px}
+.stockT .qb.eq{font-size:16px}
+@media(max-width:700px){#tkTable thead{display:none}#tkTable,#tkTable tbody,#tkTable tfoot{display:block}#tkTable{width:100%}#tkTable tbody tr:not(.grp):not(.hide){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:12px 10px;border-bottom:1px solid var(--line)}#tkTable tr.grp{display:block}#tkTable tr.grp td{display:block;padding:6px 10px!important}#tkTable tbody td{border:none;padding:0!important;text-align:left}#tkTable td.nm{grid-column:1/-1;font-size:17px}#tkTable td.ex{grid-row:2;grid-column:1;color:var(--muted)}#tkTable td.ex::before{content:'Expected: '}#tkTable td.df{grid-row:2;grid-column:2;text-align:right!important}#tkTable td.df::before{content:'Difference: ';color:var(--muted);font-weight:500}#tkTable td.ct{grid-row:3;grid-column:1/-1}#tkTable .tkCtl{display:flex;width:100%;min-width:0;gap:8px}#tkTable td.ct{min-width:0}#tkTable .tkCtl .qb{width:56px!important;height:52px!important;font-size:24px;flex:none}#tkTable .tkCtl input.cnt{flex:1 1 0;min-width:0;width:auto!important;height:52px;font-size:22px;text-align:center}#tkTable .d{display:none}#tkTable tfoot tr{display:flex;justify-content:space-between;align-items:center;padding:12px 10px}#tkTable tfoot td{border:none;padding:0}#tkTable tfoot td:empty{display:none}}
 .takeHist{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.takeHist:last-child{border-bottom:none}
 .stockT tr.out td:first-child b{color:var(--warn)}
 .stockT tr.out td:first-child b::after{content:' · out of stock';font-weight:500;font-size:12px}
@@ -270,7 +274,7 @@ table.stockT{width:100%;border-collapse:collapse}
 @media(max-width:700px){.stockForm{grid-template-columns:1fr 1fr}.stockForm>div:first-child,.stockForm>div:last-child{grid-column:1/-1}.stockT .d{display:none}#skFind{width:100%!important}.qb{width:40px;height:40px}}
 .msgPrev{white-space:pre-wrap;font:13px/1.5 inherit;font-family:inherit;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0;max-height:40vh;overflow:auto}
 .sentTag{font-size:13px;color:var(--walk);font-weight:700}
-@media(max-width:440px){.qtyBox{gap:2px}.qtyBox input{width:42px;padding:6px 2px}.qb{width:34px;height:38px}.stockT th,.stockT td{padding:8px 5px}.stockT td:first-child{word-break:break-word}.stockT .iconBtn{min-width:26px;min-height:30px;padding:2px}.stockT input.cnt{width:58px;padding:6px 4px}#tkTable td:first-child{word-break:normal;hyphens:auto}#tkTable .qtyBox{gap:2px}#tkTable input.cnt{width:46px}#tkTable .qb{width:30px}#tkTable th:nth-child(2),#tkTable td:nth-child(2){padding-left:2px;padding-right:2px}.stockT th{font-size:10.5px}}
+@media(max-width:440px){.qtyBox{gap:2px}.qtyBox input{width:42px;padding:6px 2px}.qb{width:34px;height:38px}.stockT th,.stockT td{padding:8px 5px}.stockT td:first-child{word-break:break-word}.stockT .iconBtn{min-width:26px;min-height:30px;padding:2px}.stockT input.cnt{width:58px;padding:6px 4px}#tkTable td.nm{word-break:normal;hyphens:auto}.stockT th{font-size:10.5px}}
 .pillx{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--warn-soft);color:var(--warn)}
 .toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;font-weight:600;z-index:60}
 .toast.show{opacity:1}
@@ -392,7 +396,7 @@ table.stockT{width:100%;border-collapse:collapse}
 <!-- STOCK -->
 <section id="stock" class="hide">
   <div class="card"><h2>Stock</h2><p class="sub">A simple stock list for the shop. Add each item and how many you have, then update the numbers when you count or restock. Cost and price are optional. Use Stock take, further down, when you do a full count.</p>
-    <div class="row stockForm"><div><label class="f" for="skName">Item</label><input id="skName" placeholder="e.g. Hot chocolate" enterkeyhint="next"></div><div><label class="f" for="skQty">Quantity</label><input id="skQty" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></div><div><label class="f" for="skCost">Cost each (€)</label><input id="skCost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Optional"></div><div><label class="f" for="skPrice">Price each (€)</label><input id="skPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Optional"></div><div><button class="btn" id="skAdd" style="width:100%">Add item</button></div></div>
+    <div class="row stockForm"><div><label class="f" for="skName">Item</label><input id="skName" placeholder="e.g. Hot chocolate" enterkeyhint="next"></div><div><label class="f" for="skQty">Quantity</label><input id="skQty" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></div><div><label class="f" for="skCost">Cost each (€)</label><input id="skCost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Optional"></div><div><label class="f" for="skPrice">Price each (€)</label><input id="skPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Optional"></div><div><label class="f" for="skArea">Kept in</label><select id="skArea"><option>Shop</option><option>Store</option></select></div><div><button class="btn" id="skAdd" style="width:100%">Add item</button></div></div>
   </div>
   <div class="weekSum" id="skSum"></div>
   <div class="card"><div class="btns" style="justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">In stock</h2><span class="btns"><input id="skFind" placeholder="Search items" style="width:170px"><button class="btn ghost sm" id="skExport">Download spreadsheet (CSV)</button></span></div>
@@ -779,30 +783,37 @@ function renderWeek(){const days=weekDays(week);
   $('nightRows').innerHTML=days.map(d=>{const n=db.nights[d]||{};return`<tr><td>${esc(short(d))}</td><td class="n">${n.walk||'–'}</td><td class="n">${n.booked||'–'}</td><td class="n">${n.tix||'–'}</td><td class="n">${lines(n.inc).length}</td></tr>`}).join('')}
 // ---------- stock ----------
 const eur=n=>'€'+(+n||0).toLocaleString('en-IE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const AREAS=['Shop','Store'];
+function areaOf(i){return AREAS.includes(i.area)?i.area:''}
+function areaRank(a,order){const o=order||AREAS;const k=o.indexOf(a);return k<0?99:k}
+function bySpot(order){return(a,b)=>areaRank(areaOf(a),order)-areaRank(areaOf(b),order)||a.name.localeCompare(b.name)}
+function areaSel(i){return`<select class="areaSel" data-skarea="${i.id}" aria-label="Where ${esc(i.name)} is kept"><option value=""${areaOf(i)?'':' selected'}>Where is it?</option>${AREAS.map(a=>`<option${areaOf(i)===a?' selected':''}>${a}</option>`).join('')}</select>`}
+function grpRow(a,n,cols){return`<tr class="grp"><td colspan="${cols}">${a?esc(a):'Not sorted yet'} <small>· ${n} item${n===1?'':'s'}</small></td></tr>`}
+function withGroups(list,cols,rowFn){let out='',cur=null;list.forEach((x,ix)=>{const a=x.area!==undefined?x.area:areaOf(x);if(a!==cur){cur=a;out+=grpRow(a,list.filter(y=>(y.area!==undefined?y.area:areaOf(y))===a).length,cols)}out+=rowFn(x)});return out}
 function stockList(){if(!Array.isArray(db.stock))db.stock=[];return db.stock}
-function renderStock(){const all=stockList().slice().sort((a,b)=>a.name.localeCompare(b.name)),q=($('skFind').value||'').trim().toLowerCase(),list=q?all.filter(i=>i.name.toLowerCase().includes(q)):all;
+function renderStock(){const all=stockList().slice().sort(bySpot()),q=($('skFind').value||'').trim().toLowerCase(),list=q?all.filter(i=>i.name.toLowerCase().includes(q)):all;
   let units=0,vc=0,vp=0,low=0;all.forEach(i=>{units+=+i.qty||0;vc+=(+i.qty||0)*(+i.cost||0);vp+=(+i.qty||0)*(+i.price||0);if((+i.qty||0)===0)low++});
   const tile=(l,v,c='')=>`<div class="ws ${c}"><small>${l}</small><b>${v}</b></div>`;
   $('skSum').innerHTML=tile('Items',all.length)+tile('Units in stock',units)+tile('Value at cost',vc?eur(vc):'–')+tile('Value at price',vp?eur(vp):'–')+tile('Out of stock',low,low?'warnT':'');
-  $('skTable').innerHTML=all.length?`<thead><tr><th>Item</th><th class="n">In stock</th><th class="n d">Cost each</th><th class="n d">Price each</th><th class="n">Value</th><th></th></tr></thead><tbody>${list.map(i=>`<tr class="${(+i.qty||0)===0?'out':''}"><td><b>${esc(i.name)}</b></td>
+  $('skTable').innerHTML=all.length?`<thead><tr><th>Item</th><th class="n">In stock</th><th class="n d">Cost each</th><th class="n d">Price each</th><th class="n">Value</th><th></th></tr></thead><tbody>${withGroups(list,6,i=>`<tr class="${(+i.qty||0)===0?'out':''}"><td><b>${esc(i.name)}</b><br>${areaSel(i)}</td>
     <td class="n"><span class="qtyBox"><button class="qb" data-skdec="${i.id}" aria-label="One less ${esc(i.name)}">−</button><input type="number" min="0" step="1" inputmode="numeric" value="${+i.qty||0}" data-skqty="${i.id}" aria-label="Quantity of ${esc(i.name)}"><button class="qb" data-skinc="${i.id}" aria-label="One more ${esc(i.name)}">+</button></span></td>
     <td class="n d"><input class="money" type="number" min="0" step="0.01" inputmode="decimal" value="${i.cost??''}" placeholder="–" data-skcost="${i.id}" aria-label="Cost each of ${esc(i.name)}"></td>
     <td class="n d"><input class="money" type="number" min="0" step="0.01" inputmode="decimal" value="${i.price??''}" placeholder="–" data-skprice="${i.id}" aria-label="Price each of ${esc(i.name)}"></td>
     <td class="n">${i.cost!==''&&i.cost!=null?eur((+i.qty||0)*(+i.cost||0)):'–'}</td>
-    <td class="n"><button class="iconBtn" data-skdel="${i.id}" title="Remove ${esc(i.name)}" aria-label="Remove ${esc(i.name)}">✕</button></td></tr>`).join('')||`<tr><td colspan="6" class="empty">No items match "${esc(q)}".</td></tr>`}</tbody>`:'<tbody><tr><td class="empty">No stock yet. Add your first item above.</td></tr></tbody>';
+    <td class="n"><button class="iconBtn" data-skdel="${i.id}" title="Remove ${esc(i.name)}" aria-label="Remove ${esc(i.name)}">✕</button></td></tr>`)||`<tr><td colspan="6" class="empty">No items match "${esc(q)}".</td></tr>`}</tbody>`:'<tbody><tr><td class="empty">No stock yet. Add your first item above.</td></tr></tbody>';
   $('skCounted').textContent=(db.stockTake?'A stock take is in progress further down. ':'')+(db.stockUpdated?'Last updated: '+new Date(db.stockUpdated).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'');renderTake()}
 function stockTouched(){db.stockUpdated=new Date().toISOString();save()}
 function addStock(){const name=$('skName').value.trim();if(!name){toast('Type the item name first');$('skName').focus();return}
   if(stockList().some(i=>i.name.toLowerCase()===name.toLowerCase())){toast(name+' is already on the list. Change its number below');return}
   const num=v=>v===''?'':Math.max(0,+v||0);mark();
-  stockList().push({id:uid(),name,qty:Math.max(0,Math.round(+$('skQty').value||0)),cost:num($('skCost').value),price:num($('skPrice').value)});stockTouched();
+  stockList().push({id:uid(),name,area:$('skArea').value,qty:Math.max(0,Math.round(+$('skQty').value||0)),cost:num($('skCost').value),price:num($('skPrice').value)});stockTouched();
   ['skName','skQty','skCost','skPrice'].forEach(k=>$(k).value='');$('skName').focus();renderStock();toast(name+' added',true)}
 $('skAdd').onclick=addStock;['skName','skQty','skCost','skPrice'].forEach((k,ix,arr)=>$(k).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ix<arr.length-1?$(arr[ix+1]).focus():addStock()}});
 $('skFind').oninput=renderStock;
 $('skTable').addEventListener('click',e=>{const t=e.target,f=id=>stockList().find(i=>i.id===id);
   if(t.dataset.skinc||t.dataset.skdec){const it=f(t.dataset.skinc||t.dataset.skdec);if(!it)return;it.qty=Math.max(0,(+it.qty||0)+(t.dataset.skinc?1:-1));stockTouched();renderStock();return}
   if(t.dataset.skdel){const it=f(t.dataset.skdel);if(!it)return;mark();db.stock=stockList().filter(i=>i!==it);stockTouched();renderStock();toast(it.name+' removed',true)}});
-$('skTable').addEventListener('change',e=>{const t=e.target,id=t.dataset.skqty||t.dataset.skcost||t.dataset.skprice;if(!id)return;const it=stockList().find(i=>i.id===id);if(!it)return;
+$('skTable').addEventListener('change',e=>{if(e.target.dataset.skarea){const it=stockList().find(i=>i.id===e.target.dataset.skarea);if(it){it.area=e.target.value;stockTouched();renderStock()}return}const t=e.target,id=t.dataset.skqty||t.dataset.skcost||t.dataset.skprice;if(!id)return;const it=stockList().find(i=>i.id===id);if(!it)return;
   if(t.dataset.skqty)it.qty=Math.max(0,Math.round(+t.value||0));else{const k=t.dataset.skcost?'cost':'price';it[k]=t.value===''?'':Math.max(0,+t.value||0)}stockTouched();renderStock()});
 $('skExport').onclick=()=>{const all=stockList().slice().sort((a,b)=>a.name.localeCompare(b.name));if(!all.length){toast('Add some stock first');return}
   const cell=v=>{let t=String(v);if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`},m=n=>n===''||n==null?'':(+n).toFixed(2);
@@ -813,9 +824,10 @@ $('skExport').onclick=()=>{const all=stockList().slice().sort((a,b)=>a.name.loca
 // ---------- stock take ----------
 const signed=n=>n>0?'+'+n:n<0?'−'+Math.abs(n):'0',signedEur=n=>n>0?'+'+eur(n):n<0?'−'+eur(Math.abs(n)):eur(0);
 const hasCost=i=>i.cost!==''&&i.cost!=null;
-function takeLines(){const t=db.stockTake;return stockList().slice().sort((a,b)=>a.name.localeCompare(b.name)).map(i=>{const exp=t.expected[i.id]??(+i.qty||0),c=t.counts[i.id];const counted=c===''||c==null?null:+c;return{id:i.id,name:i.name,exp,counted,diff:counted==null?null:counted-exp,cost:hasCost(i)?+i.cost:null}})}
+function takeOrder(){const o=db.takeOrder;return Array.isArray(o)&&o.length===AREAS.length&&AREAS.every(a=>o.includes(a))?o:AREAS}
+function takeLines(){const t=db.stockTake;return stockList().slice().sort(bySpot(takeOrder())).map(i=>{const exp=t.expected[i.id]??(+i.qty||0),c=t.counts[i.id];const counted=c===''||c==null?null:+c;return{id:i.id,name:i.name,area:areaOf(i),exp,counted,diff:counted==null?null:counted-exp,cost:hasCost(i)?+i.cost:null}})}
 function takeTotals(lines){let n=0,u=0,v=0,anyCost=false;lines.forEach(l=>{if(l.counted==null)return;n++;u+=l.diff;if(l.cost!=null){anyCost=true;v+=l.diff*l.cost}});return{n,u,v,anyCost}}
-function diffCells(l){return`<td class="n ${l.diff<0?'neg':l.diff>0?'pos':''}" data-tkd="${l.id}">${l.diff==null?'–':signed(l.diff)}</td><td class="n d" data-tkv="${l.id}">${l.diff==null||l.cost==null?'–':signedEur(l.diff*l.cost)}</td>`}
+function diffCells(l){return`<td class="n df ${l.diff<0?'neg':l.diff>0?'pos':''}" data-tkd="${l.id}">${l.diff==null?'–':signed(l.diff)}</td><td class="n d" data-tkv="${l.id}">${l.diff==null||l.cost==null?'–':signedEur(l.diff*l.cost)}</td>`}
 function totalsRow(lines){const t=takeTotals(lines);return`<td>Total<br><small style="font-weight:500;color:var(--muted)">${t.n} of ${lines.length} counted</small></td><td></td><td></td><td class="n ${t.u<0?'neg':t.u>0?'pos':''}">${t.n?signed(t.u):'–'}</td><td class="n d">${t.anyCost?signedEur(t.v):'–'}</td>`}
 let hideDone=false,takeSure=false;
 function renderTake(){const t=db.stockTake,btns=$('takeBtns'),body=$('takeBody'),intro=$('takeIntro');
@@ -825,22 +837,23 @@ function renderTake(){const t=db.stockTake,btns=$('takeBtns'),body=$('takeBody')
   const lines=takeLines();
   intro.textContent='Started '+new Date(t.started).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'. Type what you count for each item. Leave an item blank if you didn\'t count it: it keeps its current number. Your counts save as you go, so you can close the app and come back.';
   btns.innerHTML='<button class="btn ghost sm" id="tkCancel">Cancel stock take</button><button class="btn sm" id="tkFinish">Finish and update stock</button>';
-  body.innerHTML=`<div class="row" style="margin-bottom:10px;align-items:end"><div><label class="f" for="tkBy">Counted by</label><input id="tkBy" placeholder="Your name" value="${esc(t.by||'')}"></div><div><label style="display:flex;gap:8px;align-items:center;font-size:14px;padding:10px 0"><input type="checkbox" id="tkHide" ${hideDone?'checked':''} style="width:auto"> Only show items not counted yet</label></div></div>
-    <p class="note" style="margin:0 0 10px">Tip: press <b>=</b> when the count matches what's expected, and Enter to jump to the next item.</p>
-    <div class="gridwrap"><table class="stockT" id="tkTable"><thead><tr><th>Item</th><th class="n">Expected</th><th class="n">Counted</th><th class="n">Difference</th><th class="n d">Value</th></tr></thead><tbody>${lines.map(l=>`<tr data-tkrow="${l.id}" class="${hideDone&&l.counted!=null?'hide':''}"><td><b>${esc(l.name)}</b></td><td class="n">${l.exp}</td><td class="n"><span class="qtyBox"><input class="cnt" type="number" min="0" step="1" inputmode="numeric" enterkeyhint="next" value="${l.counted??''}" placeholder="–" data-tkc="${l.id}" aria-label="Counted ${esc(l.name)}"><button class="qb" data-tkeq="${l.id}" title="Same as expected" aria-label="${esc(l.name)}: same as expected">=</button></span></td>${diffCells(l)}</tr>`).join('')}</tbody><tfoot><tr class="tot" id="tkTot">${totalsRow(lines)}</tr></tfoot></table></div>
+  body.innerHTML=`<div class="row" style="margin-bottom:10px;align-items:end"><div><label class="f" for="tkBy">Counted by</label><input id="tkBy" placeholder="Your name" value="${esc(t.by||'')}"></div><div><label style="display:flex;gap:8px;align-items:center;font-size:14px;padding:10px 0"><input type="checkbox" id="tkHide" ${hideDone?'checked':''} style="width:auto"> Only show items not counted yet</label></div><div><button class="btn ghost sm" id="tkRoute">Count the ${esc(takeOrder()[1])} first</button></div></div>
+    <p class="note" style="margin:0 0 10px">Tip: press <b>=</b> when the count matches what's expected. Use <b>+</b> and <b>−</b> to count as you go, or type the number and press Enter for the next item.</p>
+    <div class="gridwrap"><table class="stockT" id="tkTable"><thead><tr><th>Item</th><th class="n">Expected</th><th class="n">Counted</th><th class="n">Difference</th><th class="n d">Value</th></tr></thead><tbody>${withGroups(lines,5,l=>`<tr data-tkrow="${l.id}" class="${hideDone&&l.counted!=null?'hide':''}"><td class="nm"><b>${esc(l.name)}</b></td><td class="n ex">${l.exp}</td><td class="n ct"><span class="qtyBox tkCtl"><button class="qb" data-tkstep="-1" data-tkid="${l.id}" aria-label="One less ${esc(l.name)}">−</button><input class="cnt" type="number" min="0" step="1" inputmode="numeric" enterkeyhint="next" value="${l.counted??''}" placeholder="–" data-tkc="${l.id}" aria-label="Counted ${esc(l.name)}"><button class="qb" data-tkstep="1" data-tkid="${l.id}" aria-label="One more ${esc(l.name)}">+</button><button class="qb eq" data-tkeq="${l.id}" title="Same as expected" aria-label="${esc(l.name)}: same as expected">=</button></span></td>${diffCells(l)}</tr>`)}</tbody><tfoot><tr class="tot" id="tkTot">${totalsRow(lines)}</tr></tfoot></table></div>
     <p class="note" id="tkWarn" style="margin:10px 0 0"></p>
     <div class="btns" style="justify-content:flex-end;margin-top:12px"><button class="btn sm" id="tkFinish2">Finish and update stock</button></div>`;
   $('tkBy').oninput=e=>{t.by=e.target.value;save()};
   $('tkCancel').onclick=()=>{takeSure=false;hideDone=false;mark();db.stockTake=null;save();renderTake();toast('Stock take cancelled',true)};
-  $('tkFinish').onclick=$('tkFinish2').onclick=finishTake;$('tkHide').onchange=e=>{hideDone=e.target.checked;renderTake()};renderTakeHist()}
+  $('tkFinish').onclick=$('tkFinish2').onclick=finishTake;$('tkHide').onchange=e=>{hideDone=e.target.checked;renderTake()};$('tkRoute').onclick=()=>{db.takeOrder=takeOrder().slice().reverse();save();renderTake()};renderTakeHist()}
 function startTake(){if(!stockList().length){toast('Add some stock first');return}mark();const expected={};stockList().forEach(i=>expected[i.id]=+i.qty||0);
   db.stockTake={started:new Date().toISOString(),by:db.settings.me||'',expected,counts:{}};save();renderTake();const f=document.querySelector('[data-tkc]');if(f)f.focus()}
 $('takeBody').addEventListener('input',e=>{const id=e.target.dataset.tkc;if(!id||!db.stockTake)return;const v=e.target.value;db.stockTake.counts[id]=v===''?'':Math.max(0,Math.round(+v||0));save();
   const lines=takeLines(),l=lines.find(x=>x.id===id),row=e.target.closest('tr');
   const tmp=document.createElement('tbody');tmp.innerHTML='<tr>'+diffCells(l)+'</tr>';const [d,vv]=tmp.firstChild.children;row.replaceChild(d,row.querySelector('[data-tkd]'));row.replaceChild(vv,row.querySelector('[data-tkv]'));
   $('tkTot').innerHTML=totalsRow(lines);$('tkWarn').textContent='';takeSure=false});
-$('takeBody').addEventListener('click',e=>{const id=e.target.dataset.tkeq;if(!id||!db.stockTake)return;const inp=document.querySelector(`[data-tkc="${id}"]`);inp.value=db.stockTake.expected[id]??(+(stockList().find(i=>i.id===id)||{}).qty||0);inp.dispatchEvent(new Event('input',{bubbles:true}));
-  const all=[...document.querySelectorAll('tr:not(.hide) [data-tkc]')],i=all.indexOf(inp),nx=all.slice(i+1).find(x=>x.value==='');if(nx)nx.focus()});
+$('takeBody').addEventListener('click',e=>{const st=e.target.dataset.tkstep;if(st&&db.stockTake){const inp=document.querySelector(`[data-tkc="${e.target.dataset.tkid}"]`);const cur=inp.value===''?null:+inp.value;inp.value=Math.max(0,cur==null?(+st>0?1:0):cur+ +st);inp.dispatchEvent(new Event('input',{bubbles:true}));return}
+  const id=e.target.dataset.tkeq;if(!id||!db.stockTake)return;const inp=document.querySelector(`[data-tkc="${id}"]`);inp.value=db.stockTake.expected[id]??(+(stockList().find(i=>i.id===id)||{}).qty||0);inp.dispatchEvent(new Event('input',{bubbles:true}));
+  const all=[...document.querySelectorAll('tr:not(.hide) [data-tkc]')],i=all.indexOf(inp),nx=all.slice(i+1).find(x=>x.value==='');if(nx){nx.focus({preventScroll:true});nx.closest('tr').scrollIntoView({block:'center',behavior:'smooth'})}});
 $('takeBody').addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.dataset.tkc)return;e.preventDefault();const all=[...document.querySelectorAll('tr:not(.hide) [data-tkc]')],i=all.indexOf(e.target);if(all[i+1])all[i+1].focus();else e.target.blur()});
 function finishTake(){const t=db.stockTake;if(!t)return;const lines=takeLines(),done=lines.filter(l=>l.counted!=null),left=lines.length-done.length;
   if(!done.length){toast('Count at least one item first');return}
@@ -860,7 +873,7 @@ $('takeHist').addEventListener('click',e=>{const id=e.target.dataset.tkdl;if(!id
   download(`Stock take ${r.finished.slice(0,10)}.csv`,'\ufeff'+rows.map(x=>x.map(cell).join(',')).join('\r\n'),'text/csv');setTimeout(()=>longToast('Stock take downloaded. It opens in Excel or Google Sheets'),300)});
 function countSheet(){const all=stockList().slice().sort((a,b)=>a.name.localeCompare(b.name));if(!all.length){toast('Add some stock first');return}
   const cell=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`};
-  const rows=[[`Count sheet${db.settings.venue?', '+db.settings.venue:''}, ${new Date().toLocaleDateString('en-IE')}`],[],['Item','Expected','Counted']];all.forEach(i=>rows.push([i.name,+i.qty||0,'']));
+  const rows=[[`Count sheet${db.settings.venue?', '+db.settings.venue:''}, ${new Date().toLocaleDateString('en-IE')}`],[],['Where','Item','Expected','Counted']];all.sort(bySpot(takeOrder())).forEach(i=>rows.push([areaOf(i)||'Not sorted',i.name,+i.qty||0,'']));
   download(`Count sheet ${today()}.csv`,'\ufeff'+rows.map(x=>x.map(cell).join(',')).join('\r\n'),'text/csv');setTimeout(()=>longToast('Count sheet downloaded. Print it, count, then type the numbers into the stock take'),300)}
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
 function longToast(m){toast(m);clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),5000)}
