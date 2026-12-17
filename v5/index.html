@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0e7490">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shift Desk">
+<title>Shift Desk</title>
+<style>
+:root{
+  --bg:#f3f5f9;--card:#fff;--ink:#101828;--muted:#667085;--line:#e4e7ec;--soft:#f8fafc;
+  --accent:#0e7490;--accent-2:#1d4ed8;--accent-soft:#e3f3f8;--accent-ink:#fff;
+  --walk:#0f9d7a;--walk-soft:#dcf3ec;--warn:#d9480f;--warn-soft:#ffe8dc;
+  --shadow:0 1px 2px rgba(16,24,40,.05),0 2px 8px rgba(16,24,40,.04);--radius:16px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme=light]){
+  --bg:#0b1220;--card:#121b2c;--ink:#eef2f7;--muted:#98a2b3;--line:#223049;--soft:#18233a;
+  --accent:#38bdf8;--accent-2:#818cf8;--accent-soft:#0f2b3d;--accent-ink:#06121f;
+  --walk:#3fd1a8;--walk-soft:#173a32;--warn:#ff8a4c;--warn-soft:#3a2418;--shadow:none}}
+:root[data-theme=dark]{
+  --bg:#0b1220;--card:#121b2c;--ink:#eef2f7;--muted:#98a2b3;--line:#223049;--soft:#18233a;
+  --accent:#38bdf8;--accent-2:#818cf8;--accent-soft:#0f2b3d;--accent-ink:#06121f;
+  --walk:#3fd1a8;--walk-soft:#173a32;--warn:#ff8a4c;--warn-soft:#3a2418;--shadow:none}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font-family:inherit}
+.top{background:var(--card);color:var(--ink);padding:14px 20px 0;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+.top .in{max-width:1180px;margin:auto}
+.brand{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand h1{margin:0;font-size:21px;display:flex;align-items:center;gap:10px}
+.logo{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:grid;place-items:center;color:#fff;font-weight:800;font-size:15px}
+.staffBtn{background:var(--soft);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:600;cursor:pointer}
+nav{display:flex;gap:4px;margin-top:12px;overflow-x:auto;padding-bottom:10px}
+nav button{display:flex;align-items:center;gap:7px;background:none;border:0;color:var(--muted);padding:8px 14px;font-size:14px;font-weight:600;cursor:pointer;border-radius:999px;white-space:nowrap}
+nav button:hover{background:var(--soft);color:var(--ink)}
+nav button.on{background:var(--accent-soft);color:var(--accent)}
+nav button svg{width:18px;height:18px;flex:none}
+main{max-width:1180px;margin:auto;padding:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 4px;font-size:16px}
+.sub{margin:0 0 14px;color:var(--muted);font-size:13px}
+.hide{display:none!important}
+.btn{background:var(--accent);color:var(--accent-ink);border:0;border-radius:12px;padding:10px 15px;font-size:14px;font-weight:600;cursor:pointer;min-height:40px}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:6px 10px;min-height:32px;font-size:13px}
+.btn.danger{background:transparent;color:var(--warn);border:1px solid var(--warn)}
+.btns{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label.f{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:5px}
+input,textarea,select{width:100%;padding:9px 11px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font-size:15px}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:-1px;border-color:transparent}
+textarea{min-height:90px;resize:vertical}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;align-items:end}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.note{color:var(--muted);font-size:13px}
+.empty{color:var(--muted);font-size:14px;padding:10px 0}
+/* week bar */
+.weekbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.weekbar h2{margin:0;font-size:22px;letter-spacing:-.3px}
+/* palette */
+.palette{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.swatch{display:flex;align-items:center;gap:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:6px 12px;cursor:pointer;font-size:14px;font-weight:600}
+.swatch .dot{width:12px;height:12px;border-radius:50%}
+.swatch small{font-weight:400;color:var(--muted)}
+.swatch.on{border-color:var(--accent);background:var(--accent-soft)}
+.custom{display:flex;gap:6px;align-items:center}
+.custom input{width:110px;padding:6px 8px}
+/* rota grid */
+.gridwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+table.rota{border-collapse:collapse;width:100%;min-width:860px}
+.rota th,.rota td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:6px;vertical-align:top}
+.rota th{background:var(--soft);font-size:12px;font-weight:600;color:var(--muted);text-align:left;text-transform:uppercase;letter-spacing:.03em}
+.rota th.day{min-width:110px}
+.rota th label,.rota td.name label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.rota input[type=checkbox]{width:16px;height:16px;margin:0}
+.rota td.name{min-width:150px;background:var(--card);position:sticky;left:0;z-index:1}
+.rota td.name small{display:block;color:var(--muted);font-weight:400}
+.rota td.cell{cursor:pointer;min-height:44px;height:54px}
+.rota td.cell:hover{background:var(--soft)}
+.rota td.tot{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;min-width:60px}
+.rota th.today{color:var(--accent);box-shadow:inset 0 -2px 0 var(--accent)}
+.chip{display:block;border-radius:8px;padding:4px 8px;margin:2px 0;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer;white-space:nowrap;border-left:3px solid;line-height:1.3}
+.chip b{display:block;font-size:12px}
+.chip small{display:block;font-weight:500;color:var(--muted);font-size:11px}
+.chip:hover{filter:brightness(1.1)}
+/* tonight */
+.dateRow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.dateRow h2{margin:0;font-size:22px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.stat{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.stat label{display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}
+.stat input{border:0;background:transparent;font-size:28px;font-weight:700;color:var(--ink);padding:0;outline:none}
+.stat.walk{background:var(--walk-soft);border-color:transparent}
+.stat.book{background:var(--accent-soft);border-color:transparent}
+.bar{height:12px;border-radius:999px;background:var(--line);overflow:hidden;display:flex;margin-top:14px}
+.bar i{display:block;height:100%}.bar .w{background:var(--walk)}.bar .b{background:var(--accent)}
+.legend{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-top:6px}
+.legend b{color:var(--ink)}
+.onTonight{display:flex;flex-wrap:wrap;gap:8px}
+.onTonight span{background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:4px 10px;font-size:13px}
+/* tables */
+.tablewrap{overflow-x:auto}
+table.t{width:100%;border-collapse:collapse;font-size:14px}
+.t th{text-align:left;font-size:12px;color:var(--muted);font-weight:600;padding:8px;border-bottom:1px solid var(--line)}
+.t td{padding:9px 8px;border-bottom:1px solid var(--line)}
+.t .n{text-align:right;font-variant-numeric:tabular-nums}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.kpi{border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.kpi small{display:block;color:var(--muted);font-size:12px;font-weight:600}
+.kpi b{display:block;font-size:24px;letter-spacing:-.4px}
+.mail{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.mail .head{padding:10px 14px;border-bottom:1px solid var(--line);font-size:13px;color:var(--muted);background:var(--soft)}
+.mail pre{margin:0;padding:16px;white-space:pre-wrap;font:14px/1.6 "Segoe UI",system-ui,sans-serif}
+.listrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.listrow .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:middle}
+/* editor + modal */
+.modalBack{position:fixed;inset:0;background:rgba(10,10,15,.45);display:grid;place-items:center;z-index:40;padding:16px;overflow-y:auto}
+body:has(.modalBack) #tabs{display:none}
+.modal{background:var(--card);border-radius:16px;padding:20px;width:min(420px,100%);box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.modal h3{margin:0 0 6px}
+.dayCard{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;justify-content:space-between;gap:12px;align-items:center}
+.dayCard.off{opacity:.55}
+.dayCard b{font-size:16px}
+.dayCard .hrs{font-size:22px;font-weight:700}
+.total{background:var(--ink);color:var(--bg);border-radius:14px;padding:16px;display:flex;justify-content:space-between;align-items:center;margin-top:14px}
+.total b{font-size:28px}
+.nameRow{display:flex;justify-content:space-between;align-items:flex-start;gap:6px}
+.rowBtns{display:flex;gap:2px;opacity:.55}
+tr:hover .rowBtns,.rowBtns:focus-within{opacity:1}
+.iconBtn{background:none;border:1px solid transparent;border-radius:6px;color:var(--muted);cursor:pointer;font-size:13px;width:26px;height:26px}
+.iconBtn:hover{border-color:var(--line);color:var(--ink);background:var(--card)}
+.modal.wide{width:min(640px,100%);max-height:90vh;overflow:auto}
+.pgrid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pgrid .full{grid-column:1/-1}
+@media(max-width:560px){.pgrid{grid-template-columns:1fr}}
+.addRow{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:8px;margin-top:12px}
+@media(max-width:700px){.addRow{grid-template-columns:1fr 1fr}.addRow input:first-child{grid-column:1/-1}}
+.exBanner{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--accent-soft);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px}
+.rota td.name small.ex{color:var(--accent)}
+.chip.sick{background:repeating-linear-gradient(135deg,rgba(224,49,49,.14) 0 6px,rgba(224,49,49,.24) 6px 12px);color:#c92a2a;border-left-color:#e03131}
+.sickdot{background:repeating-linear-gradient(135deg,#c92a2a 0 3px,#ff8787 3px 6px)}
+.pillsick{display:inline-block;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;background:#ffe3e3;color:#c92a2a}
+.rota td.cell.changed{box-shadow:inset 0 0 0 2px #f59f00;background:rgba(245,159,0,.08)}
+.rota td.cell.changed::after{content:'Changed';display:block;font-size:10px;font-weight:700;color:#e67700;margin-top:2px}
+.pubBar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px;background:var(--soft);border:1px solid var(--line)}
+.pubBar.warn{background:#fff4e6;border-color:#ffc078;color:#7a4100}
+@media (prefers-color-scheme: dark){.pubBar.warn{background:#3a2a10;border-color:#8a5a12;color:#ffd8a8}}
+.reqWant{background:var(--walk-soft);color:var(--walk);border-radius:6px;padding:1px 6px;font-size:12px;font-weight:600;display:inline-block;margin:1px}
+.reqCant{background:#ffe3e3;color:#c92a2a;border-radius:6px;padding:1px 6px;font-size:12px;font-weight:600;display:inline-block;margin:1px}
+.clash{color:#e67700;font-weight:700}
+.reqCard{background:var(--card);border:2px solid var(--accent);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.reqDay{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;overflow:hidden}
+.seg button{border:0;background:var(--card);color:var(--ink);padding:6px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.seg button.on.want{background:var(--walk);color:#fff}.seg button.on.cant{background:#c92a2a;color:#fff}.seg button.on.any{background:var(--soft)}
+.badge{display:inline-block;min-width:20px;padding:0 6px;border-radius:999px;background:#e03131;color:#fff;font-size:12px;margin-left:4px}
+.reqDay{display:block!important;padding:10px 0}
+.reqDay .rd{display:block;font-weight:600;margin-bottom:6px}
+.opts{display:flex;flex-wrap:wrap;gap:6px}
+.opts button{border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;padding:7px 12px;font-size:13px;font-weight:600;cursor:pointer}
+.opts button small{font-weight:400;color:var(--muted)}
+.opts button.on.want{background:var(--walk);border-color:var(--walk);color:#fff}.opts button.on.want small{color:#e6fff7}
+.opts button.on.cant{background:#c92a2a;border-color:#c92a2a;color:#fff}
+.opts button.on.any{background:var(--soft);border-color:var(--ink)}
+#svMsgBtn{background:#1971c2;color:#fff}
+@media(max-width:700px){.modalBack.top{align-items:start;padding-top:14px}.toast{top:16px;bottom:auto}}
+.todayCard{background:linear-gradient(135deg,#0e7490,#1e3a8a);color:#fff;border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.todayCard small{opacity:.7;font-size:12px}
+.tRow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:8px}
+.tRow>b{min-width:64px;font-size:13px}
+.tRow .note{color:inherit;opacity:.6}
+.tPill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.12);border-radius:999px;padding:3px 10px 3px 3px;font-size:13px}
+.tPill small{opacity:.7}
+.av{display:inline-grid;place-items:center;width:32px;height:32px;border-radius:50%;color:#fff;font-size:12px;font-weight:700;flex:none}
+.av.sm{width:24px;height:24px;font-size:10px}
+.nameRow{display:flex;align-items:center;gap:6px}
+.person{display:flex;align-items:center;gap:8px;background:none;border:0;padding:4px;border-radius:8px;color:var(--ink);text-align:left;cursor:pointer;min-height:44px;flex:1}
+.person:hover{background:var(--soft)}
+.pn small{display:block;color:var(--muted);font-weight:400}
+.pn small.ex{color:var(--accent)}
+.tick{display:flex;align-items:center}
+.paletteCard .hint{margin:10px 0 0;font-size:14px;color:var(--muted)}
+.paletteCard .hint b{color:var(--ink)}
+.bulkBar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--accent-soft);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-weight:600}
+.btn:disabled{opacity:.45;cursor:default}
+.rota td.cell:empty::after{content:'+';color:var(--line);font-size:20px;display:grid;place-items:center;height:100%}
+.rota td.cell:hover:empty::after{color:var(--accent)}
+.dayStrip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.dayStrip button{display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 0;min-height:58px;cursor:pointer}
+.dayStrip button small{font-size:11px;color:var(--muted);font-weight:600}
+.dayStrip button b{font-size:16px}
+.dayStrip button input{width:16px;height:16px;margin:2px 0 0}
+.dayStrip button.on{background:var(--accent);border-color:var(--accent);color:#fff}.dayStrip button.on small{color:#e9e5ff}
+.dayStrip button.isToday:not(.on){border-color:var(--accent)}
+ol.steps{margin:0;padding-left:20px;color:var(--muted);font-size:14px;line-height:1.7}
+.dayCard.today{border:2px solid var(--accent)}
+.dayCard.off{padding:8px 16px}
+.dayCard.off b{font-size:14px}
+.toast button{background:var(--accent);color:#fff;border:0;border-radius:999px;padding:4px 12px;margin-left:8px;font-weight:700;cursor:pointer}
+.toast.show{pointer-events:auto}
+#themeBtn{min-width:44px}
+@media(max-width:700px){
+  #tabs .lg{display:none}
+  .weekbar h2{font-size:20px}
+  .weekbar{gap:8px}
+  .privTip{font-size:13px}
+  .top{padding-bottom:12px}
+  #tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;margin:0;padding:6px 4px calc(6px + env(safe-area-inset-bottom));gap:0;justify-content:space-around;overflow:visible;background:var(--card);border-top:1px solid var(--line);box-shadow:0 -4px 16px rgba(16,24,40,.06)}
+  #tabs button{flex:1;flex-direction:column;gap:2px;padding:6px 0;border-radius:12px;font-size:11px;min-width:0}
+  #tabs button svg{width:22px;height:22px}
+  #tabs button.on{background:none;color:var(--accent)}
+  #tabs button.on svg{background:var(--accent-soft);border-radius:999px;padding:2px 12px;width:46px;height:26px;box-sizing:border-box}
+  main{padding-bottom:calc(96px + env(safe-area-inset-bottom))}
+  .toast{top:auto!important;bottom:calc(84px + env(safe-area-inset-bottom))!important}
+  .top{position:static}
+  .paletteCard{position:sticky;top:0;z-index:4;padding:8px 10px}
+  .palette{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}
+  .swatch{flex:none;min-height:44px}
+  .paletteCard .hint{font-size:13px;margin-top:6px}
+  .rota td.cell{height:60px}
+  #hoursTable .d{display:none}
+  .brand h1 .note{display:none}
+  .staffBtn{padding:8px 10px}
+  main{padding:14px}
+}
+@media(pointer:coarse){.btn.sm,.staffBtn,.opts button,.swatch{min-height:44px}.rota input[type=checkbox]{width:22px;height:22px}.chip{padding:8px 7px}}
+.privTip{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;background:var(--accent-soft);border:1px solid var(--accent);border-radius:12px;padding:12px 14px;margin-bottom:14px;font-size:14px}
+.privTip>b{width:100%}
+.privTip>span:not(.btns){flex:1 1 260px;color:var(--ink)}
+.privNote{font-size:13px;color:var(--muted);margin:10px 0 0}
+.brkIn{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--muted)}
+.brkIn input{width:64px;padding:6px 8px;text-align:center}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600;font-size:14px}
+.chk input{width:18px;height:18px}
+.splitBox{margin-top:14px;padding:12px;border:1px dashed var(--line);border-radius:12px;background:var(--soft)}
+.splitBox b{display:block;font-size:14px}
+a.btn{text-decoration:none;display:inline-flex;align-items:center}
+@media(max-width:420px){.rota td.name{min-width:0;width:112px;max-width:112px}.rota td.name .av{display:none}.rota td.name .person{padding:2px;gap:4px}.rota th.day{min-width:100px}.rota td.name{width:134px;max-width:134px}}
+.weekSum{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin-bottom:14px}
+.ws{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow)}
+.ws small{display:block;color:var(--muted);font-size:12px;font-weight:600}
+.ws b{font-size:20px;font-variant-numeric:tabular-nums}
+.ws.warnT b{color:var(--warn)}.ws.okT b{color:var(--walk)}
+.wsNote{grid-column:1/-1;margin:0}
+.backupTip{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:space-between;background:var(--warn-soft);border:1px solid var(--warn);border-radius:14px;padding:12px 14px;margin-bottom:14px;font-size:14px}
+.backupTip>span:first-child{flex:1 1 260px}
+.rota tfoot td{background:var(--soft);vertical-align:top}
+.coverLbl small{display:block;color:var(--muted);font-size:11px}
+.cv{display:block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;margin:2px 0;white-space:nowrap}
+.cv.ok{color:var(--walk);background:var(--walk-soft)}.cv.short{color:var(--warn);background:var(--warn-soft)}
+.guide h3{margin:6px 0 8px;font-size:20px}.guide p{margin:0;line-height:1.6}
+.gDots{display:flex;gap:6px;margin-bottom:10px}.gDots i{width:8px;height:8px;border-radius:50%;background:var(--line)}.gDots i.on{background:var(--accent);width:22px;border-radius:4px}
+@media(max-width:700px){.weekSum{grid-template-columns:repeat(auto-fit,minmax(68px,1fr));gap:6px}.ws{padding:7px 9px;border-radius:12px}.ws b{font-size:16px}.ws small{font-size:10.5px}}
+.stockForm{grid-template-columns:2fr 1fr 1fr 1fr 1fr auto;align-items:end}
+table.stockT{width:100%;border-collapse:collapse}
+.stockT th,.stockT td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+.stockT th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em;background:var(--soft)}
+.stockT .n{text-align:right}
+.stockT td.neg{color:var(--warn);font-weight:700}.stockT td.pos{font-weight:700}.stockT tr.tot td{font-weight:700;border-bottom:none}
+.stockT input.cnt{width:84px;text-align:right;padding:6px}
+.stockT tr.grp td{background:var(--soft);font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em;padding:6px 10px}.stockT tr.grp small{text-transform:none;letter-spacing:0;font-weight:500;color:var(--muted)}
+.lowTag{}@media(max-width:700px){#skTable [data-skdel]{display:none}}
+.lowTag{display:inline-block;margin-left:6px;font-size:11.5px;font-weight:700;color:var(--warn);border:1px solid var(--warn);border-radius:999px;padding:0 7px;vertical-align:2px}
+.olGrp{margin:10px 0 4px;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}.olRow{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}.olRow:last-child{border-bottom:none}.olRow b.q{font-variant-numeric:tabular-nums}
+.shortBox{background:var(--warn-soft);border:1px solid var(--warn);border-radius:12px;padding:10px 12px;margin-bottom:10px;font-size:14px}
+#slTable td{font-size:14px}#slTable td.n{font-variant-numeric:tabular-nums}
+.areaSel{margin-top:4px;padding:3px 6px;font-size:12px;width:auto;border-radius:8px}
+.stockT .qb.eq{font-size:16px}
+@media(max-width:700px){#tkTable thead{display:none}#tkTable,#tkTable tbody,#tkTable tfoot{display:block}#tkTable{width:100%}#tkTable tbody tr:not(.grp):not(.hide){display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:12px 10px;border-bottom:1px solid var(--line)}#tkTable tr.grp{display:block}#tkTable tr.grp td{display:block;padding:6px 10px!important}#tkTable tbody td{border:none;padding:0!important;text-align:left}#tkTable td.nm{grid-column:1/-1;font-size:17px}#tkTable td.ex{grid-row:2;grid-column:1;color:var(--muted)}#tkTable td.ex::before{content:'Expected: '}#tkTable td.df{grid-row:2;grid-column:2;text-align:right!important}#tkTable td.df::before{content:'Difference: ';color:var(--muted);font-weight:500}#tkTable td.ct{grid-row:3;grid-column:1/-1}#tkTable .tkCtl{display:flex;width:100%;min-width:0;gap:8px}#tkTable td.ct{min-width:0}#tkTable .tkCtl .qb{width:56px!important;height:52px!important;font-size:24px;flex:none}#tkTable .tkCtl input.cnt{flex:1 1 0;min-width:0;width:auto!important;height:52px;font-size:22px;text-align:center}#tkTable .d{display:none}#tkTable tfoot tr{display:flex;justify-content:space-between;align-items:center;padding:12px 10px}#tkTable tfoot td{border:none;padding:0}#tkTable tfoot td:empty{display:none}}
+.takeHist{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line);font-size:14px}.takeHist:last-child{border-bottom:none}
+.stockT tr.out td:first-child b{color:var(--warn)}
+.stockT tr.out td:first-child b::after{content:' · out of stock';font-weight:500;font-size:12px}
+.qtyBox{display:inline-flex;align-items:center;gap:4px}
+.qtyBox input{width:64px;text-align:center;padding:6px}
+.qb{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:18px;font-weight:700;cursor:pointer}
+.qb:active{background:var(--accent-soft)}
+.stockT input.money{width:90px;text-align:right;padding:6px}
+@media(max-width:700px){.stockForm{grid-template-columns:1fr 1fr}.stockForm>div:first-child,.stockForm>div:last-child{grid-column:1/-1}.stockT .d{display:none}#skFind{width:100%!important}.qb{width:40px;height:40px}}
+.msgPrev{white-space:pre-wrap;font:13px/1.5 inherit;font-family:inherit;background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px;margin:0;max-height:40vh;overflow:auto}
+.sentTag{font-size:13px;color:var(--walk);font-weight:700}
+@media(max-width:440px){.qtyBox{gap:2px}.qtyBox input{width:42px;padding:6px 2px}.qb{width:34px;height:38px}.stockT th,.stockT td{padding:8px 5px}.stockT td:first-child{word-break:break-word}.stockT .iconBtn{min-width:26px;min-height:30px;padding:2px}.stockT input.cnt{width:58px;padding:6px 4px}#tkTable td.nm{word-break:normal;hyphens:auto}.stockT th{font-size:10.5px}}
+.pillx{display:inline-block;margin-top:3px;padding:1px 8px;border-radius:999px;font-size:11px;font-weight:700;background:var(--warn-soft);color:var(--warn)}
+.toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;opacity:0;transition:.2s;pointer-events:none;font-weight:600;z-index:60}
+.toast.show{opacity:1}
+#boot{position:fixed;inset:0;z-index:999;display:grid;place-items:center;background:var(--bg);transition:opacity .35s ease}
+#boot.gone{opacity:0;pointer-events:none}
+#boot .ring{width:34px;height:34px;border-radius:50%;border:3px solid var(--line);border-top-color:var(--accent);animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#boot .ring{animation-duration:2s}}
+</style>
+</head>
+<body>
+<div id="boot" aria-label="Loading"><div class="ring"></div></div>
+<header class="top"><div class="in">
+  <div class="brand">
+    <h1><span class="logo">S</span>Shift Desk <span class="note" id="venueLabel" style="color:inherit;opacity:.6;font-weight:400"></span></h1>
+    <span class="btns"><button class="staffBtn" id="themeBtn" title="Light or dark mode">Auto theme</button></span>
+  </div>
+  <nav id="tabs">
+    <button data-t="rota" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="3"/><path d="M16 2v4M8 2v4M3 10h18"/></svg><span>Rota</span></button>
+    <button data-t="tonight"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span>Tonight</span></button>
+    <button data-t="report"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg><span>Report</span></button>
+    <button data-t="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>Hours<span class="lg"> &amp; week</span></span></button>
+    <button data-t="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14a6.5 6.5 0 0 1 3.5 6"/></svg><span>Team<span class="lg"> &amp; shifts</span></span></button>
+    <button data-t="stock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg><span>Stock</span></button><button data-t="setup"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Settings</span></button>
+  </nav>
+</div></header>
+
+<main>
+<!-- ROTA -->
+<section id="rota">
+  <div class="privTip hide" id="privTip"><b>🔒 Keep staff details private</b><span>Everything you enter is saved only in this browser, on this computer. Use it on your own password-protected computer or account, and don't leave it open where staff or customers can see the screen.</span><span class="btns"><button class="btn sm" id="privOk">Got it</button></span></div>
+  <div class="backupTip hide" id="backupTip"></div>
+  <div class="todayCard" id="todayCard"></div>
+  <div class="weekbar">
+    <div class="btns"><button class="btn ghost sm" id="prevWk" aria-label="Previous week">‹</button><h2 id="weekTitle"></h2><button class="btn ghost sm" id="nextWk" aria-label="Next week">›</button><button class="btn ghost sm" id="thisWk">This week</button></div>
+    <div class="btns"><button class="btn ghost sm" id="copyPrev">Copy last week</button><button class="btn ghost sm" id="clearWk">Clear week</button></div>
+  </div>
+  <div class="weekSum" id="weekSum">
+  </div>
+  <div class="card paletteCard" id="paletteCard">
+    <div class="palette" id="palette"></div>
+    <p class="hint" id="brushHint"></p>
+  </div>
+  <div class="card">
+    <div class="bulkBar hide" id="bulkBar"><span id="bulkText"></span><span class="btns"><button class="btn" id="applySel">Apply</button><button class="btn ghost sm" id="clearSel">Untick all</button></span></div>
+    <div class="exBanner hide" id="exBanner"><span>Example names and shifts are filled in so you can see how it works.</span><button class="btn ghost sm" id="clearExamples">Remove examples</button></div>
+    <div class="gridwrap"><table class="rota" id="rotaGrid"></table></div>
+    <p class="note" id="rotaEmpty" style="margin-top:10px"></p>
+    <div class="btns" style="margin-top:12px"><button class="btn" id="qAdd">+ Add person</button></div>
+    <div class="pubBar" id="pubBar" style="margin-top:12px"></div>
+  </div>
+</section>
+
+<!-- REQUESTS -->
+<section id="tonight" class="hide">
+  <div class="dateRow"><h2 id="dateTitle"></h2><div style="max-width:180px"><input type="date" id="d" aria-label="Date"></div></div>
+  <div class="card">
+    <h2>Tonight's numbers</h2>
+    <p class="sub">Walk-ins paid at the door. Pre-booked bought tickets in advance.</p>
+    <div class="stats">
+      <div class="stat walk"><label for="walk">Walk-ins</label><input type="number" id="walk" min="0" inputmode="numeric" placeholder="0"></div>
+      <div class="stat book"><label for="booked">Pre-booked</label><input type="number" id="booked" min="0" inputmode="numeric" placeholder="0"></div>
+      <div class="stat"><label for="tix">Tickets sold today</label><input type="number" id="tix" min="0" inputmode="numeric" placeholder="0"></div>
+      <div class="stat"><label for="take">Takings (€)</label><input type="number" id="take" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+    </div>
+    <div class="bar"><i class="w" id="barW" style="width:0"></i><i class="b" id="barB" style="width:0"></i></div>
+    <div class="legend"><span id="legW">Walk-ins</span><span id="legB">Pre-booked</span></div>
+  </div>
+  <div class="card"><h2>On shift today</h2><p class="sub">From the rota. Change it on the Rota tab.</p><div class="onTonight" id="onTonight"></div></div>
+  <div class="two">
+    <div class="card"><h2>Incidents</h2><p class="sub">One per line.</p><textarea id="inc" placeholder="Slip on ice near rink gate 19:40, first aid given, no injury"></textarea></div>
+    <div class="card"><h2>To address going forward</h2><p class="sub">One per line.</p><textarea id="fwd" placeholder="Fire extinguisher by exit 2 due for service"></textarea></div>
+  </div>
+  <p class="note">Saves on this computer as you type.</p>
+</section>
+
+<!-- REPORT -->
+<section id="report" class="hide">
+  <div class="card">
+    <h2>End-of-night report</h2>
+    <p class="sub">Built from tonight's numbers, incidents and the rota.</p>
+    <div class="mail"><div class="head" id="mailHead"></div><pre id="reportText"></pre></div>
+    <div class="btns" style="margin-top:14px"><button class="btn" id="copyRep">Copy report</button><button class="btn ghost" id="mailRep">Open in email</button></div>
+  </div>
+</section>
+
+<!-- WEEK -->
+<section id="week" class="hide">
+  <div class="weekbar"><div class="btns"><button class="btn ghost sm" id="prevWk2" aria-label="Previous week">‹</button><h2 id="weekTitle2"></h2><button class="btn ghost sm" id="nextWk2" aria-label="Next week">›</button></div>
+    <div class="btns"><button class="btn" id="exportCsv">Download hours for payroll (CSV)</button><button class="btn ghost" id="shareAll">Copy rota for group chat</button></div><p class="privNote">🔒 Payroll files include pay and sick days. Save them somewhere private, send them only to whoever runs payroll, and delete old copies from Downloads.</p></div>
+  <div class="card"><h2>Hours this week</h2><p class="sub">From the rota, including any times you adjusted. When you change someone's shifts, they're flagged here so you can send them the update in one tap.</p>
+    <p class="note" id="pendingNote" style="font-weight:600;color:var(--accent)"></p><div id="msgAllWrap"></div>
+    <div class="tablewrap"><table class="t" id="hoursTable"></table></div></div>
+  <div class="card"><h2>Nights this week</h2><div class="kpis" id="weekStats" style="margin-bottom:14px"></div>
+    <div class="tablewrap"><table class="t"><thead><tr><th>Date</th><th class="n">Walk-ins</th><th class="n">Pre-booked</th><th class="n">Tickets</th><th class="n">Incidents</th></tr></thead><tbody id="nightRows"></tbody></table></div></div>
+</section>
+
+<!-- TEAM -->
+<section id="team" class="hide">
+  <div class="two">
+    <div class="card">
+      <h2>Team</h2><p class="sub">Add everyone once. Mobile is used to send them their rota by WhatsApp.</p>
+      <div class="row"><div><label class="f" for="tName">Name</label><input id="tName"></div><div><label class="f" for="tRole">Role</label><select id="tRole"></select></div><div><label class="f" for="tPhone">Mobile</label><input id="tPhone" inputmode="tel"></div><div><button class="btn" id="addStaff" style="width:100%">Add</button></div></div>
+      <div id="staffList" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h2>Shift types</h2><p class="sub">Your usual shifts. They appear as buttons on the Rota.</p>
+      <div class="row"><div><label class="f" for="sName">Name</label><input id="sName" placeholder="e.g. Late"></div><div><label class="f" for="sStart">Start</label><input type="time" id="sStart"></div><div><label class="f" for="sEnd">Finish</label><input type="time" id="sEnd"></div><div><label class="f" for="sBrk">Break (mins)</label><input type="number" id="sBrk" min="0" step="5" value="30" inputmode="numeric"></div><div><button class="btn" id="addTpl" style="width:100%">Add</button></div></div><p class="note" style="margin:8px 0 0">Irish law: at least 15 minutes after 4.5 hours, and 30 minutes after 6 hours.</p>
+      <div id="tplList" style="margin-top:12px"></div>
+    </div>
+    <div class="card">
+      <h2>Roles</h2><p class="sub">The jobs people do. They appear in the Role dropdown.</p>
+      <div class="row"><div><label class="f" for="rName">New role</label><input id="rName" placeholder="e.g. Skate hire" enterkeyhint="done"></div><div><button class="btn" id="addRole" style="width:100%">Add role</button></div></div>
+      <div id="roleList" style="margin-top:12px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- STOCK -->
+<section id="stock" class="hide">
+  <div class="card"><h2>Stock</h2><p class="sub">A simple stock list for the shop. Add each item and how many you have, then update the numbers when you count or restock. Cost and price are optional. Tap ✎ on an item to set a minimum, and anything running low goes on the order list. Use Delivery in when stock arrives, Write off for breakages, and Stock take for a full count.</p>
+    <div class="row stockForm"><div><label class="f" for="skName">Item</label><input id="skName" placeholder="e.g. Hot chocolate" enterkeyhint="next"></div><div><label class="f" for="skQty">Quantity</label><input id="skQty" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></div><div><label class="f" for="skCost">Cost each (€)</label><input id="skCost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Optional"></div><div><label class="f" for="skPrice">Price each (€)</label><input id="skPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Optional"></div><div><label class="f" for="skArea">Kept in</label><select id="skArea"><option>Shop</option><option>Store</option></select></div><div><button class="btn" id="skAdd" style="width:100%">Add item</button></div></div>
+  </div>
+  <div class="weekSum" id="skSum"></div>
+  <div class="card"><div class="btns" style="justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">In stock</h2><span class="btns"><input id="skFind" placeholder="Search items" style="width:170px"><button class="btn sm" id="skDelivery">Delivery in</button><button class="btn ghost sm" id="skWriteoff">Write off</button><button class="btn ghost sm" id="skExport">Download spreadsheet (CSV)</button></span></div>
+    <div class="gridwrap"><table class="stockT" id="skTable"></table></div>
+    <p class="note" id="skCounted" style="margin:10px 0 0"></p>
+  </div>
+  <div class="card" id="orderCard"><div class="btns" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">Order list</h2><span class="btns" id="olBtns"><button class="btn ghost sm" id="olCopy">Copy order list</button><button class="btn ghost sm" id="olCsv">Download (CSV)</button></span></div><div id="olBody"></div></div>
+  <div class="card" id="takeCard"><div class="btns" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">Stock take</h2><span class="btns" id="takeBtns"></span></div>
+    <p class="sub" id="takeIntro"></p>
+    <div id="takeBody"></div>
+  </div>
+  <div class="card"><h2>Past stock takes</h2><div id="takeShort"></div><div id="takeHist"></div></div>
+  <div class="card"><div class="btns" style="justify-content:space-between;align-items:center;margin-bottom:6px"><h2 style="margin:0">Recent stock changes</h2><button class="btn ghost sm" id="slCsv">Download all (CSV)</button></div><div id="slSum"></div><div class="gridwrap"><table class="stockT" id="slTable"></table></div></div>
+</section>
+
+<!-- SETTINGS -->
+<section id="setup" class="hide">
+  <div class="card"><h2>Settings</h2><p class="sub">Used for the report.</p>
+    <div class="row"><div><label class="f" for="venue">Venue name</label><input id="venue" placeholder="e.g. The Ice Rink"></div><div><label class="f" for="boss">Report goes to</label><input id="boss" placeholder="e.g. General manager"></div><div><label class="f" for="bossMail">Their email</label><input id="bossMail" type="email"></div><div><label class="f" for="me">Your name</label><input id="me"></div></div><label class="chk"><input type="checkbox" id="paidBreaks"> Breaks are paid (don't take them off the hours)</label></div>
+  <div class="card"><h2>Backup</h2><p class="sub">Everything is stored on this computer, in this browser. Download a backup now and then, or to move to another computer.</p><p class="note" id="lastBackup" style="margin:-6px 0 12px"></p>
+    <div class="btns"><button class="btn" id="exportJson">Download backup</button><label class="btn ghost" style="display:inline-flex;align-items:center">Restore backup<input type="file" id="importJson" accept=".json" class="hide"></label></div></div>
+  <div class="card"><h2>Help</h2><p class="sub">A quick walkthrough of how Shift Desk works.</p><button class="btn ghost" id="showGuide">Show the quick guide</button></div>
+</section>
+</main>
+
+<!-- STAFF VIEW -->
+<div id="modalHost"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+const KEY='shiftdesk-v2';
+const COLORS=['#e8890c','#1c7ed6','#7048e8','#c2255c','#0c8599','#5c940d','#e64980','#495057'];
+let db={settings:{venue:'',boss:'',bossMail:'',me:'',pin:''},staff:[],templates:[],shifts:[],nights:{}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+try{
+  const s=localStorage.getItem(KEY);
+  if(s)db=Object.assign(db,JSON.parse(s));
+  else{ // migrate from the first version
+    const old=JSON.parse(localStorage.getItem('shiftdesk-v1')||'null');
+    if(old){db.settings=Object.assign(db.settings,old.settings||{});db.nights=old.nights||{};
+      const byName={};(old.shifts||[]).forEach(s=>{if(!byName[s.name]){byName[s.name]=uid();db.staff.push({id:byName[s.name],name:s.name,role:'',phone:''})}
+        db.shifts.push({id:uid(),staffId:byName[s.name],date:s.date,start:s.in,end:s.out,tpl:null})});}
+  }
+}catch(e){}
+const ROLES=['Manager','Box office','Medic','Ice marshal','Retail host'];
+if(!Array.isArray(db.roles))db.roles=ROLES.slice();
+const roleSelect=(id,v)=>{const list=[...db.roles,...(v&&!db.roles.includes(v)?[v]:[])];if(!list.length)list.push('Staff');const cur=list.includes(v)?v:list[0];return`<select id="${id}">${list.map(r=>`<option ${r===cur?'selected':''}>${esc(r)}</option>`).join('')}</select>`};
+{const a=(db.staff||[]).find(p=>p.name==='Asa Mercier'&&p.role==='Manager'&&!p.phone&&!p.email);if(a){a.name='Ciara Nolan';a.example=true;db.shifts.forEach(s=>{if(s.staffId===a.id)s.example=true})}}
+{const rm={Bar:'Ice marshal',Floor:'Medic',Security:'Ice marshal'};(db.staff||[]).forEach(p=>{if(p.example&&rm[p.role])p.role=rm[p.role]})}
+const defaultTpls=()=>[
+  {id:uid(),name:'Morning',start:'09:30',end:'16:00',color:'#e8890c',brk:30},
+  {id:uid(),name:'Evening',start:'16:00',end:'22:30',color:'#1c7ed6',brk:30}];
+if(!db.templates.length)db.templates=defaultTpls();
+if(!db.brkSet){db.templates.forEach(t=>{if(t.brk==null&&(t.name==='Morning'||t.name==='Evening'))t.brk=30});db.brkSet=true}
+// switch the old Day / Evening / Close defaults to Morning and Evening
+if(db.templates.map(t=>t.name).join()==='Day,Evening,Close'){const[d,e,c]=db.templates,[m,v]=defaultTpls();const map={[d.id]:m,[e.id]:v,[c.id]:v};
+  db.shifts.forEach(s=>{const t=map[s.tpl];if(t){s.tpl=t.id;s.start=t.start;s.end=t.end}});db.templates=[m,v];
+  Object.values(db.requests||{}).forEach(r=>{if(r.offer)r.offer=[...new Set(r.offer.map(id=>map[id]?map[id].id:id))];Object.values(r.entries||{}).forEach(en=>Object.keys(en.days||{}).forEach(k=>{if(map[en.days[k]])en.days[k]=map[en.days[k]].id}));
+    Object.keys(r.needs||{}).forEach(dt=>{const nn={};Object.entries(r.needs[dt]).forEach(([k,n])=>{const id=map[k]?map[k].id:k;nn[id]=Math.max(nn[id]||0,n)});r.needs[dt]=nn})})}
+
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const today=()=>iso(new Date());
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(Math.round(n*100)/100).toString();
+const lines=t=>(t||'').split('\n').map(s=>s.trim()).filter(Boolean);
+const pct=(a,b)=>a+b?Math.round(a/(a+b)*100):0;
+function hrs(a,b){if(!a||!b)return 0;const[ah,am]=a.split(':').map(Number),[bh,bm]=b.split(':').map(Number);let m=(bh*60+bm)-(ah*60+am);if(m<=0)m+=1440;return m/60}
+function brkOf(s){if(s.brk!=null&&s.brk!=='')return +s.brk||0;const t=s.tpl&&db.templates.find(x=>x.id===s.tpl);if(t)return +t.brk||0;if(!s.start||!s.end)return 0;const h=hrs(s.start,s.end);return h>6?30:h>4.5?15:0}
+const wh=s=>s.sick?0:Math.max(0,hrs(s.start,s.end)-(db.settings.paidBreaks?0:brkOf(s)/60));
+const tlabel=s=>s.sick?(s.start?'Sick ('+s.start+'–'+s.end+')':'Sick'):s.start+'–'+s.end;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Could not save on this browser')}}
+let undoSnap=null;function mark(){undoSnap=JSON.stringify(db)}
+function toast(m,undo){const t=$('toast');t.innerHTML=esc(m)+(undo&&undoSnap?' <button id="undoBtn">Undo</button>':'');t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),undo?6000:1800);
+  if(undo&&undoSnap)$('undoBtn').onclick=()=>{db=JSON.parse(undoSnap);undoSnap=null;save();t.classList.remove('show');refreshAll();toast('Undone')}}
+const nice=s=>parse(s).toLocaleDateString('en-IE',{weekday:'long',day:'numeric',month:'long'});
+const short=s=>parse(s).toLocaleDateString('en-IE',{weekday:'short',day:'numeric'});
+function monday(s){const d=parse(s);const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return iso(d)}
+function weekDays(ws){const d=parse(ws);return Array.from({length:7},(_,i)=>{const x=new Date(d);x.setDate(d.getDate()+i);return iso(x)})}
+function addDays(s,n){const d=parse(s);d.setDate(d.getDate()+n);return iso(d)}
+const staffById=id=>db.staff.find(s=>s.id===id);
+const tplById=id=>db.templates.find(t=>t.id===id);
+const shiftsOn=(sid,date)=>db.shifts.filter(s=>s.staffId===sid&&s.date===date).sort((a,b)=>a.start.localeCompare(b.start));
+function smsLink(phone,text){const p=String(phone||'').replace(/[^\d+]/g,'');const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);return'sms:'+p+(ios?'&':'?')+'body='+encodeURIComponent(text)}
+function waLink(phone,text){let p=String(phone||'').replace(/[^\d+]/g,'');if(p.startsWith('+'))p=p.slice(1);else if(p.startsWith('00'))p=p.slice(2);else if(p.startsWith('0'))p='353'+p.slice(1);return'https://wa.me/'+p+'?text='+encodeURIComponent(text)}
+
+let week=monday(today());
+// first run: fill in example staff and a sample week so the rota opens ready to try
+if(!db.staff.length&&!db.seeded){
+  const ex=[['Ciara Nolan','Manager',true],['Alex Byrne','Ice marshal',true],['Jordan Kelly','Medic',true],['Sam Walsh','Box office',true]].map(([name,role,example])=>({id:uid(),name,role,phone:'',example}));
+  db.staff=ex;const days=weekDays(week),[day,eve]=db.templates;
+  const plan=[[0,day,[0,1,2]],[1,eve,[0,2,4]],[2,eve,[4,5]],[3,day,[3,5,6]]];
+  plan.forEach(([i,t,ds])=>ds.forEach(k=>db.shifts.push({id:uid(),staffId:ex[i].id,date:days[k],start:t.start,end:t.end,tpl:t.id,example:true})));
+  db.seeded=true;
+}
+let brush=db.templates[0]?.id||'custom';
+let custom={start:'12:00',end:'20:00'};
+const sel={staff:new Set(),days:new Set()};
+
+// ---------- tabs ----------
+function showTab(t){document.querySelectorAll('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===t));
+  document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hide',s.id!==t));
+  ({rota:renderRota,tonight:loadNight,report:buildReport,week:renderWeek,team:renderTeam,stock:renderStock})[t]?.();}
+$('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)showTab(b.dataset.t)};
+
+// ---------- rota ----------
+function renderPalette(){
+  const sw=db.templates.map(t=>`<button class="swatch ${brush===t.id?'on':''}" data-b="${t.id}"><span class="dot" style="background:${t.color}"></span>${esc(t.name)} <small>${t.start}–${t.end}</small></button>`).join('');
+  $('palette').innerHTML=sw+`<button class="swatch ${brush==='custom'?'on':''}" data-b="custom"><span class="dot" style="background:var(--muted)"></span>Custom <small>${custom.start}–${custom.end}</small> <span class="note" style="font-size:12px">✎</span></button>`+
+    `<button class="swatch ${brush==='sick'?'on':''}" data-b="sick"><span class="dot sickdot"></span>Sick</button>`+`<button class="swatch ${brush==='erase'?'on':''}" data-b="erase"><span class="dot" style="background:transparent;border:2px solid var(--warn)"></span>Day off / clear</button>`;
+  const t=tplById(brush);
+  $('brushHint').innerHTML=brush==='erase'?'<b>Clear</b> selected. Tap a day to clear it.':brush==='sick'?'<b>Sick</b> selected. Tap a day to mark someone off sick.':`<b>${esc(t?t.name:'Custom')} ${t?t.start+'–'+t.end:custom.start+'–'+custom.end}</b> selected. Tap a day to add it, tap it again to remove it. Add a second shift to the same day for a split shift.`;
+  updateBulk();
+}
+function brushName(){const t=tplById(brush);return brush==='erase'?'Clear':brush==='sick'?'Sick':t?t.name:'Custom'}
+function updateBulk(){const n=sel.staff.size,d=sel.days.size;$('bulkBar').classList.toggle('hide',!(n||d));
+  $('bulkText').textContent=n&&d?`${n} ${n===1?'person':'people'} × ${d} ${d===1?'day':'days'} ticked`:n?'Now tick the days too':'Now tick the people too';
+  $('applySel').textContent=`Apply ${brushName()}`;$('applySel').disabled=!(n&&d)}
+let mDay=today();const phone=()=>false; // full week on every screen
+addEventListener('resize',()=>{clearTimeout(renderRota.rt);renderRota.rt=setTimeout(()=>{if(!$('rota').classList.contains('hide'))renderRota()},200)});
+$('palette').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;
+  if(b.dataset.b==='custom'&&brush==='custom'||b.dataset.b==='custom'&&e.target.textContent==='✎'){openCustom();return}
+  brush=b.dataset.b;renderPalette()});
+function openCustom(){$('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Custom hours</h3><p class="note">Set the times, then tap days on the rota.</p><div class="row" style="margin-top:10px"><div><label class="f" for="cStart">Start</label><input type="time" id="cStart" value="${custom.start}"></div><div><label class="f" for="cEnd">Finish</label><input type="time" id="cEnd" value="${custom.end}"></div></div><div class="btns" style="margin-top:14px"><button class="btn" id="cOk">Use these hours</button><button class="btn ghost" id="mCancel">Cancel</button></div></div></div>`;
+  $('cOk').onclick=()=>{custom={start:$('cStart').value,end:$('cEnd').value};brush='custom';closeModal();renderPalette()};$('mCancel').onclick=closeModal}
+
+
+function cellSig(sid,d){return shiftsOn(sid,d).map(s=>(s.sick?'S':'')+s.start+'-'+s.end).join(',')}
+function pendingPeople(days){return db.staff.filter(p=>{const t=personWeekText(p,days),s=(db.sent||{})[p.id+'|'+week];return s!==t&&(s||days.some(d=>shiftsOn(p.id,d).length))})}
+function openMsgQueue(ids,i){const days=weekDays(week);ids=ids.filter(id=>staffById(id));if(i>=ids.length){closeModal();refreshAll();if(!$('week').classList.contains('hide'))renderWeek();toast('All done. Everyone on the list has been messaged');return}
+  const p=staffById(ids[i]),txt=personWeekText(p,days),key=p.id+'|'+week,sent=(db.sent||{})[key]===txt,first=p.name.split(' ')[0];
+  const wa=p.phone?`<a class="btn ${p.contact==='text'?'ghost':''}" id="mqWa" href="${esc(waLink(p.phone,txt))}" target="_blank" rel="noopener">WhatsApp ${esc(first)}</a>`:'',sms=p.phone?`<a class="btn ${p.contact==='text'?'':'ghost'}" id="mqSms" href="${esc(smsLink(p.phone,txt))}">Text ${esc(first)}</a>`:'';
+  $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><small class="note">Message ${i+1} of ${ids.length}</small><h3 style="margin:4px 0 8px">${esc(p.name)}${sent?' <span class="sentTag">Sent ✓</span>':''}</h3>
+  <pre class="msgPrev">${esc(txt)}</pre>
+  ${p.phone?`<div class="btns" style="margin-top:12px">${p.contact==='text'?sms+wa:wa+sms}</div><p class="note" style="margin:8px 0 0">Your messaging app opens with this typed in. Press send there, then come back here.</p>`:`<p class="note">${esc(first)} has no mobile saved.</p><button class="btn ghost" id="mqAdd">+ Add ${esc(first)}'s mobile</button>`}
+  <div class="btns" style="margin-top:14px;justify-content:space-between"><span class="btns">${i>0?'<button class="btn ghost sm" id="mqBack">Back</button>':''}<button class="btn ${sent?'':'ghost '}sm" id="mqNext">${i<ids.length-1?(sent?'Next person':'Skip'):(sent?'Finish':'Skip and finish')}</button></span><button class="btn ghost sm" id="mCancel">Stop</button></div></div></div>`;
+  const markSent=()=>{db.sent=db.sent||{};db.sent[key]=txt;save();setTimeout(()=>openMsgQueue(ids,i),600)};
+  if($('mqWa'))$('mqWa').addEventListener('click',markSent);if($('mqSms'))$('mqSms').addEventListener('click',markSent);
+  if($('mqAdd'))$('mqAdd').onclick=()=>{closeModal();openPersonEditor(p.id);setTimeout(()=>{const f=$('pf_phone');if(f)f.focus()},60)};
+  if($('mqBack'))$('mqBack').onclick=()=>openMsgQueue(ids,i-1);$('mqNext').onclick=()=>openMsgQueue(ids,i+1);
+  $('mCancel').onclick=()=>{closeModal();refreshAll();if(!$('week').classList.contains('hide'))renderWeek()};$('mb').onclick=e=>{if(e.target.id==='mb')$('mCancel').click()}}
+function needUpdate(w){const pub=(db.published||{})[w];if(!pub)return[];const days=weekDays(w);
+  return db.staff.filter(p=>days.some(d=>(pub.snap[p.id+'|'+d]??'')!==cellSig(p.id,d))&&(db.sent||{})[p.id+'|'+w]!==personWeekText(p,days))}
+function remind(msg,undo){const n=needUpdate(week);if(!n.length){toast(msg,undo);return}
+  toast(`${msg}. Remember to send ${n.length===1?n[0].name.split(' ')[0]:n.length+' people'} the update`,undo);clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),6000)}
+function publishWeek(){const days=weekDays(week),snap={};db.staff.forEach(p=>days.forEach(d=>snap[p.id+'|'+d]=cellSig(p.id,d)));db.published=db.published||{};db.published[week]={at:new Date().toISOString(),snap};save();renderRota();{const n=db.staff.filter(p=>(db.sent||{})[p.id+'|'+week]!==personWeekText(p,days)&&days.some(d=>shiftsOn(p.id,d).length)).length;toast(n?`Rota published. Publishing doesn't message anyone, so send ${n===1?'1 person':n+' people'} their week from Hours`:'Rota published. Later changes will be highlighted');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),6000)}}
+function brushShift(sid,date){
+  if(brush==='erase'){db.shifts=db.shifts.filter(s=>!(s.staffId===sid&&s.date===date));return}
+  if(brush==='sick'){const sh=db.shifts.filter(s=>s.staffId===sid&&s.date===date);
+    if(sh.length){const all=sh.every(s=>s.sick);sh.forEach(s=>s.sick=!all);if(all)db.shifts=db.shifts.filter(s=>!(s.staffId===sid&&s.date===date&&!s.start))}
+    else db.shifts.push({id:uid(),staffId:sid,date,start:'',end:'',tpl:null,sick:true});return}
+  let start,end,tpl=null;
+  if(brush==='custom'){start=custom.start;end=custom.end;if(!start||!end)return}
+  else{const t=tplById(brush);if(!t)return;start=t.start;end=t.end;tpl=t.id}
+  const same=db.shifts.find(s=>s.staffId===sid&&s.date===date&&s.start===start&&s.end===end&&!s.sick);
+  if(same&&!brushShift.bulk){db.shifts=db.shifts.filter(s=>s!==same);return}
+  if(same)return;
+  const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m},span=(a,b)=>{let x=mins(a),y=mins(b);if(y<=x)y+=1440;return[x,y]};
+  const[ns,ne]=span(start,end);
+  db.shifts=db.shifts.filter(s=>{if(!(s.staffId===sid&&s.date===date&&!s.sick&&s.start))return true;const[a,b]=span(s.start,s.end);return b<=ns||a>=ne});
+  db.shifts.push({id:uid(),staffId:sid,date,start,end,tpl});
+}
+function initials(n){return n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join('')}
+function avColor(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 55% 45%)`}
+function renderToday(){const t=today(),now=new Date(),hm=pad(now.getHours())+':'+pad(now.getMinutes());const on=onShift(t).filter(x=>!x.s.sick);
+  const cur=on.filter(x=>x.s.start<=hm&&(x.s.end>hm||x.s.end<x.s.start)),next=on.filter(x=>x.s.start>hm),sick=onShift(t).filter(x=>x.s.sick);
+  const pill=x=>`<span class="tPill"><span class="av sm" style="background:${avColor(x.p.id)}">${esc(initials(x.p.name))}</span>${esc(x.p.name.split(' ')[0])} <small>${x.s.start}–${x.s.end}</small></span>`;
+  $('todayCard').innerHTML=`<div><small>Today · ${esc(nice(t))}</small><div class="tRow"><b>On now</b>${cur.length?cur.map(pill).join(''):'<span class="note">No one</span>'}</div><div class="tRow"><b>Later</b>${next.length?next.map(pill).join(''):'<span class="note">No one else today</span>'}</div>${sick.length?`<div class="tRow"><b>Off sick</b>${sick.map(x=>esc(x.p.name)).join(', ')}</div>`:''}</div>`}
+function chipHtml(s){if(s.sick)return`<span class="chip sick" data-shift="${s.id}" title="Sick"><b>Sick</b>${s.start?`<small>${s.start}–${s.end}</small>`:''}</span>`;const t=tplById(s.tpl);const c=t?t.color:'#667085';const b=brkOf(s);
+  return`<span class="chip" data-shift="${s.id}" style="border-left-color:${c};background:${c}22;background:color-mix(in srgb,${c} 15%,var(--card))" title="${t?esc(t.name)+' · ':''}${s.start}–${s.end}${b?' · '+b+' min break':''}"><b>${esc(t?t.name:'Custom')}</b><small>${s.start}–${s.end}</small></span>`}
+function renderRota(){
+  const days=weekDays(week);const t=today();
+  $('weekTitle').textContent='Week of '+parse(week).toLocaleDateString('en-IE',{day:'numeric',month:matchMedia('(max-width:700px)').matches?'short':'long'});
+  renderPalette();
+  $('exBanner').classList.toggle('hide',!db.staff.some(s=>s.example));
+  renderToday();
+  if(!days.includes(mDay))mDay=days.includes(t)?t:days[0];
+  if(!db.staff.length){$('rotaGrid').innerHTML='';$('rotaEmpty').textContent='Add your first person in the box below to start building the rota.';return}
+  $('rotaEmpty').textContent='';
+  const pub=(db.published||{})[week];
+  if(!pub)$('pubBar').className='pubBar',$('pubBar').innerHTML=`<span>This week's rota isn't published yet. Publish it once it's ready, and any later changes will be highlighted.</span><button class="btn sm" id="pubBtn">Publish rota</button>`;
+  else{const nCh=db.staff.reduce((a,p)=>a+days.filter(d=>(pub.snap[p.id+'|'+d]??'')!==cellSig(p.id,d)).length,0);
+    const when=new Date(pub.at).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    $('pubBar').className='pubBar'+(nCh?' warn':'');
+    const need=needUpdate(week);
+    $('pubBar').innerHTML=nCh?`<span><b>${nCh} ${nCh===1?'change':'changes'} since you published</b> on ${esc(when)}. Changed days are outlined. ${need.length?`<br><b>Still to send:</b> ${need.map(p=>esc(p.name)).join(', ')}.`:'Everyone affected has been sent their update.'}</span><span class="btns">${need.length?'<button class="btn sm" id="msgAffected">Message everyone affected</button>':''}<button class="btn ${need.length?'ghost ':''}sm" id="pubBtn">Republish</button></span>`:`<span>Published ${esc(when)}. No changes since.</span><button class="btn ghost sm" id="pubBtn">Republish</button>`}
+  const ph=phone(),cols=ph?[mDay]:days;
+  let h='<thead>';
+  if(ph)h+=`<tr><th colspan="3"><div class="dayStrip">${days.map(d=>{const dt=parse(d);return`<button data-mday="${d}" class="${d===mDay?'on':''} ${d===t?'isToday':''}"><small>${dt.toLocaleDateString('en-IE',{weekday:'short'})}</small><b>${dt.getDate()}</b><input type="checkbox" data-selday="${d}" ${sel.days.has(d)?'checked':''} aria-label="Tick ${esc(short(d))} for bulk"></button>`}).join('')}</div></th></tr>`;
+  h+='<tr><th><label><input type="checkbox" id="selAllStaff" '+(sel.staff.size===db.staff.length?'checked':'')+'> Staff</label></th>';
+  h+=cols.map(d=>`<th class="day ${d===t?'today':''}">${ph?esc(nice(d)):`<label><input type="checkbox" data-selday="${d}" ${sel.days.has(d)?'checked':''}> ${esc(short(d))}</label>`}</th>`).join('')+'<th class="n">Week</th></tr></thead><tbody>';
+  h+=db.staff.map(p=>{let tot=0;
+    days.forEach(d=>shiftsOn(p.id,d).forEach(s=>tot+=wh(s)));
+    const cells=cols.map(d=>{const sh=shiftsOn(p.id,d);const ch=pub&&(pub.snap[p.id+'|'+d]??'')!==cellSig(p.id,d);return`<td class="cell${ch?' changed':''}" data-cell="${p.id}|${d}">${sh.map(chipHtml).join('')}</td>`}).join('');
+    const over=p.contract&&tot>+p.contract?` title="Over contracted ${p.contract} h"` :'';
+    return`<tr><td class="name"><div class="nameRow"><label class="tick"><input type="checkbox" data-selstaff="${p.id}" ${sel.staff.has(p.id)?'checked':''} aria-label="Tick ${esc(p.name)} for bulk"></label><button class="person" data-editp="${p.id}" title="Edit ${esc(p.name)}"><span class="av" style="background:${avColor(p.id)}">${esc(initials(p.name))}</span><span class="pn">${esc(p.name)}<small class="${p.example?'ex':''}">${esc(p.role||'')}${p.example?' · example':''}</small></span></button></div></td>${cells}<td class="tot"${over}>${fmt(tot)}${p.contract?`<small class="note" style="display:block;font-weight:400">of ${esc(p.contract)}</small>`:''}</td></tr>`}).join('');
+  // minimum cover row
+  const mins=db.templates.filter(x=>+x.min>0);
+  if(mins.length){h+='</tbody><tfoot><tr><td class="name coverLbl"><b>Cover</b><small>min staff per shift</small></td>'+cols.map(d=>`<td class="cover">${mins.map(x=>{const n=coverCount(x,d);return`<span class="cv ${n<+x.min?'short':'ok'}" title="${esc(x.name)}: ${n} of ${x.min} needed">${n<+x.min?'⚠ ':''}${esc(x.name)} ${n}/${x.min}</span>`}).join('')}</td>`).join('')+'<td></td></tr></tfoot>';$('rotaGrid').innerHTML=h;}
+  else $('rotaGrid').innerHTML=h+'</tbody>';
+  renderWeekSum(days);
+}
+function coverCount(t,d){const[a,b]=[t.start,t.end].map(x=>{const[h,m]=x.split(':').map(Number);return h*60+m});
+  return db.staff.filter(p=>shiftsOn(p.id,d).some(s=>{if(s.sick||!s.start)return false;if(s.tpl===t.id)return true;const[x,y]=[s.start,s.end].map(v=>{const[h,m]=v.split(':').map(Number);return h*60+m});return x<=a&&y>=b})).length}
+function renderWeekSum(days){let hrsT=0,cost=0,shifts=0,sick=0,noRate=0,short=0;
+  db.staff.forEach(p=>{let ph=0;days.forEach(d=>shiftsOn(p.id,d).forEach(s=>{if(s.sick){sick++;return}shifts++;ph+=wh(s)}));hrsT+=ph;const r=parseFloat(p.rate);if(r)cost+=ph*r;else if(ph)noRate++});
+  db.templates.filter(x=>+x.min>0).forEach(x=>days.forEach(d=>{if(coverCount(x,d)<+x.min)short++}));
+  const tile=(l,v,cls='')=>`<div class="ws ${cls}"><small>${l}</small><b>${v}</b></div>`;
+  $('weekSum').innerHTML=tile('Paid hours',fmt(hrsT))+tile('Wage cost',cost?'€'+cost.toLocaleString('en-IE',{minimumFractionDigits:2,maximumFractionDigits:2}):'–')+tile('Shifts',shifts)+tile('Sick',sick,sick?'warnT':'')+(db.templates.some(x=>+x.min>0)?tile('Short shifts',short,short?'warnT':'okT'):'')+
+    (noRate&&db.staff.length?`<p class="note wsNote">${cost?'Wage cost leaves out':'Wage cost shows once hourly rates are added.'} ${cost?noRate+' '+(noRate===1?'person':'people')+' with no hourly rate.':''} Tap a name to add a rate.</p>`:'')}
+$('pubBar').addEventListener('click',e=>{
+  if(e.target.id==='goSend'){showTab('week');return}
+  if(e.target.id==='msgAffected'){openMsgQueue(needUpdate(week).map(p=>p.id),0);return}
+  if(e.target.id!=='pubBtn')return;const need=needUpdate(week);
+  if(!need.length){publishWeek();return}
+  $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Send the updates first?</h3><p class="note">${need.length===1?'This person hasn\'t':'These people haven\'t'} been sent their changed shifts yet:</p><p style="font-weight:600;margin:6px 0 0">${need.map(p=>esc(p.name)).join(', ')}</p><p class="note">If you republish now, the changes stop being highlighted, so it's easy to forget who still needs telling.</p>
+  <div class="btns" style="margin-top:14px"><button class="btn" id="rpSend">Message them now</button><button class="btn ghost" id="rpAnyway">Republish anyway</button><button class="btn ghost" id="mCancel">Cancel</button></div></div></div>`;
+  $('rpSend').onclick=()=>openMsgQueue(need.map(p=>p.id),0);$('rpAnyway').onclick=()=>{closeModal();publishWeek()};$('mCancel').onclick=closeModal;$('mb').onclick=ev=>{if(ev.target.id==='mb')closeModal()}});
+$('rotaGrid').addEventListener('click',e=>{
+  if(e.target.matches('input[type=checkbox]'))return;
+  const md=e.target.closest('[data-mday]');if(md){mDay=md.dataset.mday;renderRota();return}
+  const ep=e.target.closest('[data-editp]');if(ep){openPersonEditor(ep.dataset.editp);return}
+  const chip=e.target.closest('[data-shift]');if(chip&&brush!=='sick'&&brush!=='erase'){openShiftEditor(chip.dataset.shift);return}
+  const cell=e.target.closest('[data-cell]');if(cell&&!e.target.closest('label')){const[sid,d]=cell.dataset.cell.split('|');const before=cellSig(sid,d);mark();brushShift(sid,d);save();renderRota();
+    const p=staffById(sid);remind(`${p?p.name.split(' ')[0]:''} · ${short(d)}: ${cellSig(sid,d)?(before?'changed':'added'):'cleared'}`,true)}
+});
+$('rotaGrid').addEventListener('change',e=>{const el=e.target;
+  if(el.id==='selAllStaff'){sel.staff=el.checked?new Set(db.staff.map(s=>s.id)):new Set();renderRota();return}
+  if(el.dataset.selstaff){el.checked?sel.staff.add(el.dataset.selstaff):sel.staff.delete(el.dataset.selstaff)}
+  if(el.dataset.selday){el.checked?sel.days.add(el.dataset.selday):sel.days.delete(el.dataset.selday)}
+  updateBulk();
+});
+$('applySel').onclick=()=>{
+  const days=sel.days.size?[...sel.days]:[];const staff=[...sel.staff];
+  if(!staff.length||!days.length){toast('Tick at least one person and one day');return}
+  mark();brushShift.bulk=true;staff.forEach(sid=>days.forEach(d=>brushShift(sid,d)));brushShift.bulk=false;save();sel.staff.clear();sel.days.clear();renderRota();
+  remind(`${brush==='erase'?'Cleared':brushName()+' applied to'} ${staff.length} ${staff.length===1?'person':'people'} × ${days.length} ${days.length===1?'day':'days'}`,true)};
+function openAddPerson(){
+  $('modalHost').innerHTML=`<div class="modalBack top" id="mb"><div class="modal"><h3>Add a person</h3><p class="note">Only the name is needed. You can add more details later with ✎.</p>
+    <label class="f" for="qName" style="margin-top:10px">Name</label><input id="qName" autocomplete="off" enterkeyhint="next">
+    <div class="pgrid" style="margin-top:8px"><div><label class="f" for="qRole">Role</label>${roleSelect('qRole','')}</div><div><label class="f" for="qPhone">Mobile</label><input id="qPhone" inputmode="tel" enterkeyhint="done"></div></div>
+    <p class="note" id="qAdded" style="min-height:18px;margin:8px 0 0;color:var(--walk);font-weight:600"></p>
+    <div class="btns" style="margin-top:6px"><button class="btn" id="qSave">Add</button><button class="btn ghost" id="qMore">Add and add another</button><button class="btn ghost" id="mCancel">Done</button></div></div></div>`;
+  setTimeout(()=>$('qName')?.focus(),50);
+  const add=keep=>{const name=$('qName').value.trim();if(!name){$('qName').focus();return}
+    db.staff.push({id:uid(),name,role:$('qRole').value.trim(),phone:$('qPhone').value.trim()});save();renderRota();
+    if(keep){$('qAdded').textContent='✓ '+name+' added. Add the next person.';$('qName').value=$('qPhone').value='';$('qName').focus()}else{closeModal();toast(name+' added')}};
+  $('qSave').onclick=()=>add(false);$('qMore').onclick=()=>add(true);$('mCancel').onclick=closeModal;
+  $('qName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('qRole').focus()}};$('qRole').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();$('qPhone').focus()}};
+  $('qPhone').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();add(true)}}}
+function addExamples(){const days=weekDays(week),[day,eve]=db.templates;const pool=[['Alex Byrne','Ice marshal'],['Jordan Kelly','Medic'],['Sam Walsh','Box office'],['Niamh Doyle','Retail host'],['Conor Ryan','Ice marshal']];
+  const have=new Set(db.staff.map(s=>s.name));const added=pool.filter(([n])=>!have.has(n)).slice(0,4).map(([name,role])=>({id:uid(),name,role,phone:'',example:true}));
+  if(!added.length){toast('Example people are already on the rota');return}
+  db.staff.push(...added);const plan=[[day,[0,2,4]],[eve,[1,3,5]],[eve,[4,6]],[day,[1,6]]];
+  added.forEach((p,i)=>{const[t,ds]=plan[i%plan.length];if(t)ds.forEach(k=>db.shifts.push({id:uid(),staffId:p.id,date:days[k],start:t.start,end:t.end,tpl:t.id,example:true}))});
+  save();renderRota();toast(added.length+' example people added with sample shifts')}
+$('qAdd').onclick=openAddPerson;
+$('clearExamples').onclick=()=>confirmBox('Remove the examples?','The example people and their sample shifts will be removed. Anyone you added yourself stays.','Remove examples',()=>{
+  const ids=new Set(db.staff.filter(s=>s.example).map(s=>s.id));db.staff=db.staff.filter(s=>!s.example);db.shifts=db.shifts.filter(s=>!ids.has(s.staffId)&&!s.example);ids.forEach(i=>sel.staff.delete(i));save();renderRota();toast('Examples removed')});
+$('clearSel').onclick=()=>{sel.staff.clear();sel.days.clear();renderRota()};
+function moveWeek(n){week=addDays(week,7*n);sel.days.clear();renderRota();if(!$('week').classList.contains('hide'))renderWeek()}
+$('prevWk').onclick=()=>moveWeek(-1);$('nextWk').onclick=()=>moveWeek(1);$('thisWk').onclick=()=>{week=monday(today());mDay=today();sel.days.clear();renderRota()};
+$('prevWk2').onclick=()=>moveWeek(-1);$('nextWk2').onclick=()=>moveWeek(1);
+$('copyPrev').onclick=()=>{const prev=weekDays(addDays(week,-7));let n=0;mark();
+  db.shifts.filter(s=>prev.includes(s.date)).forEach(s=>{const d=addDays(s.date,7);if(!db.shifts.some(x=>x.staffId===s.staffId&&x.date===d&&x.start===s.start&&x.end===s.end)){db.shifts.push({...s,id:uid(),date:d});n++}});
+  save();renderRota();toast(n?`Copied ${n} shifts from last week`:'Nothing to copy from last week',!!n)};
+$('clearWk').onclick=()=>{mark();const days=weekDays(week);db.shifts=db.shifts.filter(s=>!days.includes(s.date));save();renderRota();toast('Week cleared',true)};
+
+// ---------- modals ----------
+function closeModal(){$('modalHost').innerHTML=''}
+function confirmBox(title,text,ok,fn){$('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>${esc(title)}</h3><p class="note">${esc(text)}</p><div class="btns" style="margin-top:14px"><button class="btn danger" id="mOk">${esc(ok)}</button><button class="btn ghost" id="mCancel">Cancel</button></div></div></div>`;
+  $('mOk').onclick=()=>{closeModal();fn()};$('mCancel').onclick=closeModal;$('mb').onclick=e=>{if(e.target.id==='mb')closeModal()}}
+function openShiftEditor(id){const s=db.shifts.find(x=>x.id===id);if(!s)return;const p=staffById(s.staffId);
+  $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>${esc(p?.name||'')}</h3><p class="note">${esc(nice(s.date))}. Change the times if they left early or stayed late.</p>
+  <div class="row" style="margin-top:10px"><div><label class="f" for="eStart">Start</label><input type="time" id="eStart" value="${s.start}"></div><div><label class="f" for="eEnd">Finish</label><input type="time" id="eEnd" value="${s.end}"></div><div><label class="f" for="eBrk">Break (mins)</label><input type="number" id="eBrk" min="0" step="5" inputmode="numeric" value="${brkOf(s)}"></div></div>
+  <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" id="eSick" style="width:18px;height:18px" ${s.sick?'checked':''}> Off sick for this shift (hours not counted)</label>
+  <div class="splitBox"><b>Working a split shift?</b><span class="note">Add another shift for ${esc(p?.name?.split(' ')[0]||'them')} on this day.</span>
+  <div class="btns" style="margin-top:8px">${db.templates.filter(t=>t.id!==s.tpl).map(t=>`<button class="btn ghost sm" data-addtpl="${t.id}"><span class="dot" style="background:${t.color};display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px"></span>+ ${esc(t.name)} ${t.start}–${t.end}</button>`).join('')}<button class="btn ghost sm" id="eOther">+ Other times</button></div>
+  <div class="row hide" id="eOtherRow" style="margin-top:8px"><div><label class="f" for="eStart2">Start</label><input type="time" id="eStart2" value="16:00"></div><div><label class="f" for="eEnd2">Finish</label><input type="time" id="eEnd2" value="22:30"></div><div><button class="btn" id="eSecond" style="width:100%">Add shift</button></div></div></div>
+  <div class="btns" style="margin-top:14px"><button class="btn" id="eSave">Save</button><button class="btn danger" id="eDel">Remove shift</button><button class="btn ghost" id="mCancel">Cancel</button></div></div></div>`;
+  $('mb').querySelectorAll('[data-addtpl]').forEach(b=>b.onclick=()=>{const t=tplById(b.dataset.addtpl);if(!t)return;mark();db.shifts.push({id:uid(),staffId:s.staffId,date:s.date,start:t.start,end:t.end,tpl:t.id});save();closeModal();renderRota();remind(t.name+' added as well',true)});
+  $('eOther').onclick=()=>{$('eOtherRow').classList.remove('hide');$('eStart2').focus()};
+  $('eSecond').onclick=()=>{mark();const st=$('eStart2').value,en=$('eEnd2').value;if(!st||!en){toast('Add the second shift times');return}db.shifts.push({id:uid(),staffId:s.staffId,date:s.date,start:st,end:en,tpl:null});save();closeModal();renderRota();remind('Extra shift added',true)};
+  $('eSave').onclick=()=>{mark();s.start=$('eStart').value;s.end=$('eEnd').value;s.sick=$('eSick').checked;{const b=Math.max(0,+$('eBrk').value||0);const t=tplById(s.tpl);if(t&&b===(+t.brk||0))delete s.brk;else s.brk=b}if(!s.sick&&(!s.start||!s.end)){toast('Add a start and finish, or tick sick');return}save();closeModal();renderRota();remind('Shift updated',true)};
+  $('eDel').onclick=()=>{mark();db.shifts=db.shifts.filter(x=>x.id!==id);save();closeModal();renderRota();remind('Shift removed',true)};
+  $('mCancel').onclick=closeModal;$('mb').onclick=e=>{if(e.target.id==='mb')closeModal()}}
+
+// ---------- team ----------
+function renderTeam(){if($('tRole'))$('tRole').outerHTML=roleSelect('tRole',$('tRole').value||'');
+  $('roleList').innerHTML=db.roles.length?db.roles.map((r,i)=>{const n=db.staff.filter(p=>p.role===r).length;return`<div class="listrow"><span><b>${esc(r)}</b> <span class="note">${n} ${n===1?'person':'people'}</span></span><button class="btn ghost sm" data-delrole="${i}">Remove</button></div>`}).join(''):'<p class="empty">No roles yet. Add one above.</p>';
+  $('staffList').innerHTML=db.staff.length?db.staff.map(p=>`<div class="listrow"><span><b>${esc(p.name)}</b> <span class="note">${[p.role,p.phone,p.email,p.rate?'€'+p.rate+'/h':'',p.contract?p.contract+' h/week':''].filter(Boolean).map(esc).join(' · ')}</span>${p.notes?`<br><span class="note">${esc(p.notes)}</span>`:''}</span><span class="btns"><button class="btn ghost sm" data-editstaff="${p.id}">Edit</button><button class="btn ghost sm" data-delstaff="${p.id}">Remove</button></span></div>`).join(''):'<p class="empty">No one added yet.</p>';
+  $('tplList').innerHTML=db.templates.length?db.templates.map(t=>`<div class="listrow"><span><span class="dot" style="background:${t.color}"></span><b>${esc(t.name)}</b> <span class="note">${t.start}–${t.end} · ${fmt(Math.max(0,hrs(t.start,t.end)-(db.settings.paidBreaks?0:(+t.brk||0)/60)))} h ${db.settings.paidBreaks?'paid':'paid after break'}</span></span><span class="btns"><label class="brkIn">Break <input type="number" min="0" step="5" inputmode="numeric" value="${+t.brk||0}" data-tplbrk="${t.id}" aria-label="Break minutes for ${esc(t.name)}"> min</label><label class="brkIn">Min staff <input type="number" min="0" step="1" inputmode="numeric" value="${+t.min||0}" data-tplmin="${t.id}" aria-label="Minimum staff for ${esc(t.name)}"></label><button class="btn ghost sm" data-deltpl="${t.id}">Remove</button></span></div>`).join(''):'<p class="empty">No shift types yet.</p>';
+}
+$('addStaff').onclick=()=>{const name=$('tName').value.trim();if(!name){toast('Add a name');return}
+  db.staff.push({id:uid(),name,role:$('tRole').value.trim(),phone:$('tPhone').value.trim()});save();$('tName').value=$('tRole').value=$('tPhone').value='';renderTeam();toast(name+' added')};
+$('addTpl').onclick=()=>{const name=$('sName').value.trim(),start=$('sStart').value,end=$('sEnd').value;if(!name||!start||!end){toast('Add a name, start and finish');return}
+  db.templates.push({id:uid(),name,start,end,brk:Math.max(0,+$('sBrk').value||0),color:COLORS[db.templates.length%COLORS.length]});save();$('sName').value=$('sStart').value=$('sEnd').value='';$('sBrk').value='30';renderTeam();toast('Shift type added')};
+const PFIELDS=[['name','Full name','text'],['role','Role','role'],['phone','Mobile','tel'],['email','Email','email'],['rate','Hourly rate (€)','number'],['contract','Contracted hours a week','number'],['startDate','Start date','date'],['emName','Emergency contact name','text'],['emPhone','Emergency contact phone','tel'],['notes','Notes (availability, training, etc.)','area']];
+function openPersonEditor(id){const p=staffById(id);if(!p)return;
+  const fld=([k,l,t])=>`<div class="${t==='area'?'full':''}"><label class="f" for="pf_${k}">${l}</label>${t==='role'?roleSelect('pf_'+k,p[k]||''):t==='area'?`<textarea id="pf_${k}" style="min-height:70px">${esc(p[k]||'')}</textarea>`:`<input id="pf_${k}" type="${t==='tel'?'text':t}" ${t==='tel'?'inputmode="tel"':''} ${t==='number'?'min="0" step="0.5"':''} value="${esc(p[k]||'')}">`}</div>`;
+  $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal wide"><h3>Edit ${esc(p.name)}</h3><p class="note">PPS numbers and bank details belong in your payroll software, not here.</p>
+    <div class="pgrid">${PFIELDS.map(fld).join('')}</div>
+    <div class="pgrid" style="margin-top:8px"><div><label class="f" for="pf_contact">Send rota by</label><select id="pf_contact"><option value="whatsapp" ${p.contact!=='text'?'selected':''}>WhatsApp</option><option value="text" ${p.contact==='text'?'selected':''}>Text message</option></select></div></div>
+    <div class="btns" style="margin-top:16px;justify-content:space-between"><span class="btns"><button class="btn" id="mSave">Save</button><button class="btn ghost" id="mCancel">Cancel</button></span><button class="btn danger" id="mDel">Remove person</button></div></div></div>`;
+  $('mSave').onclick=()=>{PFIELDS.forEach(([k])=>{const v=$('pf_'+k).value.trim();if(k==='name'&&!v)return;p[k]=v});p.contact=$('pf_contact').value;delete p.example;save();closeModal();refreshAll();toast('Saved')};
+  $('mDel').onclick=()=>removePerson(id);$('mCancel').onclick=closeModal;$('mb').onclick=e=>{if(e.target.id==='mb')closeModal()}}
+function removePerson(id){const p=staffById(id);if(!p)return;closeModal();mark();
+  const t=today();db.staff=db.staff.filter(s=>s.id!==id);db.shifts=db.shifts.filter(s=>!(s.staffId===id&&s.date>=t));sel.staff.delete(id);save();refreshAll();toast(p.name+' removed',true)}
+function refreshAll(){renderRota();renderTeam();if(!$('week').classList.contains('hide'))renderWeek();if(!$('stock').classList.contains('hide'))renderStock()}
+$('staffList').onclick=e=>{const ed=e.target.dataset.editstaff;if(ed){openPersonEditor(ed);return}
+  const id=e.target.dataset.delstaff;if(id)removePerson(id)};
+function addRole(){const v=$('rName').value.trim();if(!v){toast('Type the role name first');$('rName').focus();return}
+  if(db.roles.some(r=>r.toLowerCase()===v.toLowerCase())){toast(v+' is already on the list');return}
+  db.roles.push(v);$('rName').value='';save();renderTeam();toast(v+' added')}
+$('addRole').onclick=addRole;$('rName').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();addRole()}};
+$('roleList').onclick=e=>{const i=e.target.dataset.delrole;if(i===undefined)return;mark();const r=db.roles[+i];db.roles.splice(+i,1);save();renderTeam();
+  const n=db.staff.filter(p=>p.role===r).length;toast(`${r} removed${n?`. ${n} ${n===1?'person keeps':'people keep'} it until you change them`:''}`,true)};
+$('tplList').addEventListener('change',e=>{const mid=e.target.dataset.tplmin;if(mid){const t=tplById(mid);if(!t)return;mark();t.min=Math.max(0,Math.round(+e.target.value||0));save();renderTeam();renderRota();toast(t.min?`${t.name} needs at least ${t.min} on. Short days get flagged on the Rota`:`No minimum for ${t.name}`,true);return}
+  const id=e.target.dataset.tplbrk;if(!id)return;const t=tplById(id);if(!t)return;mark();t.brk=Math.max(0,+e.target.value||0);save();renderTeam();renderRota();toast(`${t.name} break set to ${t.brk} min`,true)});
+$('tplList').onclick=e=>{const id=e.target.dataset.deltpl;if(!id)return;mark();db.templates=db.templates.filter(t=>t.id!==id);if(brush===id)brush='custom';save();renderTeam();toast('Shift type removed',true)};
+
+// ---------- tonight ----------
+$('d').value=today();
+function drawSplit(){const w=+$('walk').value||0,b=+$('booked').value||0,p=pct(w,b);
+  $('barW').style.width=(w+b?p:0)+'%';$('barB').style.width=(w+b?100-p:0)+'%';
+  $('legW').innerHTML='Walk-ins <b>'+w+'</b>'+(w+b?' ('+p+'%)':'');$('legB').innerHTML='Pre-booked <b>'+b+'</b>'+(w+b?' ('+(100-p)+'%)':'')}
+function onShift(d){return db.shifts.filter(s=>s.date===d).map(s=>({s,p:staffById(s.staffId)})).filter(x=>x.p).sort((a,b)=>a.s.start.localeCompare(b.s.start))}
+function loadNight(){const d=$('d').value,n=db.nights[d]||{};
+  $('walk').value=n.walk??'';$('booked').value=n.booked??'';$('tix').value=n.tix??'';$('take').value=n.take??'';$('inc').value=n.inc||'';$('fwd').value=n.fwd||'';
+  $('dateTitle').textContent=nice(d);drawSplit();
+  const on=onShift(d);$('onTonight').innerHTML=on.length?on.map(x=>`<span><b>${esc(x.p.name)}</b> ${esc(tlabel(x.s))}</span>`).join(''):'<p class="empty">No one on the rota for this day.</p>'}
+function storeNight(){db.nights[$('d').value]={walk:$('walk').value,booked:$('booked').value,tix:$('tix').value,take:$('take').value,inc:$('inc').value,fwd:$('fwd').value};save();drawSplit()}
+['walk','booked','tix','take','inc','fwd'].forEach(id=>$(id).addEventListener('input',storeNight));
+$('d').onchange=loadNight;
+
+// ---------- report ----------
+function buildReport(){const d=$('d').value,n=db.nights[d]||{},S=db.settings;const w=+n.walk||0,b=+n.booked||0;
+  const on=onShift(d);const tot=on.reduce((a,x)=>a+wh(x.s),0);const inc=lines(n.inc),fwd=lines(n.fwd);
+  let r=`Hi ${S.boss||'there'},\n\nEnd-of-night report${S.venue?' for '+S.venue:''}, ${nice(d)}.\n\nWalk-ins: ${n.walk||'–'}\nPre-booked: ${n.booked||'–'}\n`;
+  if(w+b)r+=`Walk-in share: ${pct(w,b)}%\n`;r+=`Tickets sold: ${n.tix||'–'}\n`;if(n.take)r+=`Takings: €${n.take}\n`;
+  r+=`\nIncidents:\n${inc.length?inc.map(x=>'- '+x).join('\n'):'- None'}\n\nTo address going forward:\n${fwd.length?fwd.map(x=>'- '+x).join('\n'):'- Nothing new'}\n`;
+  const worked=on.filter(x=>!x.s.sick),sickToday=on.filter(x=>x.s.sick);if(worked.length)r+=`\nStaff on: ${[...new Set(worked.map(x=>x.p.name))].join(', ')} (${fmt(tot)} hours total)\n`;if(sickToday.length)r+=`Off sick: ${[...new Set(sickToday.map(x=>x.p.name))].join(', ')}\n`;
+  const lowNow=stockList().filter(isLow);if(lowNow.length)r+=`\nRunning low: ${lowNow.map(i=>`${i.name} (${+i.qty||0} left)`).join(', ')}\n`;
+  r=(r+`\nThanks,\n${S.me||''}`).trim();$('reportText').textContent=r;$('mailHead').textContent=`To: ${S.bossMail||S.boss||'—'}  ·  Subject: End-of-night report ${d}`;return r}
+async function copyText(text,ok,title){
+  try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText(text);toast(ok);return}}catch(e){}
+  try{const t=document.createElement('textarea');t.value=text;t.setAttribute('readonly','');t.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(t);t.focus();t.select();t.setSelectionRange(0,text.length);const done=document.execCommand('copy');t.remove();if(done){toast(ok);return}}catch(e){}
+  // last resort: show the text to copy or share
+  $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>${esc(title)}</h3><p class="note">This browser blocked automatic copying. ${navigator.share?'Tap Share to send it, or ':''}Tap Open in WhatsApp, or press and hold the text to copy it.</p>
+  <textarea id="cpTxt" readonly style="min-height:220px;font-size:14px">${esc(text)}</textarea>
+  <div class="btns" style="margin-top:12px">${navigator.share?'<button class="btn" id="cpShare">Share</button>':''}<a class="btn ghost" href="https://wa.me/?text=${encodeURIComponent(text)}" target="_blank" rel="noopener">Open in WhatsApp</a><button class="btn ghost" id="mCancel">Close</button></div></div></div>`;
+  const ta=$('cpTxt');ta.focus();ta.select();
+  if($('cpShare'))$('cpShare').onclick=()=>navigator.share({text}).catch(()=>{});
+  $('mCancel').onclick=closeModal;$('mb').onclick=e=>{if(e.target.id==='mb')closeModal()}}
+$('copyRep').onclick=()=>copyText(buildReport(),'Report copied','End-of-night report');
+$('mailRep').onclick=()=>{const r=buildReport(),S=db.settings;location.href=`mailto:${encodeURIComponent(S.bossMail||'')}?subject=${encodeURIComponent('End-of-night report '+$('d').value)}&body=${encodeURIComponent(r)}`};
+
+// ---------- week ----------
+function personWeekText(p,days){const S=db.settings,first=(p.name||'').split(' ')[0];
+  const dn=d=>parse(d).toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'}).replace(',','');
+  const work=[],off=[];let tot=0;
+  days.forEach(d=>{const sh=shiftsOn(p.id,d);if(!sh.length){off.push(parse(d).toLocaleDateString('en-IE',{weekday:'short'}));return}
+    sh.forEach(s=>{tot+=wh(s);const t=tplById(s.tpl);const b=brkOf(s);work.push(`${dn(d)}  ·  ${s.sick?'Off sick':(t?t.name+' ':'')+s.start+'–'+s.end+(b?` (${b} min break)`:'')}`)})});
+  const L=[`Hi ${first},`,'',`Your shifts${S.venue?' at '+S.venue:''}, week of ${parse(days[0]).toLocaleDateString('en-IE',{day:'numeric',month:'long'})}:`,''];
+  if(work.length)L.push(...work);else L.push('No shifts this week.');
+  L.push('');if(work.length)L.push(`Total: ${fmt(tot)} hours${!S.paidBreaks&&days.some(d=>shiftsOn(p.id,d).some(x=>!x.sick&&brkOf(x)))?' after breaks':''}`);if(off.length&&work.length)L.push(`Days off: ${off.join(', ')}`);
+  L.push('','Let me know if anything doesn\'t work for you.');if(S.me)L.push(S.me);
+  return L.join('\n')}
+function renderWeek(){const days=weekDays(week);
+  $('weekTitle2').textContent='Week of '+parse(week).toLocaleDateString('en-IE',{day:'numeric',month:'long'});
+  let all=0;
+  const body=db.staff.map(p=>{const per=days.map(d=>shiftsOn(p.id,d).reduce((a,s)=>a+wh(s),0));const tot=per.reduce((a,b)=>a+b,0);all+=tot;
+    const txt=personWeekText(p,days),key=p.id+'|'+week,sent=(db.sent||{})[key];
+    const status=sent===txt?'<span class="note">Sent ✓</span>':(sent?'<span class="pillx">Changed, send update</span>':(tot?'<span class="pillx">Not sent yet</span>':''));
+    const send=p.phone?(p.contact==='text'?`<a class="btn sm" data-mark="${key}" href="${esc(smsLink(p.phone,txt))}">Text</a> <a class="note" data-mark="${key}" href="${esc(waLink(p.phone,txt))}" target="_blank" rel="noopener">WhatsApp</a>`:`<a class="btn sm" data-mark="${key}" href="${esc(waLink(p.phone,txt))}" target="_blank" rel="noopener">WhatsApp</a> <a class="note" data-mark="${key}" href="${esc(smsLink(p.phone,txt))}">Text</a>`):`<button class="btn ghost sm" data-addphone="${p.id}">+ Add mobile</button>`;
+    const sickN=days.filter(d=>shiftsOn(p.id,d).some(s=>s.sick)).length;return`<tr><td><b>${esc(p.name)}</b>${sickN?` <span class="pillsick">${sickN} sick ${sickN===1?'day':'days'}</span>`:''}<br>${status}</td>${per.map(h=>`<td class="n d">${h?fmt(h):'–'}</td>`).join('')}<td class="n"><b>${fmt(tot)}</b></td><td class="n d">${p.rate?'€'+(tot*p.rate).toFixed(2):'–'}</td><td class="n" style="white-space:nowrap">${send}</td></tr>`}).join('');
+  const wages=db.staff.reduce((a,p)=>a+(p.rate?days.reduce((x,d)=>x+shiftsOn(p.id,d).reduce((y,s)=>y+wh(s),0),0)*p.rate:0),0);
+  $('hoursTable').innerHTML=db.staff.length?`<thead><tr><th>Name</th>${days.map(d=>`<th class="n d">${esc(short(d))}</th>`).join('')}<th class="n">Total</th><th class="n d">Wages</th><th class="n">Send their week</th></tr></thead><tbody>${body}<tr><td><b>Everyone</b></td>${days.map(()=>'<td class="d"></td>').join('')}<td class="n"><b>${fmt(all)}</b></td><td class="n d"><b>${wages?'€'+wages.toFixed(2):'–'}</b></td><td></td></tr></tbody>`:'<tbody><tr><td class="empty">Add your team to see hours.</td></tr></tbody>';
+  const pending=db.staff.filter(p=>{const t=personWeekText(p,days),s=(db.sent||{})[p.id+'|'+week];return s!==t&&(s||days.some(d=>shiftsOn(p.id,d).length))}).length;
+  const pl=pendingPeople(days);$('msgAllWrap').innerHTML=pl.length?`<button class="btn" id="msgAll" style="margin:4px 0 10px">Message everyone who needs it (${pl.length})</button>`:'';if(pl.length)$('msgAll').onclick=()=>openMsgQueue(pl.map(p=>p.id),0);
+  $('pendingNote').textContent=pending?`${pending} ${pending===1?'person needs':'people need'} their rota sent or updated. Tap WhatsApp or Text next to each name.`:'Everyone is up to date.';
+  let walk=0,booked=0,tix=0,take=0,inc=0;days.forEach(d=>{const n=db.nights[d];if(n){walk+=+n.walk||0;booked+=+n.booked||0;tix+=+n.tix||0;take+=+n.take||0;inc+=lines(n.inc).length}});
+  $('weekStats').innerHTML=[['Walk-ins',walk],['Pre-booked',booked],['Walk-in share',pct(walk,booked)+'%'],['Tickets sold',tix],['Takings','€'+fmt(take)],['Incidents',inc],['Staff hours',fmt(all)]].map(([k,v])=>`<div class="kpi"><small>${k}</small><b>${v}</b></div>`).join('');
+  $('nightRows').innerHTML=days.map(d=>{const n=db.nights[d]||{};return`<tr><td>${esc(short(d))}</td><td class="n">${n.walk||'–'}</td><td class="n">${n.booked||'–'}</td><td class="n">${n.tix||'–'}</td><td class="n">${lines(n.inc).length}</td></tr>`}).join('')}
+// ---------- stock ----------
+const eur=n=>'€'+(+n||0).toLocaleString('en-IE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const AREAS=['Shop','Store'];
+function areaOf(i){return AREAS.includes(i.area)?i.area:''}
+function areaRank(a,order){const o=order||AREAS;const k=o.indexOf(a);return k<0?99:k}
+function bySpot(order){return(a,b)=>areaRank(areaOf(a),order)-areaRank(areaOf(b),order)||a.name.localeCompare(b.name)}
+function areaSel(i){return`<select class="areaSel" data-skarea="${i.id}" aria-label="Where ${esc(i.name)} is kept"><option value=""${areaOf(i)?'':' selected'}>Where is it?</option>${AREAS.map(a=>`<option${areaOf(i)===a?' selected':''}>${a}</option>`).join('')}</select>`}
+function grpRow(a,n,cols){return`<tr class="grp"><td colspan="${cols}">${a?esc(a):'Not sorted yet'} <small>· ${n} item${n===1?'':'s'}</small></td></tr>`}
+function withGroups(list,cols,rowFn){let out='',cur=null;list.forEach((x,ix)=>{const a=x.area!==undefined?x.area:areaOf(x);if(a!==cur){cur=a;out+=grpRow(a,list.filter(y=>(y.area!==undefined?y.area:areaOf(y))===a).length,cols)}out+=rowFn(x)});return out}
+function hasNum(v){return v!==''&&v!=null&&!isNaN(+v)}
+function isLow(i){return hasNum(i.min)&&(+i.qty||0)<=+i.min}
+function orderQty(i){const q=+i.qty||0;if(hasNum(i.target)&&+i.target>q)return +i.target-q;return Math.max(1,(+i.min||0)*2-q)}
+function logStock(it,type,chg,note){if(!chg&&type!=='Added')return;if(!Array.isArray(db.stockLog))db.stockLog=[];const now=new Date(),last=db.stockLog[0];
+  if(type==='Adjusted'&&last&&last.type==='Adjusted'&&last.name===it.name&&now-new Date(last.ts)<120000){last.chg+=chg;last.after=+it.qty||0;last.ts=now.toISOString();if(!last.chg)db.stockLog.shift();return}
+  db.stockLog.unshift({ts:now.toISOString(),name:it.name,type,chg,after:+it.qty||0,note:note||''});db.stockLog=db.stockLog.slice(0,500)}
+function stockList(){if(!Array.isArray(db.stock))db.stock=[];return db.stock}
+function renderStock(){const all=stockList().slice().sort(bySpot()),q=($('skFind').value||'').trim().toLowerCase(),list=q?all.filter(i=>i.name.toLowerCase().includes(q)):all;
+  let units=0,vc=0,vp=0,low=0;all.forEach(i=>{units+=+i.qty||0;vc+=(+i.qty||0)*(+i.cost||0);vp+=(+i.qty||0)*(+i.price||0);if((+i.qty||0)===0)low++});
+  const tile=(l,v,c='')=>`<div class="ws ${c}"><small>${l}</small><b>${v}</b></div>`;
+  $('skSum').innerHTML=tile('Items',all.length)+tile('Units in stock',units)+tile('Value at cost',vc?eur(vc):'–')+tile('Value at price',vp?eur(vp):'–')+tile('Out of stock',low,low?'warnT':'')+(all.some(i=>hasNum(i.min))?tile('Running low',all.filter(isLow).length,all.some(isLow)?'warnT':'okT'):'');
+  $('skTable').innerHTML=all.length?`<thead><tr><th>Item</th><th class="n">In stock</th><th class="n d">Cost each</th><th class="n d">Price each</th><th class="n">Value</th><th></th></tr></thead><tbody>${withGroups(list,6,i=>`<tr class="${(+i.qty||0)===0?'out':''}"><td><b>${esc(i.name)}</b>${isLow(i)?`<span class="lowTag">Low · order ${orderQty(i)}</span>`:''}<br>${areaSel(i)}${i.supplier?` <small class="note">${esc(i.supplier)}</small>`:''}</td>
+    <td class="n"><span class="qtyBox"><button class="qb" data-skdec="${i.id}" aria-label="One less ${esc(i.name)}">−</button><input type="number" min="0" step="1" inputmode="numeric" value="${+i.qty||0}" data-skqty="${i.id}" aria-label="Quantity of ${esc(i.name)}"><button class="qb" data-skinc="${i.id}" aria-label="One more ${esc(i.name)}">+</button></span></td>
+    <td class="n d"><input class="money" type="number" min="0" step="0.01" inputmode="decimal" value="${i.cost??''}" placeholder="–" data-skcost="${i.id}" aria-label="Cost each of ${esc(i.name)}"></td>
+    <td class="n d"><input class="money" type="number" min="0" step="0.01" inputmode="decimal" value="${i.price??''}" placeholder="–" data-skprice="${i.id}" aria-label="Price each of ${esc(i.name)}"></td>
+    <td class="n">${i.cost!==''&&i.cost!=null?eur((+i.qty||0)*(+i.cost||0)):'–'}</td>
+    <td class="n" style="white-space:nowrap"><button class="iconBtn" data-skedit="${i.id}" title="Edit ${esc(i.name)}" aria-label="Edit ${esc(i.name)}">✎</button><button class="iconBtn" data-skdel="${i.id}" title="Remove ${esc(i.name)}" aria-label="Remove ${esc(i.name)}">✕</button></td></tr>`)||`<tr><td colspan="6" class="empty">No items match "${esc(q)}".</td></tr>`}</tbody>`:'<tbody><tr><td class="empty">No stock yet. Add your first item above.</td></tr></tbody>';
+  $('skCounted').textContent=(db.stockTake?'A stock take is in progress further down. ':'')+(db.stockUpdated?'Last updated: '+new Date(db.stockUpdated).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'');renderTake();renderOrder();renderStockLog()}
+function stockTouched(){db.stockUpdated=new Date().toISOString();save()}
+function addStock(){const name=$('skName').value.trim();if(!name){toast('Type the item name first');$('skName').focus();return}
+  if(stockList().some(i=>i.name.toLowerCase()===name.toLowerCase())){toast(name+' is already on the list. Change its number below');return}
+  const num=v=>v===''?'':Math.max(0,+v||0);mark();
+  const it={id:uid(),name,area:$('skArea').value,qty:Math.max(0,Math.round(+$('skQty').value||0)),cost:num($('skCost').value),price:num($('skPrice').value)};stockList().push(it);logStock(it,'Added',it.qty);stockTouched();
+  ['skName','skQty','skCost','skPrice'].forEach(k=>$(k).value='');$('skName').focus();renderStock();toast(name+' added',true)}
+$('skAdd').onclick=addStock;['skName','skQty','skCost','skPrice'].forEach((k,ix,arr)=>$(k).onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();ix<arr.length-1?$(arr[ix+1]).focus():addStock()}});
+$('skFind').oninput=renderStock;
+$('skTable').addEventListener('click',e=>{const t=e.target,f=id=>stockList().find(i=>i.id===id);
+  if(t.dataset.skinc||t.dataset.skdec){const it=f(t.dataset.skinc||t.dataset.skdec);if(!it)return;const was=+it.qty||0;it.qty=Math.max(0,was+(t.dataset.skinc?1:-1));logStock(it,'Adjusted',it.qty-was);stockTouched();renderStock();return}
+  if(t.dataset.skedit){openItemEditor(t.dataset.skedit);return}
+  if(t.dataset.skdel){const it=f(t.dataset.skdel);if(!it)return;mark();const q=+it.qty||0;it.qty=0;logStock(it,'Removed',-q);db.stock=stockList().filter(i=>i!==it);stockTouched();renderStock();toast(it.name+' removed',true)}});
+$('skTable').addEventListener('change',e=>{if(e.target.dataset.skarea){const it=stockList().find(i=>i.id===e.target.dataset.skarea);if(it){it.area=e.target.value;stockTouched();renderStock()}return}const t=e.target,id=t.dataset.skqty||t.dataset.skcost||t.dataset.skprice;if(!id)return;const it=stockList().find(i=>i.id===id);if(!it)return;
+  if(t.dataset.skqty){const was=+it.qty||0;it.qty=Math.max(0,Math.round(+t.value||0));logStock(it,'Adjusted',it.qty-was)}else{const k=t.dataset.skcost?'cost':'price';it[k]=t.value===''?'':Math.max(0,+t.value||0)}stockTouched();renderStock()});
+$('skExport').onclick=()=>{const all=stockList().slice().sort((a,b)=>a.name.localeCompare(b.name));if(!all.length){toast('Add some stock first');return}
+  const cell=v=>{let t=String(v);if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`},m=n=>n===''||n==null?'':(+n).toFixed(2);
+  const rows=[[`Stock list${db.settings.venue?', '+db.settings.venue:''}, ${new Date().toLocaleDateString('en-IE')}`],[],['Item','Kept in','Quantity','Minimum','Order up to','Supplier','Cost each (€)','Price each (€)','Value at cost (€)','Value at price (€)']];let u=0,vc=0,vp=0;
+  all.forEach(i=>{const q=+i.qty||0;u+=q;const c=i.cost===''||i.cost==null?'':q*i.cost,pr=i.price===''||i.price==null?'':q*i.price;if(c!=='')vc+=c;if(pr!=='')vp+=pr;rows.push([i.name,areaOf(i),q,hasNum(i.min)?+i.min:'',hasNum(i.target)?+i.target:'',i.supplier||'',m(i.cost),m(i.price),m(c),m(pr)])});
+  rows.push(['Total','',u,'','','','','',vc?m(vc):'',vp?m(vp):'']);
+  download(`Stock ${today()}.csv`,'\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv');setTimeout(()=>longToast('Stock list downloaded. It opens in Excel or Google Sheets'),300)};
+// ---------- stock take ----------
+const signed=n=>n>0?'+'+n:n<0?'−'+Math.abs(n):'0',signedEur=n=>n>0?'+'+eur(n):n<0?'−'+eur(Math.abs(n)):eur(0);
+const hasCost=i=>i.cost!==''&&i.cost!=null;
+function takeOrder(){const o=db.takeOrder;return Array.isArray(o)&&o.length===AREAS.length&&AREAS.every(a=>o.includes(a))?o:AREAS}
+function takeLines(){const t=db.stockTake;return stockList().slice().sort(bySpot(takeOrder())).map(i=>{const exp=t.expected[i.id]??(+i.qty||0),c=t.counts[i.id];const counted=c===''||c==null?null:+c;return{id:i.id,name:i.name,area:areaOf(i),exp,counted,diff:counted==null?null:counted-exp,cost:hasCost(i)?+i.cost:null}})}
+function takeTotals(lines){let n=0,u=0,v=0,anyCost=false;lines.forEach(l=>{if(l.counted==null)return;n++;u+=l.diff;if(l.cost!=null){anyCost=true;v+=l.diff*l.cost}});return{n,u,v,anyCost}}
+function diffCells(l){return`<td class="n df ${l.diff<0?'neg':l.diff>0?'pos':''}" data-tkd="${l.id}">${l.diff==null?'–':signed(l.diff)}</td><td class="n d" data-tkv="${l.id}">${l.diff==null||l.cost==null?'–':signedEur(l.diff*l.cost)}</td>`}
+function totalsRow(lines){const t=takeTotals(lines);return`<td>Total<br><small style="font-weight:500;color:var(--muted)">${t.n} of ${lines.length} counted</small></td><td></td><td></td><td class="n ${t.u<0?'neg':t.u>0?'pos':''}">${t.n?signed(t.u):'–'}</td><td class="n d">${t.anyCost?signedEur(t.v):'–'}</td>`}
+let hideDone=false,takeSure=false;
+function renderTake(){const t=db.stockTake,btns=$('takeBtns'),body=$('takeBody'),intro=$('takeIntro');
+  if(!t){intro.textContent='Count everything on the shelves and Shift Desk shows the difference from what it expected, item by item. When you finish, the stock numbers update to what you counted and the stock take is saved below.';
+    btns.innerHTML='<button class="btn ghost sm" id="tkSheet">Download count sheet</button><button class="btn sm" id="tkStart">Start a stock take</button>';body.innerHTML='';
+    $('tkStart').onclick=startTake;$('tkSheet').onclick=countSheet;renderTakeHist();return}
+  const lines=takeLines();
+  intro.textContent='Started '+new Date(t.started).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'. Type what you count for each item. Leave an item blank if you didn\'t count it: it keeps its current number. Your counts save as you go, so you can close the app and come back.';
+  btns.innerHTML='<button class="btn ghost sm" id="tkCancel">Cancel stock take</button><button class="btn sm" id="tkFinish">Finish and update stock</button>';
+  body.innerHTML=`<div class="row" style="margin-bottom:10px;align-items:end"><div><label class="f" for="tkBy">Counted by</label><input id="tkBy" placeholder="Your name" value="${esc(t.by||'')}"></div><div><label style="display:flex;gap:8px;align-items:center;font-size:14px;padding:10px 0"><input type="checkbox" id="tkHide" ${hideDone?'checked':''} style="width:auto"> Only show items not counted yet</label></div><div><button class="btn ghost sm" id="tkRoute">Count the ${esc(takeOrder()[1])} first</button></div></div>
+    <p class="note" style="margin:0 0 10px">Tip: press <b>=</b> when the count matches what's expected. Use <b>+</b> and <b>−</b> to count as you go, or type the number and press Enter for the next item.</p>
+    <div class="gridwrap"><table class="stockT" id="tkTable"><thead><tr><th>Item</th><th class="n">Expected</th><th class="n">Counted</th><th class="n">Difference</th><th class="n d">Value</th></tr></thead><tbody>${withGroups(lines,5,l=>`<tr data-tkrow="${l.id}" class="${hideDone&&l.counted!=null?'hide':''}"><td class="nm"><b>${esc(l.name)}</b></td><td class="n ex">${l.exp}</td><td class="n ct"><span class="qtyBox tkCtl"><button class="qb" data-tkstep="-1" data-tkid="${l.id}" aria-label="One less ${esc(l.name)}">−</button><input class="cnt" type="number" min="0" step="1" inputmode="numeric" enterkeyhint="next" value="${l.counted??''}" placeholder="–" data-tkc="${l.id}" aria-label="Counted ${esc(l.name)}"><button class="qb" data-tkstep="1" data-tkid="${l.id}" aria-label="One more ${esc(l.name)}">+</button><button class="qb eq" data-tkeq="${l.id}" title="Same as expected" aria-label="${esc(l.name)}: same as expected">=</button></span></td>${diffCells(l)}</tr>`)}</tbody><tfoot><tr class="tot" id="tkTot">${totalsRow(lines)}</tr></tfoot></table></div>
+    <p class="note" id="tkWarn" style="margin:10px 0 0"></p>
+    <div class="btns" style="justify-content:flex-end;margin-top:12px"><button class="btn sm" id="tkFinish2">Finish and update stock</button></div>`;
+  $('tkBy').oninput=e=>{t.by=e.target.value;save()};
+  $('tkCancel').onclick=()=>{takeSure=false;hideDone=false;mark();db.stockTake=null;save();renderTake();toast('Stock take cancelled',true)};
+  $('tkFinish').onclick=$('tkFinish2').onclick=finishTake;$('tkHide').onchange=e=>{hideDone=e.target.checked;renderTake()};$('tkRoute').onclick=()=>{db.takeOrder=takeOrder().slice().reverse();save();renderTake()};renderTakeHist()}
+function startTake(){if(!stockList().length){toast('Add some stock first');return}mark();const expected={};stockList().forEach(i=>expected[i.id]=+i.qty||0);
+  db.stockTake={started:new Date().toISOString(),by:db.settings.me||'',expected,counts:{}};save();renderTake();const f=document.querySelector('[data-tkc]');if(f)f.focus()}
+$('takeBody').addEventListener('input',e=>{const id=e.target.dataset.tkc;if(!id||!db.stockTake)return;const v=e.target.value;db.stockTake.counts[id]=v===''?'':Math.max(0,Math.round(+v||0));save();
+  const lines=takeLines(),l=lines.find(x=>x.id===id),row=e.target.closest('tr');
+  const tmp=document.createElement('tbody');tmp.innerHTML='<tr>'+diffCells(l)+'</tr>';const [d,vv]=tmp.firstChild.children;row.replaceChild(d,row.querySelector('[data-tkd]'));row.replaceChild(vv,row.querySelector('[data-tkv]'));
+  $('tkTot').innerHTML=totalsRow(lines);$('tkWarn').textContent='';takeSure=false});
+$('takeBody').addEventListener('click',e=>{const st=e.target.dataset.tkstep;if(st&&db.stockTake){const inp=document.querySelector(`[data-tkc="${e.target.dataset.tkid}"]`);const cur=inp.value===''?null:+inp.value;inp.value=Math.max(0,cur==null?(+st>0?1:0):cur+ +st);inp.dispatchEvent(new Event('input',{bubbles:true}));return}
+  const id=e.target.dataset.tkeq;if(!id||!db.stockTake)return;const inp=document.querySelector(`[data-tkc="${id}"]`);inp.value=db.stockTake.expected[id]??(+(stockList().find(i=>i.id===id)||{}).qty||0);inp.dispatchEvent(new Event('input',{bubbles:true}));
+  const all=[...document.querySelectorAll('tr:not(.hide) [data-tkc]')],i=all.indexOf(inp),nx=all.slice(i+1).find(x=>x.value==='');if(nx){nx.focus({preventScroll:true});nx.closest('tr').scrollIntoView({block:'center',behavior:'smooth'})}});
+$('takeBody').addEventListener('keydown',e=>{if(e.key!=='Enter'||!e.target.dataset.tkc)return;e.preventDefault();const all=[...document.querySelectorAll('tr:not(.hide) [data-tkc]')],i=all.indexOf(e.target);if(all[i+1])all[i+1].focus();else e.target.blur()});
+function finishTake(){const t=db.stockTake;if(!t)return;const lines=takeLines(),done=lines.filter(l=>l.counted!=null),left=lines.length-done.length;
+  if(!done.length){toast('Count at least one item first');return}
+  if(left&&!takeSure){takeSure=true;$('tkWarn').textContent=(left===1?'1 item hasn\'t been counted. It\'ll keep its current number.':left+' items haven\'t been counted. They\'ll keep their current numbers.')+' Press Finish again to go ahead.';return}
+  takeSure=false;hideDone=false;mark();done.forEach(l=>{const it=stockList().find(i=>i.id===l.id);if(it){const was=+it.qty||0;it.qty=l.counted;logStock(it,'Stock take',it.qty-was,'Counted '+l.counted+(t.by?' by '+t.by:''))}});
+  const tt=takeTotals(lines);if(!Array.isArray(db.stockTakes))db.stockTakes=[];
+  db.stockTakes.unshift({id:uid(),started:t.started,finished:new Date().toISOString(),by:t.by||'',lines:done.map(l=>({name:l.name,exp:l.exp,counted:l.counted,cost:l.cost})),items:lines.length,units:tt.u,value:tt.anyCost?tt.v:null});
+  db.stockTakes=db.stockTakes.slice(0,50);db.stockTake=null;stockTouched();renderStock();
+  toast(`Stock take saved: ${done.length} counted, ${signed(tt.u)} units`,true)}
+function renderTakeHist(){renderShort();const h=Array.isArray(db.stockTakes)?db.stockTakes:[];
+  $('takeHist').innerHTML=h.length?h.slice(0,10).map(r=>`<div class="takeHist"><span><b>${new Date(r.finished).toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</b>${r.by?' · '+esc(r.by):''} · ${r.lines.length} of ${r.items} counted · <span style="${r.units<0?'color:var(--warn);font-weight:700':''}">${signed(r.units)} units</span>${r.value!=null?' · '+signedEur(r.value):''}</span><button class="btn ghost sm" data-tkdl="${r.id}">Download (CSV)</button></div>`).join(''):'<p class="empty">No stock takes yet. Your first one will show here when you finish it.</p>'}
+$('takeHist').addEventListener('click',e=>{const id=e.target.dataset.tkdl;if(!id)return;const r=(db.stockTakes||[]).find(x=>x.id===id);if(!r)return;
+  const cell=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`},m=n=>n==null?'':(+n).toFixed(2);
+  const rows=[[`Stock take${db.settings.venue?', '+db.settings.venue:''}, ${new Date(r.finished).toLocaleString('en-IE')}${r.by?', counted by '+r.by:''}`],[],['Item','Expected','Counted','Difference','Cost each (€)','Value of difference (€)']];
+  r.lines.forEach(l=>rows.push([l.name,l.exp,l.counted,l.counted-l.exp,m(l.cost),l.cost==null?'':m((l.counted-l.exp)*l.cost)]));
+  rows.push(['Total','','',r.units,'',m(r.value)]);
+  download(`Stock take ${r.finished.slice(0,10)}.csv`,'\ufeff'+rows.map(x=>x.map(cell).join(',')).join('\r\n'),'text/csv');setTimeout(()=>longToast('Stock take downloaded. It opens in Excel or Google Sheets'),300)});
+function countSheet(){const all=stockList().slice().sort((a,b)=>a.name.localeCompare(b.name));if(!all.length){toast('Add some stock first');return}
+  const cell=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`};
+  const rows=[[`Count sheet${db.settings.venue?', '+db.settings.venue:''}, ${new Date().toLocaleDateString('en-IE')}`],[],['Where','Item','Expected','Counted']];all.sort(bySpot(takeOrder())).forEach(i=>rows.push([areaOf(i)||'Not sorted',i.name,+i.qty||0,'']));
+  download(`Count sheet ${today()}.csv`,'\ufeff'+rows.map(x=>x.map(cell).join(',')).join('\r\n'),'text/csv');setTimeout(()=>longToast('Count sheet downloaded. Print it, count, then type the numbers into the stock take'),300)}
+// ---------- stock: order list, deliveries, write-offs, editor, change log ----------
+function orderGroups(){const low=stockList().filter(isLow).sort((a,b)=>(a.supplier||'~').localeCompare(b.supplier||'~')||a.name.localeCompare(b.name));const g={};low.forEach(i=>{const k=i.supplier||'';(g[k]=g[k]||[]).push(i)});return g}
+function renderOrder(){const g=orderGroups(),keys=Object.keys(g),anyMin=stockList().some(i=>hasNum(i.min));$('olBtns').classList.toggle('hide',!keys.length);
+  if(!keys.length){$('olBody').innerHTML=`<p class="empty">${anyMin?'Nothing is running low. Items at or below their minimum show here with how many to order.':'Tap ✎ on an item and set a minimum. Anything at or below it shows here with how many to order.'}</p>`;return}
+  let cost=0,anyCost=false;keys.forEach(k=>g[k].forEach(i=>{if(hasNum(i.cost)){anyCost=true;cost+=orderQty(i)*i.cost}}));
+  $('olBody').innerHTML=keys.map(k=>`<div class="olGrp">${k?esc(k):'No supplier set'}</div>${g[k].map(i=>`<div class="olRow"><span><b>${esc(i.name)}</b> <small class="note">${+i.qty||0} left, minimum ${+i.min}</small></span><b class="q">Order ${orderQty(i)}</b></div>`).join('')}`).join('')+(anyCost?`<p class="note" style="margin:10px 0 0">Roughly ${eur(cost)} at cost.</p>`:'')}
+function orderText(){const g=orderGroups(),S=db.settings;let t=`Order list${S.venue?', '+S.venue:''}, ${new Date().toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'})}\n`;
+  Object.keys(g).forEach(k=>{t+=`\n${k||'No supplier set'}:\n`+g[k].map(i=>`- ${i.name}: ${orderQty(i)}`).join('\n')+'\n'});return t.trim()}
+$('olCopy').onclick=()=>copyText(orderText(),'Order list copied. Paste it into a message or email','Order list');
+$('olCsv').onclick=()=>{const g=orderGroups(),cell=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`};const rows=[[`Order list${db.settings.venue?', '+db.settings.venue:''}, ${new Date().toLocaleDateString('en-IE')}`],[],['Supplier','Item','In stock','Minimum','Order']];
+  Object.keys(g).forEach(k=>g[k].forEach(i=>rows.push([k,i.name,+i.qty||0,+i.min,orderQty(i)])));download(`Order list ${today()}.csv`,'\ufeff'+rows.map(x=>x.map(cell).join(',')).join('\r\n'),'text/csv');setTimeout(()=>longToast('Order list downloaded'),300)};
+function openItemEditor(id){const i=stockList().find(x=>x.id===id);if(!i)return;const sups=[...new Set(stockList().map(x=>x.supplier).filter(Boolean))].sort();
+  $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal wide"><h3>Edit ${esc(i.name)}</h3><p class="note">Set a minimum and anything at or below it goes on the order list. "Order up to" is how many you like to have after a delivery.</p>
+    <div class="row" style="margin-top:10px"><div><label class="f" for="ieName">Item</label><input id="ieName" value="${esc(i.name)}"></div><div><label class="f" for="ieArea">Kept in</label><select id="ieArea">${AREAS.map(a=>`<option${areaOf(i)===a?' selected':''}>${a}</option>`).join('')}</select></div></div>
+    <div class="row"><div><label class="f" for="ieMin">Minimum</label><input id="ieMin" type="number" min="0" step="1" inputmode="numeric" value="${hasNum(i.min)?+i.min:''}" placeholder="Optional"></div><div><label class="f" for="ieTarget">Order up to</label><input id="ieTarget" type="number" min="0" step="1" inputmode="numeric" value="${hasNum(i.target)?+i.target:''}" placeholder="Optional"></div></div>
+    <div class="row"><div><label class="f" for="ieCost">Cost each (€)</label><input id="ieCost" type="number" min="0" step="0.01" inputmode="decimal" value="${i.cost??''}" placeholder="Optional"></div><div><label class="f" for="iePrice">Price each (€)</label><input id="iePrice" type="number" min="0" step="0.01" inputmode="decimal" value="${i.price??''}" placeholder="Optional"></div></div>
+    <label class="f" for="ieSup">Supplier</label><input id="ieSup" list="ieSupList" value="${esc(i.supplier||'')}" placeholder="Optional, e.g. the cash and carry"><datalist id="ieSupList">${sups.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
+    <div class="btns" style="margin-top:14px"><button class="btn" id="ieSave">Save</button><button class="btn ghost" id="mCancel">Cancel</button><button class="btn danger" id="ieDel" style="margin-left:auto">Remove item</button></div></div></div>`;
+  $('ieDel').onclick=()=>{closeModal();const b=document.querySelector(`[data-skdel="${id}"]`);if(b)b.click()};
+  $('ieSave').onclick=()=>{const name=$('ieName').value.trim();if(!name){toast('Type the item name');return}
+    if(stockList().some(x=>x!==i&&x.name.toLowerCase()===name.toLowerCase())){toast(name+' is already on the list');return}
+    const n=v=>v===''?'':Math.max(0,+v||0),w=v=>v===''?'':Math.max(0,Math.round(+v||0));mark();
+    Object.assign(i,{name,area:$('ieArea').value,min:w($('ieMin').value),target:w($('ieTarget').value),cost:n($('ieCost').value),price:n($('iePrice').value),supplier:$('ieSup').value.trim()});
+    stockTouched();closeModal();renderStock();toast(name+' saved',true)};
+  $('mCancel').onclick=closeModal;$('mb').onclick=e=>{if(e.target.id==='mb')closeModal()};$('ieMin').focus()}
+function openDelivery(){const all=stockList().slice().sort(bySpot());if(!all.length){toast('Add some stock first');return}
+  $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal wide"><h3>Delivery in</h3><p class="note">Type how many of each item arrived and leave the rest blank. The numbers are added to what's in stock.</p>
+    ${all.some(isLow)?'<div class="btns" style="margin:8px 0"><button class="btn ghost sm" id="dvFill">Fill in from the order list</button></div>':''}
+    <div class="gridwrap"><table class="stockT"><tbody>${withGroups(all,2,i=>`<tr><td><b>${esc(i.name)}</b><br><small class="note">In stock: ${+i.qty||0}</small></td><td class="n"><input class="cnt" type="number" min="0" step="1" inputmode="numeric" placeholder="0" data-dv="${i.id}" aria-label="Received ${esc(i.name)}"></td></tr>`)}</tbody></table></div>
+    <label class="f" for="dvNote" style="margin-top:10px">Note (optional)</label><input id="dvNote" placeholder="e.g. supplier or docket number">
+    <div class="btns" style="margin-top:14px"><button class="btn" id="dvSave">Add to stock</button><button class="btn ghost" id="mCancel">Cancel</button></div></div></div>`;
+  if($('dvFill'))$('dvFill').onclick=()=>all.filter(isLow).forEach(i=>{document.querySelector(`[data-dv="${i.id}"]`).value=orderQty(i)});
+  $('dvSave').onclick=()=>{const got=[...document.querySelectorAll('[data-dv]')].map(x=>[x.dataset.dv,Math.max(0,Math.round(+x.value||0))]).filter(x=>x[1]>0);if(!got.length){toast('Type at least one number first');return}
+    mark();const note=$('dvNote').value.trim();got.forEach(([id,n])=>{const it=stockList().find(x=>x.id===id);if(it){it.qty=(+it.qty||0)+n;logStock(it,'Delivery',n,note)}});
+    stockTouched();closeModal();renderStock();toast(`Delivery added: ${got.length} item${got.length===1?'':'s'}`,true)};
+  $('mCancel').onclick=closeModal;$('mb').onclick=e=>{if(e.target.id==='mb')closeModal()}}
+function openWriteoff(){const all=stockList().slice().sort(bySpot());if(!all.length){toast('Add some stock first');return}
+  $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Write off stock</h3><p class="note">For anything broken, out of date or otherwise lost. It comes off the stock and is kept in the changes list.</p>
+    <label class="f" for="woItem" style="margin-top:10px">Item</label><select id="woItem">${all.map(i=>`<option value="${i.id}">${esc(i.name)} (${+i.qty||0} in stock)</option>`).join('')}</select>
+    <div class="row"><div><label class="f" for="woQty">How many</label><input id="woQty" type="number" min="1" step="1" inputmode="numeric" value="1"></div><div><label class="f" for="woWhy">Reason</label><select id="woWhy"><option>Damaged</option><option>Out of date</option><option>Spilt or dropped</option><option>Staff use</option><option>Missing</option><option>Other</option></select></div></div>
+    <label class="f" for="woNote">Note (optional)</label><input id="woNote" placeholder="e.g. box crushed in delivery">
+    <div class="btns" style="margin-top:14px"><button class="btn danger" id="woSave">Write off</button><button class="btn ghost" id="mCancel">Cancel</button></div></div></div>`;
+  $('woSave').onclick=()=>{const it=stockList().find(x=>x.id===$('woItem').value),n=Math.max(0,Math.round(+$('woQty').value||0));if(!it||!n){toast('Pick an item and a number');return}
+    mark();const was=+it.qty||0;it.qty=Math.max(0,was-n);const note=$('woWhy').value+($('woNote').value.trim()?': '+$('woNote').value.trim():'');logStock(it,'Write-off',it.qty-was,note);
+    stockTouched();closeModal();renderStock();toast(`${n} ${it.name} written off`+(hasNum(it.cost)?` (${eur(n*it.cost)})`:''),true)};
+  $('mCancel').onclick=closeModal;$('mb').onclick=e=>{if(e.target.id==='mb')closeModal()}}
+$('skDelivery').onclick=openDelivery;$('skWriteoff').onclick=openWriteoff;
+function renderStockLog(){const L=Array.isArray(db.stockLog)?db.stockLog:[];
+  const m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);const costOf=n=>{const it=stockList().find(i=>i.name===n);return it&&hasNum(it.cost)?+it.cost:null};
+  let wu=0,wv=0,wc=false;L.filter(x=>x.type==='Write-off'&&new Date(x.ts)>=m0).forEach(x=>{wu+=-x.chg;const c=costOf(x.name);if(c!=null){wc=true;wv+=-x.chg*c}});
+  $('slSum').innerHTML=wu?`<p class="note" style="margin:0 0 10px">Written off this month: <b>${wu} unit${wu===1?'':'s'}</b>${wc?` · about ${eur(wv)} at cost`:''}.</p>`:'';
+  $('slTable').innerHTML=L.length?`<thead><tr><th>When</th><th>Item</th><th class="d">What</th><th class="n">Change</th><th class="n">Left</th></tr></thead><tbody>${L.slice(0,20).map(x=>`<tr><td>${new Date(x.ts).toLocaleString('en-IE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td><b>${esc(x.name)}</b></td><td class="d">${esc(x.type)}${x.note?` <small class="note">${esc(x.note)}</small>`:''}</td><td class="n ${x.chg<0?'neg':''}" style="${x.chg<0?'color:var(--warn);font-weight:700':''}">${signed(x.chg)}</td><td class="n">${x.after}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="empty">Changes show here as you add stock, take deliveries, write things off or do a stock take.</td></tr></tbody>'}
+$('slCsv').onclick=()=>{const L=Array.isArray(db.stockLog)?db.stockLog:[];if(!L.length){toast('No changes yet');return}const cell=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`};
+  const rows=[[`Stock changes${db.settings.venue?', '+db.settings.venue:''}`],[],['When','Item','What','Note','Change','Left after']];L.forEach(x=>rows.push([new Date(x.ts).toLocaleString('en-IE'),x.name,x.type,x.note,x.chg,x.after]));
+  download(`Stock changes ${today()}.csv`,'\ufeff'+rows.map(x=>x.map(cell).join(',')).join('\r\n'),'text/csv');setTimeout(()=>longToast('Stock changes downloaded'),300)};
+function renderShort(){const h=(Array.isArray(db.stockTakes)?db.stockTakes:[]).slice(0,10);if(h.length<2){$('takeShort').innerHTML='';return}const t={};
+  h.forEach(r=>r.lines.forEach(l=>{const d=l.counted-l.exp;const x=t[l.name]=t[l.name]||{u:0,v:0,c:false,n:0};x.u+=d;if(d<0)x.n++;if(l.cost!=null){x.c=true;x.v+=d*l.cost}}));
+  const top=Object.entries(t).filter(([,x])=>x.u<0&&x.n>=2).sort((a,b)=>a[1].u-b[1].u).slice(0,5);
+  $('takeShort').innerHTML=top.length?`<div class="shortBox"><b>Often short</b> over the last ${h.length} stock takes: ${top.map(([n,x])=>`${esc(n)} ${signed(x.u)}${x.c?' ('+signedEur(x.v)+')':''}`).join(', ')}. Worth a look at how these are stored, sold or recorded.</div>`:''}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
+function longToast(m){toast(m);clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),5000)}
+$('exportCsv').onclick=()=>{setTimeout(()=>longToast('🔒 Payroll file downloaded. Keep it somewhere private.'),300);const days=weekDays(week);const ie=d=>d.split('-').reverse().join('/');const money=n=>n.toFixed(2);
+  const rows=[[`Payroll hours${db.settings.venue?', '+db.settings.venue:''}, week ${ie(days[0])} to ${ie(days[6])}`],[],['SUMMARY'],['Name','Role',db.settings.paidBreaks?'Paid hours':'Paid hours (after unpaid breaks)','Shifts','Sick shifts','Hourly rate (€)','Gross pay (€)']];
+  let th=0,tp=0;
+  db.staff.forEach(p=>{const sh=db.shifts.filter(s=>s.staffId===p.id&&days.includes(s.date));if(!sh.length)return;const h=sh.reduce((a,s)=>a+wh(s),0),r=parseFloat(p.rate)||0;th+=h;tp+=h*r;
+    rows.push([p.name,p.role||'',fmt(h),sh.filter(s=>!s.sick).length,sh.filter(s=>s.sick).length,r?money(r):'',r?money(h*r):''])});
+  rows.push(['Total','',fmt(th),'','','',tp?money(tp):'']);if(!tp)rows.push(['Gross pay shows once an hourly rate is added to each person (tap their name on the Rota).']);
+  rows.push([],['SHIFT DETAIL'],['Name','Role','Date','Day','Start','Finish','Break (mins)','Hours','Status']);
+  db.shifts.filter(s=>days.includes(s.date)).sort((a,b)=>{const pa=staffById(a.staffId)?.name||'',pb=staffById(b.staffId)?.name||'';return pa.localeCompare(pb)||(a.date+a.start).localeCompare(b.date+b.start)}).forEach(s=>{const p=staffById(s.staffId);
+    rows.push([p?.name||'(removed)',p?.role||'',ie(s.date),parse(s.date).toLocaleDateString('en-IE',{weekday:'short'}),s.start,s.end,s.sick?'':brkOf(s),fmt(wh(s)),s.sick?'Sick':'Worked'])});
+  download(`Payroll hours week of ${week}.csv`,'﻿'+rows.map(r=>r.map(v=>{let t=String(v);if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`}).join(',')).join('\r\n'),'text/csv')};
+$('hoursTable').addEventListener('click',e=>{const ap=e.target.closest('[data-addphone]');if(ap){openPersonEditor(ap.dataset.addphone);setTimeout(()=>{const f=$('pf_phone');if(f){f.scrollIntoView({block:'center'});f.focus()}},50);return}
+  const a=e.target.closest('[data-mark]');if(!a)return;const[pid]=a.dataset.mark.split('|');const p=staffById(pid);if(!p)return;
+  db.sent=db.sent||{};db.sent[a.dataset.mark]=personWeekText(p,weekDays(week));save();setTimeout(renderWeek,300)});
+$('shareAll').onclick=async()=>{const days=weekDays(week);
+  const V=db.settings.venue;const first=n=>n.split(' ')[0];
+  const txt=`Rota${V?' at '+V:''}\nWeek of ${parse(week).toLocaleDateString('en-IE',{day:'numeric',month:'long'})}\n\n`+days.map(d=>{const on=onShift(d),groups={},sick=[];
+    on.forEach(x=>{if(x.s.sick){sick.push(first(x.p.name));return}const t=tplById(x.s.tpl);const k=(t?t.name+' ':'')+x.s.start+'–'+x.s.end;(groups[k]=groups[k]||[]).push(first(x.p.name))});
+    const lines=Object.keys(groups).sort((a,b)=>a.replace(/^\D*/,'').localeCompare(b.replace(/^\D*/,''))).map(k=>`${k}: ${groups[k].join(', ')}`);if(sick.length)lines.push('Off sick: '+sick.join(', '));
+    return`${parse(d).toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'}).replace(',','').toUpperCase()}\n${lines.length?lines.join('\n'):'No shifts'}`}).join('\n\n');
+  copyText(txt,'Rota copied. Paste it into the group chat','Rota for the group chat')};
+
+// ---------- settings ----------
+function showVenue(){$('venueLabel').textContent=db.settings.venue?'· '+db.settings.venue:''}
+$('paidBreaks').checked=!!db.settings.paidBreaks;$('paidBreaks').onchange=()=>{db.settings.paidBreaks=$('paidBreaks').checked;save();refreshAll();toast(db.settings.paidBreaks?'Breaks now count as paid':'Unpaid breaks now taken off hours')};
+['venue','boss','bossMail','me'].forEach(k=>{$(k).value=db.settings[k]||'';$(k).addEventListener('input',()=>{if(k==='pin')$(k).value=$(k).value.replace(/\D/g,'');db.settings[k]=$(k).value;save();showVenue()})});
+showVenue();
+function doBackup(){db.lastBackup=new Date().toISOString();save();download(`shift-desk-backup-${today()}.json`,JSON.stringify(db,null,2),'application/json');renderBackupTip();showLastBackup();toast('Backup downloaded. Keep it somewhere safe')}
+$('exportJson').onclick=doBackup;
+function showLastBackup(){$('lastBackup').textContent=db.lastBackup?'Last backup: '+new Date(db.lastBackup).toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'}):'No backup downloaded yet.'}
+function renderBackupTip(){const now=Date.now(),since=db.lastBackup||db.firstUse,days=(now-new Date(since).getTime())/864e5;
+  const show=days>=7&&now>(db.backupSnooze||0)&&db.staff.some(p=>!p.example);const el=$('backupTip');el.classList.toggle('hide',!show);if(!show)return;
+  el.innerHTML=`<span><b>💾 Time for a backup.</b> ${db.lastBackup?'Your last backup was '+Math.floor(days)+' days ago.':'You haven\'t downloaded a backup yet.'} Everything lives on this device, so a backup keeps the rota safe if it's lost or replaced.</span><span class="btns"><button class="btn sm" id="bkNow">Download backup</button><button class="btn ghost sm" id="bkLater">Remind me in 3 days</button></span>`;
+  $('bkNow').onclick=doBackup;$('bkLater').onclick=()=>{db.backupSnooze=now+3*864e5;save();renderBackupTip()}}
+if(!db.firstUse){db.firstUse=new Date().toISOString();save()}
+showLastBackup();renderBackupTip();
+$('importJson').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.staff&&d.shifts&&d.shifts[0]&&d.shifts[0].name)throw 0;db=Object.assign(db,d);save();location.reload()}catch(err){toast('That file is not a Shift Desk backup')}})};
+
+function applyTheme(){const th=db.settings.theme||'auto';if(th==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',th);$('themeBtn').textContent=th==='dark'?'Dark mode':th==='light'?'Light mode':'Auto theme'}
+{let seen=false;try{seen=localStorage.getItem('shiftdesk-priv')==='1'}catch(e){}if(!seen)$('privTip').classList.remove('hide');
+  const done=()=>{try{localStorage.setItem('shiftdesk-priv','1')}catch(e){}$('privTip').classList.add('hide')};
+  $('privOk').onclick=done}
+$('themeBtn').onclick=()=>{const order=['auto','dark','light'];db.settings.theme=order[(order.indexOf(db.settings.theme||'auto')+1)%3];save();applyTheme()};applyTheme();
+function openGuide(step=0){const steps=[
+  ['Build the rota','Pick a shift at the top of the Rota, like Morning or Evening, then tap a day next to someone to add it. Tap it again to remove it. For a split shift, add a second shift on the same day.'],
+  ['Add your team','Tap "Remove examples" to clear the sample staff. Then use "+ Add person". Tap anyone\'s name to add their mobile, hourly rate and role. Tap a shift to change its times, break or mark it sick.'],
+  ['Publish and tell staff','Press "Publish rota" when the week is ready. Then go to Hours and tap WhatsApp or Text next to each name to send them their week. After any change, the app reminds you who to update.'],
+  ['Keep on top of stock','In Stock, add each item and whether it\'s kept in the Shop or the Store. Tap ✎ to set a minimum, and anything running low goes on the order list and into your end-of-night report. Use Delivery in when stock arrives, Write off for breakages, and Stock take for a full count.'],
+  ['End of the night','Fill in Tonight\'s numbers and incidents, then send the Report. Download a backup from Settings every week or so.']];
+  const [t,b]=steps[step];
+  $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal guide"><div class="gDots">${steps.map((_,i)=>`<i class="${i===step?'on':''}"></i>`).join('')}</div><small class="note">Step ${step+1} of ${steps.length}</small><h3>${t}</h3><p>${b}</p><div class="btns" style="margin-top:16px">${step<steps.length-1?'<button class="btn" id="gNext">Next</button>':'<button class="btn" id="gDone">Got it</button>'}${step>0?'<button class="btn ghost" id="gBack">Back</button>':''}<button class="btn ghost" id="gSkip">${step<steps.length-1?'Skip':'Close'}</button></div></div></div>`;
+  const done=()=>{db.seenGuide=true;save();closeModal()};
+  if($('gNext'))$('gNext').onclick=()=>openGuide(step+1);if($('gBack'))$('gBack').onclick=()=>openGuide(step-1);if($('gDone'))$('gDone').onclick=done;$('gSkip').onclick=done}
+$('showGuide').onclick=()=>openGuide(0);
+save();renderRota();if(!db.seenGuide)setTimeout(()=>openGuide(0),400);
+setTimeout(()=>{const b=$('boot');b.classList.add('gone');setTimeout(()=>b.remove(),400)},250);
+}
+</script>
+</body>
+</html>

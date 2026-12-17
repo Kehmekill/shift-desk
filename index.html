@@ -247,6 +247,9 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .backupTip>span:first-child{flex:1 1 260px}
 .rota tfoot td{background:var(--soft);vertical-align:top}
 .coverLbl small{display:block;color:var(--muted);font-size:11px}
+.offTag{display:block;font-size:11px;font-weight:700;border-radius:6px;padding:3px 6px;margin:2px 0;background:repeating-linear-gradient(135deg,var(--soft) 0 6px,var(--line) 6px 12px);color:var(--muted);white-space:nowrap}
+.checksBar{border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px;background:var(--warn-soft);border:1px solid var(--warn)}.checksBar ul{margin:6px 0 4px;padding-left:18px}.checksBar li{margin:2px 0}.checksBar small{color:var(--muted)}
+.toRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
 .cv{display:block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;margin:2px 0;white-space:nowrap}
 .cv.ok{color:var(--walk);background:var(--walk-soft)}.cv.short{color:var(--warn);background:var(--warn-soft)}
 .guide h3{margin:6px 0 8px;font-size:20px}.guide p{margin:0;line-height:1.6}
@@ -330,6 +333,7 @@ table.stockT{width:100%;border-collapse:collapse}
     <p class="note" id="rotaEmpty" style="margin-top:10px"></p>
     <div class="btns" style="margin-top:12px"><button class="btn" id="qAdd">+ Add person</button></div>
     <div class="pubBar" id="pubBar" style="margin-top:12px"></div>
+    <div class="checksBar hide" id="checksBar"></div>
   </div>
 </section>
 
@@ -350,7 +354,7 @@ table.stockT{width:100%;border-collapse:collapse}
   </div>
   <div class="card"><h2>On shift today</h2><p class="sub">From the rota. Change it on the Rota tab.</p><div class="onTonight" id="onTonight"></div></div>
   <div class="two">
-    <div class="card"><h2>Incidents</h2><p class="sub">One per line.</p><textarea id="inc" placeholder="Slip on ice near rink gate 19:40, first aid given, no injury"></textarea></div>
+    <div class="card"><div class="btns" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Incidents</h2><button class="btn ghost sm" id="incTime">+ Time now</button></div><p class="sub">One per line. Tap "+ Time now" to start a line with the time.</p><textarea id="inc" placeholder="Slip on ice near rink gate 19:40, first aid given, no injury"></textarea></div>
     <div class="card"><h2>To address going forward</h2><p class="sub">One per line.</p><textarea id="fwd" placeholder="Fire extinguisher by exit 2 due for service"></textarea></div>
   </div>
   <p class="note">Saves on this computer as you type.</p>
@@ -369,7 +373,7 @@ table.stockT{width:100%;border-collapse:collapse}
 <!-- WEEK -->
 <section id="week" class="hide">
   <div class="weekbar"><div class="btns"><button class="btn ghost sm" id="prevWk2" aria-label="Previous week">‹</button><h2 id="weekTitle2"></h2><button class="btn ghost sm" id="nextWk2" aria-label="Next week">›</button></div>
-    <div class="btns"><button class="btn" id="exportCsv">Download hours for payroll (CSV)</button><button class="btn ghost" id="shareAll">Copy rota for group chat</button></div><p class="privNote">🔒 Payroll files include pay and sick days. Save them somewhere private, send them only to whoever runs payroll, and delete old copies from Downloads.</p></div>
+    <div class="btns"><button class="btn" id="exportCsv">Download hours for payroll (CSV)</button><button class="btn ghost" id="shareAll">Copy rota for group chat</button><button class="btn ghost" id="copyWeek">Copy week summary</button></div><p class="privNote">🔒 Payroll files include pay and sick days. Save them somewhere private, send them only to whoever runs payroll, and delete old copies from Downloads.</p></div>
   <div class="card"><h2>Hours this week</h2><p class="sub">From the rota, including any times you adjusted. When you change someone's shifts, they're flagged here so you can send them the update in one tap.</p>
     <p class="note" id="pendingNote" style="font-weight:600;color:var(--accent)"></p><div id="msgAllWrap"></div>
     <div class="tablewrap"><table class="t" id="hoursTable"></table></div></div>
@@ -572,9 +576,22 @@ function avColor(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%360;retu
 function renderToday(){const t=today(),now=new Date(),hm=pad(now.getHours())+':'+pad(now.getMinutes());const on=onShift(t).filter(x=>!x.s.sick);
   const cur=on.filter(x=>x.s.start<=hm&&(x.s.end>hm||x.s.end<x.s.start)),next=on.filter(x=>x.s.start>hm),sick=onShift(t).filter(x=>x.s.sick);
   const pill=x=>`<span class="tPill"><span class="av sm" style="background:${avColor(x.p.id)}">${esc(initials(x.p.name))}</span>${esc(x.p.name.split(' ')[0])} <small>${x.s.start}–${x.s.end}</small></span>`;
-  $('todayCard').innerHTML=`<div><small>Today · ${esc(nice(t))}</small><div class="tRow"><b>On now</b>${cur.length?cur.map(pill).join(''):'<span class="note">No one</span>'}</div><div class="tRow"><b>Later</b>${next.length?next.map(pill).join(''):'<span class="note">No one else today</span>'}</div>${sick.length?`<div class="tRow"><b>Off sick</b>${sick.map(x=>esc(x.p.name)).join(', ')}</div>`:''}</div>`}
+  $('todayCard').innerHTML=`<div><small>Today · ${esc(nice(t))}</small><div class="tRow"><b>On now</b>${cur.length?cur.map(pill).join(''):'<span class="note">No one</span>'}</div><div class="tRow"><b>Later</b>${next.length?next.map(pill).join(''):'<span class="note">No one else today</span>'}</div>${sick.length?`<div class="tRow"><b>Off sick</b>${sick.map(x=>esc(x.p.name)).join(', ')}</div>`:''}${(o=>o.length?`<div class="tRow"><b>Booked off</b>${o.map(p=>esc(p.name)).join(', ')}</div>`:'')(db.staff.filter(p=>offOn(p.id,t)))}</div>`}
 function chipHtml(s){if(s.sick)return`<span class="chip sick" data-shift="${s.id}" title="Sick"><b>Sick</b>${s.start?`<small>${s.start}–${s.end}</small>`:''}</span>`;const t=tplById(s.tpl);const c=t?t.color:'#667085';const b=brkOf(s);
   return`<span class="chip" data-shift="${s.id}" style="border-left-color:${c};background:${c}22;background:color-mix(in srgb,${c} 15%,var(--card))" title="${t?esc(t.name)+' · ':''}${s.start}–${s.end}${b?' · '+b+' min break':''}"><b>${esc(t?t.name:'Custom')}</b><small>${s.start}–${s.end}</small></span>`}
+function offOn(sid,d){return(db.timeOff||[]).find(o=>o.staffId===sid&&o.from<=d&&d<=(o.to||o.from))}
+function shiftSpan(d,s){const[sh,sm]=s.start.split(':').map(Number),[eh,em]=s.end.split(':').map(Number);const a=parse(d);a.setHours(sh,sm,0,0);const b=parse(d);b.setHours(eh,em,0,0);if(b<=a)b.setDate(b.getDate()+1);return[a,b]}
+function weekChecks(days){const out=[];
+  db.staff.forEach(p=>{const nm=p.name.split(' ')[0];const list=[];[addDays(days[0],-1),...days].forEach(d=>shiftsOn(p.id,d).filter(s=>!s.sick&&s.start&&s.end).forEach(s=>{const[a,b]=shiftSpan(d,s);list.push({d,s,a,b})}));
+    list.sort((x,y)=>x.a-y.a);
+    for(let i=1;i<list.length;i++){const g=(list[i].a-list[i-1].b)/36e5;if(list[i].d!==list[i-1].d&&days.includes(list[i].d)&&g<11)out.push({p,d:list[i].d,t:`${nm}: only ${fmt(Math.max(0,g))} hours' rest before ${short(list[i].d)} (11 needed between working days)`})}
+    let tot=0,worked=0;days.forEach(d=>{const sh=shiftsOn(p.id,d);if(sh.some(s=>!s.sick&&s.start))worked++;sh.forEach(s=>{tot+=wh(s);if(s.sick||!s.start)return;const len=hrs(s.start,s.end),b=brkOf(s),need=len>6?30:len>4.5?15:0;if(need&&b<need)out.push({p,d,t:`${nm}, ${short(d)} ${s.start}–${s.end}: ${b?b+' min':'no'} break (at least ${need} min needed for a shift that long)`})});
+      const o=offOn(p.id,d);if(o&&sh.some(s=>!s.sick))out.push({p,d,t:`${nm} is booked off on ${short(d)}${o.why?' ('+o.why+')':''} but has a shift`})});
+    if(tot>48)out.push({p,t:`${nm}: ${fmt(tot)} hours this week (the limit is an average of 48 a week over 4 months)`});
+    if(worked===7)out.push({p,t:`${nm} works all 7 days (needs 24 hours off in a row each week, or 48 over two weeks)`})});
+  return out}
+function renderChecks(days){const c=weekChecks(days),el=$('checksBar');el.classList.toggle('hide',!c.length);if(!c.length)return;
+  el.innerHTML=`<b>⚠ ${c.length} working-time ${c.length===1?'check':'checks'} this week</b><ul>${c.slice(0,10).map(x=>`<li>${esc(x.t)}</li>`).join('')}${c.length>10?`<li>and ${c.length-10} more</li>`:''}</ul><small>Based on the basics of the Organisation of Working Time Act: 11 hours' rest between working days, breaks of 15 minutes after 4½ hours and 30 after 6, and an average 48-hour week. Rules differ for under-18s. Tap a shift to change its times or break.</small>`}
 function renderRota(){
   const days=weekDays(week);const t=today();
   $('weekTitle').textContent='Week of '+parse(week).toLocaleDateString('en-IE',{day:'numeric',month:matchMedia('(max-width:700px)').matches?'short':'long'});
@@ -598,14 +615,14 @@ function renderRota(){
   h+=cols.map(d=>`<th class="day ${d===t?'today':''}">${ph?esc(nice(d)):`<label><input type="checkbox" data-selday="${d}" ${sel.days.has(d)?'checked':''}> ${esc(short(d))}</label>`}</th>`).join('')+'<th class="n">Week</th></tr></thead><tbody>';
   h+=db.staff.map(p=>{let tot=0;
     days.forEach(d=>shiftsOn(p.id,d).forEach(s=>tot+=wh(s)));
-    const cells=cols.map(d=>{const sh=shiftsOn(p.id,d);const ch=pub&&(pub.snap[p.id+'|'+d]??'')!==cellSig(p.id,d);return`<td class="cell${ch?' changed':''}" data-cell="${p.id}|${d}">${sh.map(chipHtml).join('')}</td>`}).join('');
+    const cells=cols.map(d=>{const sh=shiftsOn(p.id,d);const ch=pub&&(pub.snap[p.id+'|'+d]??'')!==cellSig(p.id,d);const off=offOn(p.id,d);return`<td class="cell${ch?' changed':''}" data-cell="${p.id}|${d}">${off?`<span class="offTag" title="${esc('Booked off'+(off.why?': '+off.why:''))}">Off${off.why?' · '+esc(off.why):''}</span>`:''}${sh.map(chipHtml).join('')}</td>`}).join('');
     const over=p.contract&&tot>+p.contract?` title="Over contracted ${p.contract} h"` :'';
     return`<tr><td class="name"><div class="nameRow"><label class="tick"><input type="checkbox" data-selstaff="${p.id}" ${sel.staff.has(p.id)?'checked':''} aria-label="Tick ${esc(p.name)} for bulk"></label><button class="person" data-editp="${p.id}" title="Edit ${esc(p.name)}"><span class="av" style="background:${avColor(p.id)}">${esc(initials(p.name))}</span><span class="pn">${esc(p.name)}<small class="${p.example?'ex':''}">${esc(p.role||'')}${p.example?' · example':''}</small></span></button></div></td>${cells}<td class="tot"${over}>${fmt(tot)}${p.contract?`<small class="note" style="display:block;font-weight:400">of ${esc(p.contract)}</small>`:''}</td></tr>`}).join('');
   // minimum cover row
   const mins=db.templates.filter(x=>+x.min>0);
   if(mins.length){h+='</tbody><tfoot><tr><td class="name coverLbl"><b>Cover</b><small>min staff per shift</small></td>'+cols.map(d=>`<td class="cover">${mins.map(x=>{const n=coverCount(x,d);return`<span class="cv ${n<+x.min?'short':'ok'}" title="${esc(x.name)}: ${n} of ${x.min} needed">${n<+x.min?'⚠ ':''}${esc(x.name)} ${n}/${x.min}</span>`}).join('')}</td>`).join('')+'<td></td></tr></tfoot>';$('rotaGrid').innerHTML=h;}
   else $('rotaGrid').innerHTML=h+'</tbody>';
-  renderWeekSum(days);
+  renderWeekSum(days);renderChecks(days);
 }
 function coverCount(t,d){const[a,b]=[t.start,t.end].map(x=>{const[h,m]=x.split(':').map(Number);return h*60+m});
   return db.staff.filter(p=>shiftsOn(p.id,d).some(s=>{if(s.sick||!s.start)return false;if(s.tpl===t.id)return true;const[x,y]=[s.start,s.end].map(v=>{const[h,m]=v.split(':').map(Number);return h*60+m});return x<=a&&y>=b})).length}
@@ -613,7 +630,7 @@ function renderWeekSum(days){let hrsT=0,cost=0,shifts=0,sick=0,noRate=0,short=0;
   db.staff.forEach(p=>{let ph=0;days.forEach(d=>shiftsOn(p.id,d).forEach(s=>{if(s.sick){sick++;return}shifts++;ph+=wh(s)}));hrsT+=ph;const r=parseFloat(p.rate);if(r)cost+=ph*r;else if(ph)noRate++});
   db.templates.filter(x=>+x.min>0).forEach(x=>days.forEach(d=>{if(coverCount(x,d)<+x.min)short++}));
   const tile=(l,v,cls='')=>`<div class="ws ${cls}"><small>${l}</small><b>${v}</b></div>`;
-  $('weekSum').innerHTML=tile('Paid hours',fmt(hrsT))+tile('Wage cost',cost?'€'+cost.toLocaleString('en-IE',{minimumFractionDigits:2,maximumFractionDigits:2}):'–')+tile('Shifts',shifts)+tile('Sick',sick,sick?'warnT':'')+(db.templates.some(x=>+x.min>0)?tile('Short shifts',short,short?'warnT':'okT'):'')+
+  $('weekSum').innerHTML=tile('Paid hours',fmt(hrsT))+tile('Wage cost',cost?'€'+cost.toLocaleString('en-IE',{minimumFractionDigits:2,maximumFractionDigits:2}):'–')+tile('Shifts',shifts)+tile('Sick',sick,sick?'warnT':'')+(db.templates.some(x=>+x.min>0)?tile('Short shifts',short,short?'warnT':'okT'):'')+(db.staff.length?(n=>tile('Time checks',n,n?'warnT':'okT'))(weekChecks(days).length):'')+
     (noRate&&db.staff.length?`<p class="note wsNote">${cost?'Wage cost leaves out':'Wage cost shows once hourly rates are added.'} ${cost?noRate+' '+(noRate===1?'person':'people')+' with no hourly rate.':''} Tap a name to add a rate.</p>`:'')}
 $('pubBar').addEventListener('click',e=>{
   if(e.target.id==='goSend'){showTab('week');return}
@@ -629,7 +646,9 @@ $('rotaGrid').addEventListener('click',e=>{
   const ep=e.target.closest('[data-editp]');if(ep){openPersonEditor(ep.dataset.editp);return}
   const chip=e.target.closest('[data-shift]');if(chip&&brush!=='sick'&&brush!=='erase'){openShiftEditor(chip.dataset.shift);return}
   const cell=e.target.closest('[data-cell]');if(cell&&!e.target.closest('label')){const[sid,d]=cell.dataset.cell.split('|');const before=cellSig(sid,d);mark();brushShift(sid,d);save();renderRota();
-    const p=staffById(sid);remind(`${p?p.name.split(' ')[0]:''} · ${short(d)}: ${cellSig(sid,d)?(before?'changed':'added'):'cleared'}`,true)}
+    const p=staffById(sid),off=offOn(sid,d),first=p?p.name.split(' ')[0]:'';
+    if(off&&shiftsOn(sid,d).some(s=>!s.sick)){longToast(`${first} is booked off on ${short(d)}${off.why?' ('+off.why+')':''}. The shift was added anyway. Tap it again to remove it.`);return}
+    remind(`${first} · ${short(d)}: ${cellSig(sid,d)?(before?'changed':'added'):'cleared'}`,true)}
 });
 $('rotaGrid').addEventListener('change',e=>{const el=e.target;
   if(el.id==='selAllStaff'){sel.staff=el.checked?new Set(db.staff.map(s=>s.id)):new Set();renderRota();return}
@@ -707,10 +726,17 @@ function openPersonEditor(id){const p=staffById(id);if(!p)return;
   const fld=([k,l,t])=>`<div class="${t==='area'?'full':''}"><label class="f" for="pf_${k}">${l}</label>${t==='role'?roleSelect('pf_'+k,p[k]||''):t==='area'?`<textarea id="pf_${k}" style="min-height:70px">${esc(p[k]||'')}</textarea>`:`<input id="pf_${k}" type="${t==='tel'?'text':t}" ${t==='tel'?'inputmode="tel"':''} ${t==='number'?'min="0" step="0.5"':''} value="${esc(p[k]||'')}">`}</div>`;
   $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal wide"><h3>Edit ${esc(p.name)}</h3><p class="note">PPS numbers and bank details belong in your payroll software, not here.</p>
     <div class="pgrid">${PFIELDS.map(fld).join('')}</div>
+    <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px"><b>Time off</b><p class="note" style="margin:2px 0 6px">Booked-off days show on the rota, and you're warned if a shift lands on one. This saves straight away.</p><div id="toList"></div>
+      <div class="row" style="align-items:end;margin-top:6px"><div><label class="f" for="toFrom">From</label><input type="date" id="toFrom"></div><div><label class="f" for="toTo">To</label><input type="date" id="toTo"></div><div><label class="f" for="toWhy">Reason</label><select id="toWhy"><option>Holiday</option><option>Unavailable</option><option>Appointment</option><option>Other</option></select></div><div><button class="btn ghost" id="toAdd" style="width:100%">Book off</button></div></div></div>
     <div class="pgrid" style="margin-top:8px"><div><label class="f" for="pf_contact">Send rota by</label><select id="pf_contact"><option value="whatsapp" ${p.contact!=='text'?'selected':''}>WhatsApp</option><option value="text" ${p.contact==='text'?'selected':''}>Text message</option></select></div></div>
     <div class="btns" style="margin-top:16px;justify-content:space-between"><span class="btns"><button class="btn" id="mSave">Save</button><button class="btn ghost" id="mCancel">Cancel</button></span><button class="btn danger" id="mDel">Remove person</button></div></div></div>`;
   $('mSave').onclick=()=>{PFIELDS.forEach(([k])=>{const v=$('pf_'+k).value.trim();if(k==='name'&&!v)return;p[k]=v});p.contact=$('pf_contact').value;delete p.example;save();closeModal();refreshAll();toast('Saved')};
-  $('mDel').onclick=()=>removePerson(id);$('mCancel').onclick=closeModal;$('mb').onclick=e=>{if(e.target.id==='mb')closeModal()}}
+  $('mDel').onclick=()=>removePerson(id);$('mCancel').onclick=closeModal;$('mb').onclick=e=>{if(e.target.id==='mb')closeModal()};
+  const fmtD=x=>parse(x).toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'});
+  const drawTo=()=>{const L=(db.timeOff||[]).filter(o=>o.staffId===id&&(o.to||o.from)>=monday(today())).sort((a,b)=>a.from.localeCompare(b.from));
+    $('toList').innerHTML=L.length?L.map(o=>`<div class="toRow"><span>${esc(fmtD(o.from))}${o.to&&o.to!==o.from?' to '+esc(fmtD(o.to)):''} · ${esc(o.why||'Time off')}</span><button class="iconBtn" data-todel="${o.id}" aria-label="Remove this time off">✕</button></div>`).join(''):'<p class="note" style="margin:0">No time off booked.</p>'};
+  drawTo();$('toList').onclick=e=>{const k=e.target.dataset.todel;if(!k)return;db.timeOff=(db.timeOff||[]).filter(o=>o.id!==k);save();drawTo();renderRota();toast('Time off removed')};
+  $('toAdd').onclick=()=>{let f=$('toFrom').value,t=$('toTo').value||f;if(!f){toast('Pick the first day off');return}if(t<f)[f,t]=[t,f];mark();(db.timeOff=db.timeOff||[]).push({id:uid(),staffId:id,from:f,to:t,why:$('toWhy').value});save();drawTo();renderRota();$('toFrom').value=$('toTo').value='';toast('Time off booked',true)}}
 function removePerson(id){const p=staffById(id);if(!p)return;closeModal();mark();
   const t=today();db.staff=db.staff.filter(s=>s.id!==id);db.shifts=db.shifts.filter(s=>!(s.staffId===id&&s.date>=t));sel.staff.delete(id);save();refreshAll();toast(p.name+' removed',true)}
 function refreshAll(){renderRota();renderTeam();if(!$('week').classList.contains('hide'))renderWeek();if(!$('stock').classList.contains('hide'))renderStock()}
@@ -743,10 +769,13 @@ $('d').onchange=loadNight;
 // ---------- report ----------
 function buildReport(){const d=$('d').value,n=db.nights[d]||{},S=db.settings;const w=+n.walk||0,b=+n.booked||0;
   const on=onShift(d);const tot=on.reduce((a,x)=>a+wh(x.s),0);const inc=lines(n.inc),fwd=lines(n.fwd);
-  let r=`Hi ${S.boss||'there'},\n\nEnd-of-night report${S.venue?' for '+S.venue:''}, ${nice(d)}.\n\nWalk-ins: ${n.walk||'–'}\nPre-booked: ${n.booked||'–'}\n`;
-  if(w+b)r+=`Walk-in share: ${pct(w,b)}%\n`;r+=`Tickets sold: ${n.tix||'–'}\n`;if(n.take)r+=`Takings: €${n.take}\n`;
+  const lw=db.nights[addDays(d,-7)]||{},lwDay=parse(d).toLocaleDateString('en-IE',{weekday:'short'}),vs=(v,k,money)=>hasNum(lw[k])&&lw[k]!==''?` (last ${lwDay}: ${money?'€':''}${lw[k]})`:'';
+  let r=`Hi ${S.boss||'there'},\n\nEnd-of-night report${S.venue?' for '+S.venue:''}, ${nice(d)}.\n\nWalk-ins: ${n.walk||'–'}${vs(n.walk,'walk')}\nPre-booked: ${n.booked||'–'}${vs(n.booked,'booked')}\n`;
+  if(w+b)r+=`Walk-in share: ${pct(w,b)}%\n`;r+=`Tickets sold: ${n.tix||'–'}${vs(n.tix,'tix')}\n`;if(n.take)r+=`Takings: €${n.take}${vs(n.take,'take',true)}\n`;
+  {const ws=monday(d);if(d!==ws&&weekDays(ws).some(x=>x<d&&db.nights[x]&&(db.nights[x].tix||db.nights[x].take))){let wt=0,wk=0;weekDays(ws).filter(x=>x<=d).forEach(x=>{const m=db.nights[x];if(m){wt+=+m.tix||0;wk+=+m.take||0}});if(wt||wk)r+=`Week so far: ${wt} tickets${wk?', '+eur(wk)+' takings':''}\n`}}
   r+=`\nIncidents:\n${inc.length?inc.map(x=>'- '+x).join('\n'):'- None'}\n\nTo address going forward:\n${fwd.length?fwd.map(x=>'- '+x).join('\n'):'- Nothing new'}\n`;
   const worked=on.filter(x=>!x.s.sick),sickToday=on.filter(x=>x.s.sick);if(worked.length)r+=`\nStaff on: ${[...new Set(worked.map(x=>x.p.name))].join(', ')} (${fmt(tot)} hours total)\n`;if(sickToday.length)r+=`Off sick: ${[...new Set(sickToday.map(x=>x.p.name))].join(', ')}\n`;
+  const tmr=onShift(addDays(d,1)).filter(x=>!x.s.sick);if(tmr.length)r+=`\nOn tomorrow: ${tmr.map(x=>`${x.p.name.split(' ')[0]} ${x.s.start}–${x.s.end}`).join(', ')}\n`;
   const lowNow=stockList().filter(isLow);if(lowNow.length)r+=`\nRunning low: ${lowNow.map(i=>`${i.name} (${+i.qty||0} left)`).join(', ')}\n`;
   r=(r+`\nThanks,\n${S.me||''}`).trim();$('reportText').textContent=r;$('mailHead').textContent=`To: ${S.bossMail||S.boss||'—'}  ·  Subject: End-of-night report ${d}`;return r}
 async function copyText(text,ok,title){
@@ -787,7 +816,7 @@ function renderWeek(){const days=weekDays(week);
   const pl=pendingPeople(days);$('msgAllWrap').innerHTML=pl.length?`<button class="btn" id="msgAll" style="margin:4px 0 10px">Message everyone who needs it (${pl.length})</button>`:'';if(pl.length)$('msgAll').onclick=()=>openMsgQueue(pl.map(p=>p.id),0);
   $('pendingNote').textContent=pending?`${pending} ${pending===1?'person needs':'people need'} their rota sent or updated. Tap WhatsApp or Text next to each name.`:'Everyone is up to date.';
   let walk=0,booked=0,tix=0,take=0,inc=0;days.forEach(d=>{const n=db.nights[d];if(n){walk+=+n.walk||0;booked+=+n.booked||0;tix+=+n.tix||0;take+=+n.take||0;inc+=lines(n.inc).length}});
-  $('weekStats').innerHTML=[['Walk-ins',walk],['Pre-booked',booked],['Walk-in share',pct(walk,booked)+'%'],['Tickets sold',tix],['Takings','€'+fmt(take)],['Incidents',inc],['Staff hours',fmt(all)]].map(([k,v])=>`<div class="kpi"><small>${k}</small><b>${v}</b></div>`).join('');
+  $('weekStats').innerHTML=[['Walk-ins',walk],['Pre-booked',booked],['Walk-in share',pct(walk,booked)+'%'],['Tickets sold',tix],['Takings','€'+fmt(take)],['Incidents',inc],['Staff hours',fmt(all)],['Wage cost',wages?eur(wages):'–'],['Wages vs takings',wages&&take?Math.round(wages/take*100)+'%':'–']].map(([k,v])=>`<div class="kpi"><small>${k}</small><b>${v}</b></div>`).join('');
   $('nightRows').innerHTML=days.map(d=>{const n=db.nights[d]||{};return`<tr><td>${esc(short(d))}</td><td class="n">${n.walk||'–'}</td><td class="n">${n.booked||'–'}</td><td class="n">${n.tix||'–'}</td><td class="n">${lines(n.inc).length}</td></tr>`}).join('')}
 // ---------- stock ----------
 const eur=n=>'€'+(+n||0).toLocaleString('en-IE',{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -949,6 +978,20 @@ function renderShort(){const h=(Array.isArray(db.stockTakes)?db.stockTakes:[]).s
   h.forEach(r=>r.lines.forEach(l=>{const d=l.counted-l.exp;const x=t[l.name]=t[l.name]||{u:0,v:0,c:false,n:0};x.u+=d;if(d<0)x.n++;if(l.cost!=null){x.c=true;x.v+=d*l.cost}}));
   const top=Object.entries(t).filter(([,x])=>x.u<0&&x.n>=2).sort((a,b)=>a[1].u-b[1].u).slice(0,5);
   $('takeShort').innerHTML=top.length?`<div class="shortBox"><b>Often short</b> over the last ${h.length} stock takes: ${top.map(([n,x])=>`${esc(n)} ${signed(x.u)}${x.c?' ('+signedEur(x.v)+')':''}`).join(', ')}. Worth a look at how these are stored, sold or recorded.</div>`:''}
+// ---------- week summary + report extras ----------
+function weekSummaryText(){const days=weekDays(week),S=db.settings;let walk=0,booked=0,tix=0,take=0;const incs=[];
+  days.forEach(d=>{const n=db.nights[d];if(n){walk+=+n.walk||0;booked+=+n.booked||0;tix+=+n.tix||0;take+=+n.take||0;lines(n.inc).forEach(x=>incs.push(short(d)+': '+x))}});
+  let hrsT=0,wages=0;const sick=[];db.staff.forEach(p=>{let h=0;days.forEach(d=>shiftsOn(p.id,d).forEach(s=>{h+=wh(s);if(s.sick)sick.push(p.name.split(' ')[0]+' ('+short(d)+')')}));hrsT+=h;if(p.rate)wages+=h*p.rate});
+  const chk=weekChecks(days),low=stockList().filter(isLow);
+  let t=`Week summary${S.venue?', '+S.venue:''}: week of ${parse(week).toLocaleDateString('en-IE',{day:'numeric',month:'long'})}\n\n`;
+  t+=`Walk-ins: ${walk}\nPre-booked: ${booked}${walk+booked?` (walk-in share ${pct(walk,booked)}%)`:''}\nTickets sold: ${tix}\nTakings: ${eur(take)}\n\n`;
+  t+=`Staff hours: ${fmt(hrsT)}\n`;if(wages)t+=`Wage cost: ${eur(wages)}${take?` (${Math.round(wages/take*100)}% of takings)`:''}\n`;
+  t+=`Sick: ${sick.length?sick.join(', '):'none'}\n\nIncidents (${incs.length}):\n${incs.length?incs.map(x=>'- '+x).join('\n'):'- None'}\n`;
+  if(chk.length)t+=`\nWorking-time checks:\n${chk.map(x=>'- '+x.t).join('\n')}\n`;
+  if(low.length)t+=`\nRunning low: ${low.map(i=>`${i.name} (${+i.qty||0} left)`).join(', ')}\n`;
+  return(t+`\nThanks,\n${S.me||''}`).trim()}
+$('copyWeek').onclick=()=>copyText(weekSummaryText(),'Week summary copied','Week summary');
+$('incTime').onclick=()=>{const ta=$('inc'),n=new Date(),hm=pad(n.getHours())+':'+pad(n.getMinutes());ta.value=(ta.value&&!ta.value.endsWith('\n')?ta.value+'\n':ta.value)+hm+' ';ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);ta.dispatchEvent(new Event('input'))};
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
 function longToast(m){toast(m);clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),5000)}
 $('exportCsv').onclick=()=>{setTimeout(()=>longToast('🔒 Payroll file downloaded. Keep it somewhere private.'),300);const days=weekDays(week);const ie=d=>d.split('-').reverse().join('/');const money=n=>n.toFixed(2);
@@ -996,6 +1039,7 @@ $('themeBtn').onclick=()=>{const order=['auto','dark','light'];db.settings.theme
 function openGuide(step=0){const steps=[
   ['Build the rota','Pick a shift at the top of the Rota, like Morning or Evening, then tap a day next to someone to add it. Tap it again to remove it. For a split shift, add a second shift on the same day.'],
   ['Add your team','Tap "Remove examples" to clear the sample staff. Then use "+ Add person". Tap anyone\'s name to add their mobile, hourly rate and role. Tap a shift to change its times, break or mark it sick.'],
+  ['Time off and checks','Tap a name to book someone off for holidays or appointments. Booked-off days show on the rota. If a shift breaks the working-time basics, like too little rest between days, a short break or over 48 hours, a warning box appears under the rota.'],
   ['Publish and tell staff','Press "Publish rota" when the week is ready. Then go to Hours and tap WhatsApp or Text next to each name to send them their week. After any change, the app reminds you who to update.'],
   ['Keep on top of stock','In Stock, add each item and whether it\'s kept in the Shop or the Store. Tap ✎ to set a minimum, and anything running low goes on the order list and into your end-of-night report. Use Delivery in when stock arrives, Write off for breakages, and Stock take for a full count.'],
   ['End of the night','Fill in Tonight\'s numbers and incidents, then send the Report. Download a backup from Settings every week or so.']];
