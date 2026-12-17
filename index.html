@@ -9,17 +9,17 @@
 <title>Shift Desk</title>
 <style>
 :root{
-  --bg:#f3f5f9;--card:#fff;--ink:#101828;--muted:#667085;--line:#e4e7ec;--soft:#f8fafc;
+  --bg:#f3f5f9;--card:#fff;--ink:#101828;--muted:#5d6779;--line:#d9dee6;--soft:#f3f6fa;--grid:#c3cad6;--plus:#8a94a6;
   --accent:#0e7490;--accent-2:#1d4ed8;--accent-soft:#e3f3f8;--accent-ink:#fff;
   --walk:#0f9d7a;--walk-soft:#dcf3ec;--warn:#d9480f;--warn-soft:#ffe8dc;
   --shadow:0 1px 2px rgba(16,24,40,.05),0 2px 8px rgba(16,24,40,.04);--radius:16px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme=light]){
-  --bg:#0b1220;--card:#121b2c;--ink:#eef2f7;--muted:#98a2b3;--line:#223049;--soft:#18233a;
+  --bg:#0b1220;--card:#121b2c;--ink:#eef2f7;--muted:#98a2b3;--line:#223049;--soft:#18233a;--grid:#33435f;--plus:#56688a;
   --accent:#38bdf8;--accent-2:#818cf8;--accent-soft:#0f2b3d;--accent-ink:#06121f;
   --walk:#3fd1a8;--walk-soft:#173a32;--warn:#ff8a4c;--warn-soft:#3a2418;--shadow:none}}
 :root[data-theme=dark]{
-  --bg:#0b1220;--card:#121b2c;--ink:#eef2f7;--muted:#98a2b3;--line:#223049;--soft:#18233a;
+  --bg:#0b1220;--card:#121b2c;--ink:#eef2f7;--muted:#98a2b3;--line:#223049;--soft:#18233a;--grid:#33435f;--plus:#56688a;
   --accent:#38bdf8;--accent-2:#818cf8;--accent-soft:#0f2b3d;--accent-ink:#06121f;
   --walk:#3fd1a8;--walk-soft:#173a32;--warn:#ff8a4c;--warn-soft:#3a2418;--shadow:none}
 *{box-sizing:border-box}
@@ -67,9 +67,9 @@ textarea{min-height:90px;resize:vertical}
 .custom{display:flex;gap:6px;align-items:center}
 .custom input{width:110px;padding:6px 8px}
 /* rota grid */
-.gridwrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+.gridwrap{overflow-x:auto;border:1px solid var(--grid);border-radius:12px}
 table.rota{border-collapse:collapse;width:100%;min-width:860px}
-.rota th,.rota td{border-bottom:1px solid var(--line);border-right:1px solid var(--line);padding:6px;vertical-align:top}
+.rota th,.rota td{border-bottom:1px solid var(--grid);border-right:1px solid var(--grid);padding:6px;vertical-align:top}
 .rota th{background:var(--soft);font-size:12px;font-weight:600;color:var(--muted);text-align:left;text-transform:uppercase;letter-spacing:.03em}
 .rota th.day{min-width:110px}
 .rota th label,.rota td.name label{display:flex;align-items:center;gap:6px;cursor:pointer}
@@ -184,7 +184,7 @@ tr:hover .rowBtns,.rowBtns:focus-within{opacity:1}
 .paletteCard .hint b{color:var(--ink)}
 .bulkBar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:var(--accent-soft);border-radius:10px;padding:8px 12px;margin-bottom:10px;font-weight:600}
 .btn:disabled{opacity:.45;cursor:default}
-.rota td.cell:empty::after{content:'+';color:var(--line);font-size:20px;display:grid;place-items:center;height:100%}
+.rota td.cell:empty::after{content:'+';color:var(--plus);font-size:22px;font-weight:300;display:grid;place-items:center;height:100%}
 .rota td.cell:hover:empty::after{color:var(--accent)}
 .dayStrip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
 .dayStrip button{display:flex;flex-direction:column;align-items:center;gap:1px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:6px 0;min-height:58px;cursor:pointer}
