@@ -64,6 +64,9 @@ textarea{min-height:90px;resize:vertical}
 .swatch .dot{width:12px;height:12px;border-radius:50%}
 .swatch small{font-weight:400;color:var(--muted)}
 .swatch.on{border-color:#d99a1e;background:#f2b134;color:#111;box-shadow:0 0 0 3px rgba(242,177,52,.3)}
+.swEdit{display:inline-grid;place-items:center;min-width:26px;height:26px;margin:-4px -6px -4px 2px;border-radius:50%;font-size:18px;font-weight:800;line-height:1;background:rgba(0,0,0,.12)}.swEdit:hover{background:rgba(0,0,0,.22)}
+.swatch.newTpl{border-style:dashed;color:var(--muted)}
+.colPick{width:30px;height:30px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}.colPick.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--card) inset}
 .swatch.on::before{content:'✓';font-weight:800;font-size:15px;margin-right:-2px}
 .swatch.on small,.swatch.on .note{color:#3a2c08}.swatch.on .dot{box-shadow:0 0 0 2px #fff}
 .selLine{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;color:var(--ink)}.selLine .selLab{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--muted)}
@@ -520,9 +523,9 @@ $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)showTab(b.datase
 
 // ---------- rota ----------
 function renderPalette(){
-  const sw=db.templates.map(t=>`<button class="swatch ${brush===t.id?'on':''}" data-b="${t.id}"><span class="dot" style="background:${t.color}"></span>${esc(t.name)} <small>${t.start}–${t.end}</small></button>`).join('');
+  const sw=db.templates.map(t=>`<button class="swatch ${brush===t.id?'on':''}" data-b="${t.id}"><span class="dot" style="background:${t.color}"></span>${esc(t.name)} <small>${t.start}–${t.end}</small>${brush===t.id?`<span class="swEdit" data-edit="${t.id}" role="button" tabindex="0" title="Edit ${esc(t.name)}" aria-label="Edit ${esc(t.name)} shift">⋯</span>`:''}</button>`).join('');
   $('palette').innerHTML=sw+`<button class="swatch ${brush==='custom'?'on':''}" data-b="custom"><span class="dot" style="background:var(--muted)"></span>Custom <small>${custom.start}–${custom.end}</small> <span class="note" style="font-size:12px">✎</span></button>`+
-    `<button class="swatch ${brush==='sick'?'on':''}" data-b="sick"><span class="dot sickdot"></span>Sick</button>`+`<button class="swatch ${brush==='erase'?'on':''}" data-b="erase"><span class="dot" style="background:transparent;border:2px solid var(--warn)"></span>Day off / clear</button>`;
+    `<button class="swatch ${brush==='sick'?'on':''}" data-b="sick"><span class="dot sickdot"></span>Sick</button>`+`<button class="swatch ${brush==='erase'?'on':''}" data-b="erase"><span class="dot" style="background:transparent;border:2px solid var(--warn)"></span>Day off / clear</button>`+`<button class="swatch newTpl" data-newtpl="1" title="Add a shift type">+ New shift</button>`;
   const t=tplById(brush);
   const pillDot=brush==='erase'?'background:transparent;border:2px solid var(--warn)':brush==='sick'?'':`background:${t?t.color:'var(--muted)'}`;
   const pillTxt=brush==='erase'?'Day off / clear':brush==='sick'?'Sick':`${esc(t?t.name:'Custom')} ${t?t.start+'–'+t.end:custom.start+'–'+custom.end}`;
@@ -537,9 +540,26 @@ function updateBulk(){const n=sel.staff.size,d=sel.days.size;$('bulkBar').classL
   $('applySel').textContent=`Apply ${brushName()}`;$('applySel').disabled=!(n&&d)}
 let mDay=today();const phone=()=>false; // full week on every screen
 addEventListener('resize',()=>{clearTimeout(renderRota.rt);renderRota.rt=setTimeout(()=>{if(!$('rota').classList.contains('hide'))renderRota()},200)});
-$('palette').addEventListener('click',e=>{const b=e.target.closest('[data-b]');if(!b)return;
+$('palette').addEventListener('click',e=>{if(e.target.dataset.edit){openTplEditor(e.target.dataset.edit);return}if(e.target.closest('[data-newtpl]')){openTplEditor(null);return}const b=e.target.closest('[data-b]');if(!b)return;
   if(b.dataset.b==='custom'&&brush==='custom'||b.dataset.b==='custom'&&e.target.textContent==='✎'){openCustom();return}
   brush=b.dataset.b;renderPalette()});
+function openTplEditor(id){const t=id?tplById(id):null,col=t?t.color:COLORS[db.templates.length%COLORS.length];
+  $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>${t?'Edit '+esc(t.name):'New shift type'}</h3>
+    <div class="row" style="margin-top:10px"><div><label class="f" for="teName">Name</label><input id="teName" value="${t?esc(t.name):''}" placeholder="e.g. Late"></div></div>
+    <div class="row"><div><label class="f" for="teStart">Start</label><input type="time" id="teStart" value="${t?t.start:'12:00'}"></div><div><label class="f" for="teEnd">Finish</label><input type="time" id="teEnd" value="${t?t.end:'20:00'}"></div></div>
+    <div class="row"><div><label class="f" for="teBrk">Break (minutes)</label><input type="number" id="teBrk" min="0" step="5" inputmode="numeric" value="${t?+t.brk||0:30}"></div><div><label class="f" for="teMin">Minimum staff on</label><input type="number" id="teMin" min="0" step="1" inputmode="numeric" value="${t?+t.min||0:0}"></div></div>
+    <label class="f">Colour</label><div class="btns" id="teCols">${COLORS.map(c=>`<button class="colPick ${c===col?'on':''}" data-col="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')}</div>
+    ${t?`<label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-top:12px"><input type="checkbox" id="teApply" checked style="width:auto"> Also update ${esc(t.name)} shifts already on the rota, from today on</label>`:''}
+    <div class="btns" style="margin-top:14px"><button class="btn" id="teSave">Save</button><button class="btn ghost" id="mCancel">Cancel</button>${t?'<button class="btn danger" id="teDel" style="margin-left:auto">Remove</button>':''}</div></div></div>`;
+  let pick=col;$('teCols').onclick=e=>{const c=e.target.dataset.col;if(!c)return;pick=c;document.querySelectorAll('#teCols .colPick').forEach(b=>b.classList.toggle('on',b.dataset.col===c))};
+  $('mCancel').onclick=closeModal;$('mb').onclick=e=>{if(e.target.id==='mb')closeModal()};
+  if($('teDel'))$('teDel').onclick=()=>{mark();db.templates=db.templates.filter(x=>x.id!==id);if(brush===id)brush='custom';save();closeModal();renderPalette();renderTeam();toast(t.name+' removed. Shifts already on the rota stay',true)};
+  $('teSave').onclick=()=>{const name=$('teName').value.trim(),start=$('teStart').value,end=$('teEnd').value;if(!name||!start||!end){toast('Add a name, start and finish');return}
+    const brk=Math.max(0,Math.round(+$('teBrk').value||0)),min=Math.max(0,Math.round(+$('teMin').value||0));mark();
+    if(t){Object.assign(t,{name,start,end,brk,min,color:pick});let n=0;if($('teApply')&&$('teApply').checked)db.shifts.forEach(s=>{if(s.tpl===id&&s.date>=today()){s.start=start;s.end=end;s.brk=brk;n++}});
+      save();closeModal();renderRota();renderTeam();toast(`${name} saved${n?`, and ${n} shift${n===1?'':'s'} on the rota updated`:''}`,true)}
+    else{const nt={id:uid(),name,start,end,brk,min,color:pick};db.templates.push(nt);brush=nt.id;save();closeModal();renderRota();renderTeam();toast(name+' added and selected',true)}};
+  setTimeout(()=>{const el=$('teName');if(el&&!t)el.focus()},50)}
 function openCustom(){$('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Custom hours</h3><p class="note">Set the times, then tap days on the rota.</p><div class="row" style="margin-top:10px"><div><label class="f" for="cStart">Start</label><input type="time" id="cStart" value="${custom.start}"></div><div><label class="f" for="cEnd">Finish</label><input type="time" id="cEnd" value="${custom.end}"></div></div><div class="btns" style="margin-top:14px"><button class="btn" id="cOk">Use these hours</button><button class="btn ghost" id="mCancel">Cancel</button></div></div></div>`;
   $('cOk').onclick=()=>{custom={start:$('cStart').value,end:$('cEnd').value};brush='custom';closeModal();renderPalette()};$('mCancel').onclick=closeModal}
 
