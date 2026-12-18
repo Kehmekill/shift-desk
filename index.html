@@ -1483,7 +1483,7 @@ const VC_WORDS=[
   ['STOCK','What\'s running low','STOCK'],
   ['UNDO','Take back the last change',''],
   ['HELP','Show this list','']];
-const VC_YES=/^(yes|yeah|yep|yup|aye|correct|do it|go on|go ahead|yes please|yes do it|ok|okay)$/,VC_NO=/^(no|nope|know|cancel|leave it|no thanks|no leave it|no cancel)$/;
+const VC_YES=/^(yes|yeah|yep|yup|aye|correct|do it|go on|go ahead|yes please|yes do it|ok|okay|sure|confirm|yes yes|that is right)$/,VC_NO=/^(no|nope|know|cancel|leave it|no thanks|no leave it|no cancel|no no|never mind|stop|undo|and do|on do|undue|un do|scrap that|take that back)$/;
 const VC_DAYS=['monday','tuesday','wednesday','thursday','friday','saturday','sunday'];
 // Irish and other names that speech engines spell the English way
 const VC_SOUNDS={niamh:['neve','neeve','neev','nieve'],aoife:['eva','eefa','efa','eeva'],siobhan:['shivon','chevonne','shevaun','shivaun'],caoimhe:['keeva','kweeva','keva'],tadhg:['tiger','tige','teig','taig'],oisin:['ocean','osheen','usheen'],eoin:['owen','eoin'],sean:['shawn','shaun'],ciara:['keira','kiera','kira','ciara'],aisling:['ashling','ashlyn','ashlin'],roisin:['rosheen','roshean'],grainne:['grania','grawnya','granya'],sinead:['shinade','shinaid','sinade'],cathal:['cahal','cahill'],padraig:['pawdrig','pordrig'],ruairi:['rory'],saoirse:['seersha','sersha','searsha'],orla:['orla','orlagh'],aine:['onya','anya','awnya'],eimear:['emer','eemer'],deirdre:['deirdre','deardra'],fionn:['finn','fin'],cian:['keane','kean','keen'],donnacha:['dunnaka','donagh'],clodagh:['cloda','clodah'],meabh:['maeve','maev'],sorcha:['sorka','surka'],conchur:['conor','connor'],dearbhla:['dervla']};
@@ -1528,7 +1528,9 @@ function vcSay(text,opts={}){const o=$('vcOut');if(o){o.textContent=text;o.class
   $('vcConfirm')?.classList.toggle('hide',!opts.ask);if(VC.spoke&&vcPref('speak',true))vcTalk(text)}
 function vcTalk(text){try{const ss=window.speechSynthesis;if(!ss)return;const vs=ss.getVoices().filter(v=>v.localService&&/^en/i.test(v.lang));if(!vs.length)return;
   const u=new SpeechSynthesisUtterance(text.replace(/\b(\d{1,2}):(\d{2})\b/g,(m,h,mm)=>mm==='00'?h+' o\'clock':h+' '+mm));u.voice=vs.find(v=>v.lang===loc())||vs.find(v=>/^en-(IE|GB)/i.test(v.lang))||vs[0];u.lang=u.voice.lang;ss.cancel();ss.speak(u)}catch(e){}}
-function vcAsk(text,fn){VC.pending=fn;VC.pendingDb=db;vcSay(text+' Yes or no?',{ask:true});if(VC.spoke)setTimeout(()=>{if(VC.pending&&!VC.listening&&!$('vcPanel').classList.contains('hide'))vcListen()},Math.min(7000,1200+text.length*60))}
+// After a spoken question, open the mic again for the answer (one timer at a time, so an old one can't cut off a new question).
+function vcHearAnswer(text){clearTimeout(VC.askT);if(VC.spoke)VC.askT=setTimeout(()=>{if(VC.pending&&!VC.listening&&!$('vcPanel').classList.contains('hide'))vcListen()},Math.min(7000,1200+text.length*60))}
+function vcAsk(text,fn){VC.pending=fn;VC.pendingDb=db;vcSay(text+' Yes or no?',{ask:true});vcHearAnswer(text)}
 function vcDone(what,said){VC.last=what;VC.lastSnap=undoSnap;save();refreshAll();if(!$('tonight').classList.contains('hide'))loadNight();toast(what+'. Say UNDO to take it back',true);vcSay(said||'Done. Say Undo to take it back.')}
 function vcNight(){const d=today();db.nights[d]=db.nights[d]||{};return db.nights[d]}
 const VC_NUMW={zero:0,oh:0,one:1,won:1,two:2,to:2,too:2,three:3,four:4,for:4,five:5,six:6,seven:7,eight:8,ate:8,nine:9,ten:10};
@@ -1585,8 +1587,8 @@ const VC_CMDS=[
     vcWho(t,p=>{const d=vcDay(t)||(VC.ctx&&VC.ctx.date)||today(),T=db.templates||[],tpl=vcTpl(t)||(VC.ctx&&VC.ctx.date===d&&VC.ctx.tpl)||(T.length===1?T[0]:null);
       if(!tpl)return vcSay(T.length?`Which shift? ${vcList(T.map(x=>x.name))}. Say Put ${vcFirst(p)} on ${d===today()?'today':d===addDays(today(),1)?'tomorrow':parse(d).toLocaleDateString('en-GB',{weekday:'long'})} ${T[0].name.toLowerCase()}.`:'Add a shift type in Team first.');
       if(shiftsOn(p.id,d).some(s=>!s.sick&&s.start===tpl.start&&s.end===tpl.end))return vcSay(`${vcFirst(p)} is already on ${vcDayName(d)}, ${tpl.name}.`);
-      const off=offOn(p.id,d);
-      vcAsk(`Put ${p.name} on ${vcDayName(d)}, ${tpl.name}, ${tpl.start} to ${tpl.end}?${off?` ${vcFirst(p)} is booked off that day.`:''}`,()=>{mark();const b=brush;brush=tpl.id;brushShift.bulk=true;try{brushShift(p.id,d)}finally{brushShift.bulk=false;brush=b}
+      const off=offOn(p.id,d),clash=shiftsOn(p.id,d).filter(s=>!s.sick&&s.start&&vcOverlap(s,{id:NaN,start:tpl.start,end:tpl.end}));
+      vcAsk(`Put ${p.name} on ${vcDayName(d)}, ${tpl.name}, ${tpl.start} to ${tpl.end}?${clash.length?` This replaces ${vcList(clash.map(vcTime))}.`:''}${off?` ${vcFirst(p)} is booked off that day.`:''}`,()=>{mark();const b=brush;brush=tpl.id;brushShift.bulk=true;try{brushShift(p.id,d)}finally{brushShift.bulk=false;brush=b}
         VC.ctx={date:d,tpl};vcDone(`${vcFirst(p)} put on ${vcDayName(d)}, ${tpl.name}`)})})}},
  {word:'REMOVE',test:t=>/^(remove|removed)\b/.test(t)||/^(move|take|drop|clear)\b/.test(t)&&vcPeople(t).ps.length,run(t){
     vcWho(t,p=>{const d=vcDay(t)||today(),tpl=vcTpl(t),sh=shiftsOn(p.id,d).filter(s=>vcOverlap(s,tpl));
@@ -1606,7 +1608,7 @@ async function vcRun(raw){if(!VC.app.allowed())return;let t=vcNorm(raw);if(!t)re
   if(VC.pending){const f=VC.pending,same=VC.pendingDb===db;
     if(VC_YES.test(t)){VC.pending=null;$('vcConfirm').classList.add('hide');if(!same)return vcSay('The rota changed while I was asking, so nothing was done. Say it again.');return f()}
     if(VC_NO.test(t)){VC.pending=null;$('vcConfirm').classList.add('hide');return vcSay('OK, left as it was.')}
-    if(!VC.app.cmds.some(x=>x.test(t,raw)))return vcSay('Nothing changed yet. Yes or no?',{ask:true});
+    if(!VC.app.cmds.some(x=>x.test(t,raw))){vcSay('Nothing changed yet. Yes or no?',{ask:true});return vcHearAnswer('Nothing changed yet.')}
     VC.pending=null;$('vcConfirm').classList.add('hide')}
   let c=VC.app.cmds.find(x=>x.test(t,raw));
   if(!c&&typeof VC.interpret==='function'){try{const r=await VC.interpret(String(raw),VC.app.words,VC.app.context?VC.app.context():{});if(r&&typeof r==='string'){raw=r;t=vcNorm(r);c=VC.app.cmds.find(x=>x.test(t,raw));if(c)$('vcHeard').textContent+=' · Understood as: “'+r+'”'}}catch(e){}}
@@ -1627,24 +1629,25 @@ async function vcEngine(){if(!VC_SR)return{mode:'none'};const langs=[...new Set(
   return{mode:vcPref('cloud',false)?'cloud':'blocked',lang:loc()}}
 function vcState(msg){const b=$('vcMic'),s=$('vcState');if(b){b.classList.toggle('on',VC.listening);b.setAttribute('aria-label',VC.listening?'Stop listening':'Start listening')}$('vcBtn')?.classList.toggle('on',VC.listening);const bl=$('vcBtn')?.querySelector('span');if(bl)bl.textContent=VC.listening?'Listening…':'Speak';if(s)s.textContent=msg!=null?msg:VC.listening?'Listening… start with a control word.':'Tap the mic, or type in the box.'}
 async function vcListen(first){if(!VC.app.allowed())return;if(VC.listening){try{VC.rec.stop()}catch(e){}return}
-  const eng=await vcEngine();if(first&&(eng.mode==='local'||eng.mode==='local-old'||eng.mode==='cloud'))vcSay('Your browser may ask to use the microphone. Tap Allow.');
+  if(VC.starting)return;VC.starting=true;let eng;try{eng=await vcEngine()}finally{VC.starting=false}
+  if($('vcPanel').classList.contains('hide'))return;if(first&&(eng.mode==='local'||eng.mode==='local-old'||eng.mode==='cloud'))vcSay('Your browser may ask to use the microphone. Tap Allow.');
   if(eng.mode==='none'){vcState('Voice isn\'t available in this browser. Type in the box instead, or use your keyboard\'s mic.');return}
   if(eng.mode==='blocked'){vcState('');vcBlocked();return}
   const r=new VC_SR();r.lang=eng.lang;r.interimResults=true;r.maxAlternatives=1;r.continuous=false;
   if(eng.mode==='local')r.processLocally=true;else if(eng.mode==='local-old')r.mode='ondevice-only';
-  r.onresult=e=>{let fin='',mid='';for(const x of e.results)(x.isFinal?fin+=x[0].transcript:mid+=x[0].transcript);$('vcIn').value=fin||mid;if(fin){VC.spoke=true;$('vcIn').value='';vcRun(fin)}};
-  r.onerror=e=>{VC.listening=false;const k=e.error;vcState(k==='not-allowed'||k==='service-not-allowed'?'The microphone is blocked for this site. Allow it in your browser settings, or type in the box.':k==='no-speech'?'Didn\'t hear anything. Tap the mic and try again.':k==='audio-capture'?'No microphone found. Type in the box instead.':k==='language-not-supported'?'Speech isn\'t ready for this language on this device. Type in the box instead.':k==='aborted'?'':'Voice stopped ('+k+'). Tap the mic to try again.')};
-  r.onend=()=>{VC.listening=false;VC.rec=null;if($('vcState')&&/Listening/.test($('vcState').textContent))vcState()};
+  r.onresult=e=>{if(r!==VC.rec||$('vcPanel').classList.contains('hide'))return;let fin='',mid='';for(const x of e.results)(x.isFinal?fin+=x[0].transcript:mid+=x[0].transcript);$('vcIn').value=fin||mid;if(fin){VC.spoke=true;$('vcIn').value='';vcRun(fin)}};
+  r.onerror=e=>{if(r!==VC.rec)return;VC.listening=false;const k=e.error;vcState(k==='not-allowed'||k==='service-not-allowed'?'The microphone is blocked for this site. Allow it in your browser settings, or type in the box.':k==='no-speech'?'Didn\'t hear anything. Tap the mic and try again.':k==='audio-capture'?'No microphone found. Type in the box instead.':k==='language-not-supported'?'Speech isn\'t ready for this language on this device. Type in the box instead.':k==='aborted'?'':'Voice stopped ('+k+'). Tap the mic to try again.')};
+  r.onend=()=>{if(r!==VC.rec)return;VC.listening=false;VC.rec=null;if($('vcState')&&/Listening/.test($('vcState').textContent))vcState()};
   try{try{speechSynthesis.cancel()}catch(e){}r.start();VC.rec=r;VC.listening=true;vcState(eng.mode==='cloud'?'Listening (online speech)… start with a control word.':null)}catch(e){vcState('Couldn\'t start the microphone. Type in the box instead.')}}
-function vcBlocked(){const o=$('vcOut');o.classList.remove('ask');$('vcConfirm').classList.add('hide');
+function vcBlocked(){const o=$('vcOut');VC.pending=null;o.classList.remove('ask');$('vcConfirm').classList.add('hide');
   o.innerHTML=VC.dl?`<b>One-time setup:</b> this browser can turn speech into text on this device, but it needs to download its speech pack first.<div class="btns" style="margin-top:8px"><button class="btn sm" id="vcDl">Download speech pack</button></div>`
     :`<b>Voice is off on this browser.</b> This browser can't promise to keep your voice on this device, so Floor Call won't use it unless you allow online speech. You can still type the same words in the box above, or use your keyboard's mic.<div class="btns" style="margin-top:8px"><button class="btn ghost sm" id="vcCloudOn">Allow online speech</button></div><p class="note" style="margin:6px 0 0">Online speech may send what you say to your browser's maker (such as Google, Apple or Microsoft) to turn it into text. Avoid saying anything about staff you wouldn't put in an email. You can turn it off in Settings.</p>`;
   if($('vcDl'))$('vcDl').onclick=async()=>{const l=VC.dl;$('vcDl').disabled=true;vcState('Downloading the speech pack…');let ok=false;
     try{ok=typeof VC_SR.install==='function'?await VC_SR.install({langs:[l],processLocally:true}):typeof VC_SR.installOnDevice==='function'?await VC_SR.installOnDevice(l):false}catch(e){}
     vcState(ok?'Speech pack ready. Tap the mic.':'The download didn\'t finish. Try again later, or type in the box.');if(ok)o.textContent=''};
   if($('vcCloudOn'))$('vcCloudOn').onclick=()=>{vcSetPref('cloud',true);if($('vcCloud'))$('vcCloud').checked=true;o.textContent='Online speech is on. Tap the mic.';vcState()}}
-function vcOpen(){if(!VC.app.allowed())return vcSync();$('vcPanel').classList.remove('hide');$('vcBtn').setAttribute('aria-expanded','true');vcState();if(!$('vcOut').textContent)vcChips();setTimeout(()=>$('vcIn').focus({preventScroll:true}),30)}
-function vcClose(){const was=!$('vcPanel').classList.contains('hide');$('vcPanel').classList.add('hide');if(was&&$('vcPanel').contains(document.activeElement))$('vcBtn').focus({preventScroll:true});$('vcBtn').setAttribute('aria-expanded','false');if(VC.listening)try{VC.rec.stop()}catch(e){}VC.pending=null;$('vcConfirm').classList.add('hide')}
+function vcOpen(){if(!VC.app.allowed())return vcSync();$('vcPanel').classList.remove('hide');$('vcBtn').setAttribute('aria-expanded','true');vcState();if(!$('vcOut').textContent)vcChips();setTimeout(()=>$(matchMedia('(pointer:coarse)').matches?'vcMic':'vcIn').focus({preventScroll:true}),30)}
+function vcClose(){const was=!$('vcPanel').classList.contains('hide');$('vcPanel').classList.add('hide');if(was&&$('vcPanel').contains(document.activeElement))$('vcBtn').focus({preventScroll:true});$('vcBtn').setAttribute('aria-expanded','false');clearTimeout(VC.askT);if(VC.rec){const r=VC.rec;VC.rec=null;VC.listening=false;try{r.abort?r.abort():r.stop()}catch(e){}vcState()}if(VC.pending)$('vcOut').textContent='';VC.pending=null;$('vcConfirm').classList.add('hide')}
 function vcChips(){$('vcOut').classList.remove('ask');$('vcOut').innerHTML='<span class="note">Try:</span> '+VC.app.chips.map(x=>`<button class="vcChip" data-vc="${esc(x)}">${esc(x)}</button>`).join('')}
 function vcSync(){const ok=VC.app.allowed();$('vcBtn').classList.toggle('hide',!ok);if(!ok){if(!$('vcPanel').classList.contains('hide'))vcClose();if($('vhT'))closeModal()}}
 $('vcBtn').onclick=()=>{if($('vcPanel').classList.contains('hide')){vcOpen();vcListen()}else if(VC.listening)vcListen();else vcClose()};
