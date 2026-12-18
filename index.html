@@ -1133,7 +1133,7 @@ $('showGuide').onclick=()=>openGuide(0);
 /*CLOUD-START*/
 // ---------- team sign-in and sync (Supabase) ----------
 // Public project settings. The key below is the public "anon" key: safe to publish, because every table is locked by row-level security.
-const CLOUD={url:'',key:''};
+const CLOUD={url:'https://sgptrjinovouinbvzfmw.supabase.co',key:'sb_publishable_6Ta4yqxWmIXWQ0YPJFuBdw_DBG74n26'};
 const cloud={client:null,session:null,venue:null,venueName:'',member:null,role:null,version:0,dirty:false,pushing:false,timer:null,lastSync:null,members:[],requests:[],myRequests:[],rotas:[],staffWeek:null,ready:false};
 const cloudOn=()=>!!(CLOUD.url&&CLOUD.key);
 const isMgr=()=>cloud.role==='owner'||cloud.role==='manager';
