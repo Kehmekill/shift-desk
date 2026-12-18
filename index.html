@@ -266,6 +266,7 @@ a.btn{text-decoration:none;display:inline-flex;align-items:center}
 .rota tfoot td{background:var(--soft);vertical-align:top}
 .coverLbl small{display:block;color:var(--muted);font-size:11px}
 .offTag{display:block;font-size:11px;font-weight:700;border-radius:6px;padding:3px 6px;margin:2px 0;background:repeating-linear-gradient(135deg,var(--soft) 0 6px,var(--line) 6px 12px);color:var(--muted);white-space:nowrap}
+.checksBar.infoOnly{background:var(--soft);border-color:#2f7fd8}.checksBar .infoHead{color:#2f7fd8;display:block;margin-top:4px}
 .checksBar{border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px;background:var(--warn-soft);border:1px solid var(--warn)}.checksBar ul{margin:6px 0 4px;padding-left:18px}.checksBar li{margin:2px 0}.checksBar small{color:var(--muted)}
 .toRow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
 .cv{display:block;font-size:11px;font-weight:700;border-radius:6px;padding:2px 6px;margin:2px 0;white-space:nowrap}
@@ -404,7 +405,7 @@ html.kioskBoot header.top,html.kioskBoot main,html.kioskBoot #modalHost{visibili
       <div class="stat walk"><label for="walk">Walk-ins</label><input type="number" id="walk" min="0" inputmode="numeric" placeholder="0"></div>
       <div class="stat book"><label for="booked">Pre-booked</label><input type="number" id="booked" min="0" inputmode="numeric" placeholder="0"></div>
       <div class="stat"><label for="tix">Tickets sold today</label><input type="number" id="tix" min="0" inputmode="numeric" placeholder="0"></div>
-      <div class="stat"><label for="take">Takings (€)</label><input type="number" id="take" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
+      <div class="stat"><label for="take">Takings (<span class="curSym">€</span>)</label><input type="number" id="take" min="0" step="0.01" inputmode="decimal" placeholder="0.00"></div>
     </div>
     <div class="bar"><i class="w" id="barW" style="width:0"></i><i class="b" id="barB" style="width:0"></i></div>
     <div class="legend"><span id="legW">Walk-ins</span><span id="legB">Pre-booked</span></div>
@@ -434,7 +435,7 @@ html.kioskBoot header.top,html.kioskBoot main,html.kioskBoot #modalHost{visibili
   <div class="card"><h2>Hours this week</h2><p class="sub">From the rota, including any times you adjusted. When you change someone's shifts, they're flagged here so you can send them the update in one tap.</p>
     <p class="note" id="pendingNote" style="font-weight:600;color:var(--accent)"></p><div id="msgAllWrap"></div>
     <div class="tablewrap"><table class="t" id="hoursTable"></table></div></div>
-  <div class="card" id="noticeCard"><div class="btns" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Shift notice log</h2><button class="btn ghost sm" id="noticeCsv">Download log (CSV)</button></div><p class="sub">A record of when each shift was first published and every change after, with how much notice staff got. Useful if anyone asks, and ready for the UK’s new shift-notice rules (expected 2027).</p>
+  <div class="card" id="noticeCard"><div class="btns" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Shift notice log</h2><button class="btn ghost sm" id="noticeCsv">Download log (CSV)</button></div><p class="sub">A record of when each shift was first published and every change after, with how much notice staff got. <span id="noticeLaw">Useful if anyone asks.</span></p>
     <div class="row" style="align-items:end;max-width:520px"><div><label class="f" for="noticeHrs">Flag changes made less than this many hours before the shift</label><input type="number" id="noticeHrs" min="1" step="1" inputmode="numeric"></div></div><div id="noticeBody" style="margin-top:10px"></div></div>
   <div class="card" id="clockCard"><div class="btns" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Clock-ins</h2><button class="btn ghost sm" id="clockCsv">Download clock-ins (CSV)</button></div><p class="sub">From the clock-in screen. Late means more than 5 minutes after the shift started. Tap Fix to correct a time.</p><div id="clockBody"></div></div>
   <div class="card"><h2>Nights this week</h2><div class="kpis" id="weekStats" style="margin-bottom:14px"></div>
@@ -451,7 +452,7 @@ html.kioskBoot header.top,html.kioskBoot main,html.kioskBoot #modalHost{visibili
     </div>
     <div class="card">
       <h2>Shift types</h2><p class="sub">Your usual shifts. They appear as buttons on the Rota.</p>
-      <div class="row"><div><label class="f" for="sName">Name</label><input id="sName" placeholder="e.g. Late"></div><div><label class="f" for="sStart">Start</label><input type="time" id="sStart"></div><div><label class="f" for="sEnd">Finish</label><input type="time" id="sEnd"></div><div><label class="f" for="sBrk">Break (mins)</label><input type="number" id="sBrk" min="0" step="5" value="30" inputmode="numeric"></div><div><button class="btn" id="addTpl" style="width:100%">Add</button></div></div><p class="note" style="margin:8px 0 0">Irish law: at least 15 minutes after 4.5 hours, and 30 minutes after 6 hours.</p>
+      <div class="row"><div><label class="f" for="sName">Name</label><input id="sName" placeholder="e.g. Late"></div><div><label class="f" for="sStart">Start</label><input type="time" id="sStart"></div><div><label class="f" for="sEnd">Finish</label><input type="time" id="sEnd"></div><div><label class="f" for="sBrk">Break (mins)</label><input type="number" id="sBrk" min="0" step="5" value="30" inputmode="numeric"></div><div><button class="btn" id="addTpl" style="width:100%">Add</button></div></div><p class="note" style="margin:8px 0 0" id="ruleNote">Irish law: at least 15 minutes after 4.5 hours, and 30 minutes after 6 hours.</p>
       <div id="tplList" style="margin-top:12px"></div>
     </div>
     <div class="card">
@@ -465,7 +466,7 @@ html.kioskBoot header.top,html.kioskBoot main,html.kioskBoot #modalHost{visibili
 <!-- STOCK -->
 <section id="stock" class="hide">
   <div class="card"><h2>Stock</h2><p class="sub">A simple stock list for the shop. Add each item and how many you have, then update the numbers when you count or restock. Cost and price are optional. Tap ✎ on an item to set a minimum, and anything running low goes on the order list. Use Delivery in when stock arrives, Write off for breakages, and Stock take for a full count.</p>
-    <div class="row stockForm"><div><label class="f" for="skName">Item</label><input id="skName" placeholder="e.g. Hot chocolate" enterkeyhint="next"></div><div><label class="f" for="skQty">Quantity</label><input id="skQty" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></div><div><label class="f" for="skCost">Cost each (€)</label><input id="skCost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Optional"></div><div><label class="f" for="skPrice">Price each (€)</label><input id="skPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Optional"></div><div><label class="f" for="skArea">Kept in</label><select id="skArea"><option>Shop</option><option>Store</option></select></div><div><button class="btn" id="skAdd" style="width:100%">Add item</button></div></div>
+    <div class="row stockForm"><div><label class="f" for="skName">Item</label><input id="skName" placeholder="e.g. Hot chocolate" enterkeyhint="next"></div><div><label class="f" for="skQty">Quantity</label><input id="skQty" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></div><div><label class="f" for="skCost">Cost each (<span class="curSym">€</span>)</label><input id="skCost" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Optional"></div><div><label class="f" for="skPrice">Price each (<span class="curSym">€</span>)</label><input id="skPrice" type="number" min="0" step="0.01" inputmode="decimal" placeholder="Optional"></div><div><label class="f" for="skArea">Kept in</label><select id="skArea"><option>Shop</option><option>Store</option></select></div><div><button class="btn" id="skAdd" style="width:100%">Add item</button></div></div>
   </div>
   <div class="weekSum" id="skSum"></div>
   <div class="card"><div class="btns" style="justify-content:space-between;align-items:center;margin-bottom:10px"><h2 style="margin:0">In stock</h2><span class="btns"><input id="skFind" placeholder="Search items" style="width:170px"><button class="btn sm" id="skDelivery">Delivery in</button><button class="btn ghost sm" id="skWriteoff">Write off</button><button class="btn ghost sm" id="skExport">Download spreadsheet (CSV)</button></span></div>
@@ -484,10 +485,11 @@ html.kioskBoot header.top,html.kioskBoot main,html.kioskBoot #modalHost{visibili
 <!-- SETTINGS -->
 <section id="setup" class="hide">
   <div class="card"><h2>Settings</h2><p class="sub">Used for the report.</p>
-    <div class="row"><div><label class="f" for="venue">Venue name</label><input id="venue" placeholder="e.g. The Ice Rink"></div><div><label class="f" for="boss">Report goes to</label><input id="boss" placeholder="e.g. General manager"></div><div><label class="f" for="bossMail">Their email</label><input id="bossMail" type="email"></div><div><label class="f" for="me">Your name</label><input id="me"></div></div><label class="chk"><input type="checkbox" id="paidBreaks"> Breaks are paid (don't take them off the hours)</label></div>
+    <div class="row"><div><label class="f" for="venue">Venue name</label><input id="venue" placeholder="e.g. The Ice Rink"></div><div><label class="f" for="boss">Report goes to</label><input id="boss" placeholder="e.g. General manager"></div><div><label class="f" for="bossMail">Their email</label><input id="bossMail" type="email"></div><div><label class="f" for="me">Your name</label><input id="me"></div><div><label class="f" for="country">Country</label><select id="country"><option value="IE">Ireland</option><option value="GB">United Kingdom</option><option value="AU">Australia</option></select></div></div><p class="note" id="countryNote" style="margin:4px 0 8px"></p><label class="chk"><input type="checkbox" id="paidBreaks"> Breaks are paid (don't take them off the hours)</label></div>
   <div class="card"><h2>Backup</h2><p class="sub">Everything is stored in this browser on this device (and online too, if you've signed in to team sync). Download a backup now and then, or to move to another computer.</p><p class="note" id="lastBackup" style="margin:-6px 0 12px"></p>
     <div class="btns"><button class="btn" id="exportJson">Download backup</button><label class="btn ghost" style="display:inline-flex;align-items:center">Restore backup<input type="file" id="importJson" accept=".json" class="hide"></label></div></div>
   <div class="card"><h2>Help</h2><p class="sub">A quick walkthrough of how Floor Call works.</p><button class="btn ghost" id="showGuide">Show the quick guide</button></div>
+  <p class="note legalLinks" id="legalLinks" style="text-align:center;margin:8px 0 24px"><a href="privacy.html" target="_blank" rel="noopener">Privacy notice</a> · <a href="terms.html" target="_blank" rel="noopener">Terms</a> · <a href="dpa.html" target="_blank" rel="noopener">Data processing agreement</a></p>
 </section>
 </main>
 
@@ -526,6 +528,7 @@ function sanitizeDb(d){if(!isObj(d))return d;
   const arr=k=>(d[k]=Array.isArray(d[k])?d[k].filter(isObj):[]);
   if(!isObj(d.settings))d.settings={};const S=d.settings;
   ['venue','boss','bossMail','me','country'].forEach(k=>{if(S[k]!=null)S[k]=cleanStr(S[k])});
+  if(S.country!=null&&!['IE','GB','AU'].includes(S.country))delete S.country;
   if(S.noticeHrs!=null)S.noticeHrs=cleanNumOrBlank(S.noticeHrs);
   if(S.kioskCode!=null&&!/^\d{4,6}$/.test(String(S.kioskCode)))delete S.kioskCode;
   if(S.pinSalt!=null&&!/^[0-9a-f]{32}$/.test(String(S.pinSalt)))delete S.pinSalt;
@@ -573,6 +576,12 @@ if(db.templates.map(t=>t.name).join()==='Day,Evening,Close'){const[d,e,c]=db.tem
     Object.keys(r.needs||{}).forEach(dt=>{const nn={};Object.entries(r.needs[dt]).forEach(([k,n])=>{const id=map[k]?map[k].id:k;nn[id]=Math.max(nn[id]||0,n)});r.needs[dt]=nn})})}
 
 const $=id=>document.getElementById(id);
+// ---------- country: Ireland (default), United Kingdom, Australia ----------
+const COUNTRY={IE:{name:'Ireland',locale:'en-IE',cur:'€',dial:'353'},GB:{name:'the United Kingdom',locale:'en-GB',cur:'£',dial:'44'},AU:{name:'Australia',locale:'en-AU',cur:'A$',dial:'61'}};
+const ctry=()=>COUNTRY[db.settings.country]?db.settings.country:'IE';
+const CT=()=>COUNTRY[ctry()];
+const loc=()=>CT().locale;  // dates and numbers
+const cur=()=>CT().cur;     // money
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const parse=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -582,15 +591,15 @@ const fmt=n=>(Math.round(n*100)/100).toString();
 const lines=t=>(t||'').split('\n').map(s=>s.trim()).filter(Boolean);
 const pct=(a,b)=>a+b?Math.round(a/(a+b)*100):0;
 function hrs(a,b){if(!a||!b)return 0;const[ah,am]=a.split(':').map(Number),[bh,bm]=b.split(':').map(Number);let m=(bh*60+bm)-(ah*60+am);if(m<=0)m+=1440;return m/60}
-function brkOf(s){if(s.brk!=null&&s.brk!=='')return +s.brk||0;const t=s.tpl&&db.templates.find(x=>x.id===s.tpl);if(t)return +t.brk||0;if(!s.start||!s.end)return 0;const h=hrs(s.start,s.end);return h>6?30:h>4.5?15:0}
+function brkOf(s){if(s.brk!=null&&s.brk!=='')return +s.brk||0;const t=s.tpl&&db.templates.find(x=>x.id===s.tpl);if(t)return +t.brk||0;if(!s.start||!s.end)return 0;const h=hrs(s.start,s.end);return defaultBrk(h)}
 const wh=s=>s.sick?0:Math.max(0,hrs(s.start,s.end)-(db.settings.paidBreaks?0:brkOf(s)/60));
 const tlabel=s=>s.sick?(s.start?'Sick ('+s.start+'–'+s.end+')':'Sick'):s.start+'–'+s.end;
 function save(){try{trackNotice()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Could not save on this browser')}}
 let undoSnap=null;function mark(){undoSnap=JSON.stringify(db)}
 function toast(m,undo){const t=$('toast');t.innerHTML=esc(m)+(undo&&undoSnap?' <button id="undoBtn">Undo</button>':'');t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),undo?6000:1800);
   if(undo&&undoSnap)$('undoBtn').onclick=()=>{db=JSON.parse(undoSnap);undoSnap=null;save();t.classList.remove('show');refreshAll();toast('Undone')}}
-const nice=s=>parse(s).toLocaleDateString('en-IE',{weekday:'long',day:'numeric',month:'long'});
-const short=s=>parse(s).toLocaleDateString('en-IE',{weekday:'short',day:'numeric'});
+const nice=s=>parse(s).toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'});
+const short=s=>parse(s).toLocaleDateString(loc(),{weekday:'short',day:'numeric'});
 function monday(s){const d=parse(s);const k=(d.getDay()+6)%7;d.setDate(d.getDate()-k);return iso(d)}
 function weekDays(ws){const d=parse(ws);return Array.from({length:7},(_,i)=>{const x=new Date(d);x.setDate(d.getDate()+i);return iso(x)})}
 function addDays(s,n){const d=parse(s);d.setDate(d.getDate()+n);return iso(d)}
@@ -598,7 +607,7 @@ const staffById=id=>db.staff.find(s=>s.id===id);
 const tplById=id=>db.templates.find(t=>t.id===id);
 const shiftsOn=(sid,date)=>db.shifts.filter(s=>s.staffId===sid&&s.date===date).sort((a,b)=>a.start.localeCompare(b.start));
 function smsLink(phone,text){const p=String(phone||'').replace(/[^\d+]/g,'');const ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);return'sms:'+p+(ios?'&':'?')+'body='+encodeURIComponent(text)}
-function waLink(phone,text){let p=String(phone||'').replace(/[^\d+]/g,'');if(p.startsWith('+'))p=p.slice(1);else if(p.startsWith('00'))p=p.slice(2);else if(p.startsWith('0'))p='353'+p.slice(1);return'https://wa.me/'+p+'?text='+encodeURIComponent(text)}
+function waLink(phone,text){let p=String(phone||'').replace(/[^\d+]/g,'');if(p.startsWith('+'))p=p.slice(1);else if(p.startsWith('00'))p=p.slice(2);else if(p.startsWith('0'))p=CT().dial+p.slice(1);return'https://wa.me/'+p+'?text='+encodeURIComponent(text)}
 
 let week=monday(today());
 // first run: fill in example staff and a sample week so the rota opens ready to try
@@ -707,20 +716,47 @@ function chipHtml(s){if(s.sick)return`<span class="chip sick" data-shift="${esc(
   return`<span class="chip" data-shift="${esc(s.id)}" data-drag="1" style="border-left-color:${c};background:${c}22;background:color-mix(in srgb,${c} 15%,var(--card))" title="${t?esc(t.name)+' · ':''}${esc(s.start)}–${esc(s.end)}${b?' · '+b+' min break':''}"><b>${esc(t?t.name:'Custom')}</b><small>${esc(s.start)}–${esc(s.end)}</small></span>`}
 function offOn(sid,d){return(db.timeOff||[]).find(o=>o.staffId===sid&&o.from<=d&&d<=(o.to||o.from))}
 function shiftSpan(d,s){const[sh,sm]=s.start.split(':').map(Number),[eh,em]=s.end.split(':').map(Number);const a=parse(d);a.setHours(sh,sm,0,0);const b=parse(d);b.setHours(eh,em,0,0);if(b<=a)b.setDate(b.getDate()+1);return[a,b]}
+// ---------- working-time checks, by country ----------
+// Ireland: Organisation of Working Time Act 1997 basics (unchanged from earlier versions).
+// United Kingdom: Working Time Regulations 1998. Sources (checked December 2026):
+//   gov.uk/rest-breaks-work · hse.gov.uk/contact/faqs/workingtime.htm · acas.org.uk/working-time-rules
+//   Northern Ireland has equivalent rules: nidirect.gov.uk/articles/rest-breaks
+//   Adults: one uninterrupted 20-minute break when working more than 6 hours (not at the start or end of the day);
+//   11 hours' rest between working days; 24 hours off each week or 48 each fortnight; average 48-hour week (opt-out in writing allowed).
+//   Young workers (over school leaving age, under 18): 30-minute break over 4.5 hours; 12 hours' daily rest; 48 hours off a week;
+//   usually no more than 8 hours a day or 40 a week. Employers must keep records showing breaks and rest are given (Acas).
+//   Employment Rights Act 2025: reasonable notice of shifts and pay for short-notice cancellations, expected in 2027, details not final
+//   (gov.uk ERA factsheet "zero hours and similar contracts"; CIPD).
+const RULES={
+  IE:{rest:11,brk:h=>h>6?30:h>4.5?15:0,week:48,weekTxt:'the limit is an average of 48 a week over 4 months',maxDays:7,daysTxt:'needs 24 hours off in a row each week, or 48 over two weeks',
+    foot:'Based on the basics of the Organisation of Working Time Act (Ireland): 11 hours\' rest between working days, breaks of 15 minutes after 4½ hours and 30 after 6, and an average 48-hour week. Rules differ for under-18s.',
+    note:'Irish law: at least 15 minutes after 4.5 hours, and 30 minutes after 6 hours.'},
+  GB:{rest:11,brk:h=>h>6?20:0,brkTxt:'one unbroken 20-minute break, not at the start or end of the shift, for more than 6 hours',week:48,weekTxt:'the limit is an average of 48 a week, usually over 17 weeks, unless they\'ve opted out in writing',maxDays:7,daysTxt:'needs 24 hours off in a row each week, or 48 over two weeks',
+    foot:'Based on the basics of the UK Working Time Regulations 1998 (Northern Ireland has the same rules): a 20-minute break when working more than 6 hours, 11 hours\' rest between working days, 24 hours off each week (or 48 a fortnight), and an average 48-hour week unless the worker opts out in writing. Tick "Under 18" on a person for the young-worker rules. Keep records showing breaks and rest are given.',
+    note:'UK law: one unbroken 20-minute break for shifts over 6 hours (30 minutes over 4.5 hours for under-18s).'},
+  GBY:{young:true,rest:12,brk:h=>h>4.5?30:0,brkTxt:'a 30-minute break for more than 4.5 hours',day:8,maxWeek:40,maxDays:6,daysTxt:'under-18s need 48 hours off in a row each week',restTxt:'12 needed for under-18s'}
+};
+const rulesFor=p=>ctry()==='GB'&&p&&p.under18?RULES.GBY:RULES[ctry()]||RULES.IE;
+const defaultBrk=h=>(RULES[ctry()]||RULES.IE).brk(h);
 function weekChecks(days){const out=[];
-  db.staff.forEach(p=>{const nm=p.name.split(' ')[0];const list=[];[addDays(days[0],-1),...days].forEach(d=>shiftsOn(p.id,d).filter(s=>!s.sick&&s.start&&s.end).forEach(s=>{const[a,b]=shiftSpan(d,s);list.push({d,s,a,b})}));
+  db.staff.forEach(p=>{const R=rulesFor(p),nm=p.name.split(' ')[0]+(R.young?' (under 18)':'');const list=[];[addDays(days[0],-1),...days].forEach(d=>shiftsOn(p.id,d).filter(s=>!s.sick&&s.start&&s.end).forEach(s=>{const[a,b]=shiftSpan(d,s);list.push({d,s,a,b})}));
     list.sort((x,y)=>x.a-y.a);
-    for(let i=1;i<list.length;i++){const g=(list[i].a-list[i-1].b)/36e5;if(list[i].d!==list[i-1].d&&days.includes(list[i].d)&&g<11)out.push({p,d:list[i].d,t:`${nm}: only ${fmt(Math.max(0,g))} hours' rest before ${short(list[i].d)} (11 needed between working days)`})}
-    let tot=0,worked=0;days.forEach(d=>{const sh=shiftsOn(p.id,d);if(sh.some(s=>!s.sick&&s.start))worked++;sh.forEach(s=>{tot+=wh(s);if(s.sick||!s.start)return;const len=hrs(s.start,s.end),b=brkOf(s),need=len>6?30:len>4.5?15:0;if(need&&b<need)out.push({p,d,t:`${nm}, ${short(d)} ${s.start}–${s.end}: ${b?b+' min':'no'} break (at least ${need} min needed for a shift that long)`})});
+    for(let i=1;i<list.length;i++){const g=(list[i].a-list[i-1].b)/36e5;if(list[i].d!==list[i-1].d&&days.includes(list[i].d)&&g<R.rest)out.push({p,d:list[i].d,t:`${nm}: only ${fmt(Math.max(0,g))} hours' rest before ${short(list[i].d)} (${R.restTxt||R.rest+' needed between working days'})`})}
+    let tot=0,worked=0;days.forEach(d=>{const sh=shiftsOn(p.id,d);let dayH=0;if(sh.some(s=>!s.sick&&s.start))worked++;sh.forEach(s=>{tot+=wh(s);dayH+=wh(s);if(s.sick||!s.start)return;const len=hrs(s.start,s.end),b=brkOf(s),need=R.brk(len);if(need&&b<need)out.push({p,d,t:`${nm}, ${short(d)} ${s.start}–${s.end}: ${b?b+' min':'no'} break (${R.brkTxt?'needs '+R.brkTxt:'at least '+need+' min needed for a shift that long'})`})});
+      if(R.day&&dayH>R.day)out.push({p,d,t:`${nm}: ${fmt(dayH)} hours on ${short(d)} (usually no more than ${R.day} a day)`});
       const o=offOn(p.id,d);if(o&&sh.some(s=>!s.sick))out.push({p,d,t:`${nm} is booked off on ${short(d)}${o.why?' ('+o.why+')':''} but has a shift`})});
-    if(tot>48)out.push({p,t:`${nm}: ${fmt(tot)} hours this week (the limit is an average of 48 a week over 4 months)`});
-    if(worked===7)out.push({p,t:`${nm} works all 7 days (needs 24 hours off in a row each week, or 48 over two weeks)`})});
+    if(R.week&&tot>R.week)out.push({p,t:`${nm}: ${fmt(tot)} hours this week (${R.weekTxt})`});
+    if(R.maxWeek&&tot>R.maxWeek)out.push({p,t:`${nm}: ${fmt(tot)} hours this week (usually no more than ${R.maxWeek} a week)`});
+    if(worked>=R.maxDays)out.push({p,t:`${nm} works ${worked} days (${R.daysTxt})`})});
   return out}
-function renderChecks(days){const c=weekChecks(days),el=$('checksBar');el.classList.toggle('hide',!c.length);if(!c.length)return;
-  el.innerHTML=`<b>⚠ ${c.length} working-time ${c.length===1?'check':'checks'} this week</b><ul>${c.slice(0,10).map(x=>`<li>${esc(x.t)}</li>`).join('')}${c.length>10?`<li>and ${c.length-10} more</li>`:''}</ul><small>Based on the basics of the Organisation of Working Time Act: 11 hours' rest between working days, breaks of 15 minutes after 4½ hours and 30 after 6, and an average 48-hour week. Rules differ for under-18s. Tap a shift to change its times or break.</small>`}
+function renderChecks(days){const all=weekChecks(days),c=all.filter(x=>!x.info),info=all.filter(x=>x.info),el=$('checksBar'),R=RULES[ctry()]||RULES.IE;el.classList.toggle('hide',!all.length);if(!all.length)return;
+  el.classList.toggle('infoOnly',!c.length);
+  el.innerHTML=(c.length?`<b>⚠ ${c.length} working-time ${c.length===1?'check':'checks'} this week</b><ul>${c.slice(0,10).map(x=>`<li>${esc(x.t)}</li>`).join('')}${c.length>10?`<li>and ${c.length-10} more</li>`:''}</ul>`:'')+
+    (info.length?`<b class="infoHead">ℹ Good to know</b><ul>${info.slice(0,8).map(x=>`<li>${esc(x.t)}</li>`).join('')}${info.length>8?`<li>and ${info.length-8} more</li>`:''}</ul>`:'')+
+    `<small>${esc(R.foot)} Tap a shift to change its times or break.</small>`}
 function renderRota(){
   const days=weekDays(week);const t=today();
-  $('weekTitle').textContent='Week of '+parse(week).toLocaleDateString('en-IE',{day:'numeric',month:matchMedia('(max-width:700px)').matches?'short':'long'});
+  $('weekTitle').textContent='Week of '+parse(week).toLocaleDateString(loc(),{day:'numeric',month:matchMedia('(max-width:700px)').matches?'short':'long'});
   renderPalette();
   $('exBanner').classList.toggle('hide',!db.staff.some(s=>s.example));
   renderToday();
@@ -730,13 +766,13 @@ function renderRota(){
   const pub=(db.published||{})[week];
   if(!pub)$('pubBar').className='pubBar',$('pubBar').innerHTML=`<span>This week's rota isn't published yet. Publish it once it's ready, and any later changes will be highlighted.</span><button class="btn sm" id="pubBtn">Publish rota</button>`;
   else{const nCh=db.staff.reduce((a,p)=>a+days.filter(d=>(pub.snap[p.id+'|'+d]??'')!==cellSig(p.id,d)).length,0);
-    const when=new Date(pub.at).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+    const when=new Date(pub.at).toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
     $('pubBar').className='pubBar'+(nCh?' warn':'');
     const need=needUpdate(week);
     $('pubBar').innerHTML=nCh?`<span><b>${nCh} ${nCh===1?'change':'changes'} since you published</b> on ${esc(when)}. Changed days are outlined. ${need.length?`<br><b>Still to send:</b> ${need.map(p=>esc(p.name)).join(', ')}.`:'Everyone affected has been sent their update.'}</span><span class="btns">${need.length?'<button class="btn sm" id="msgAffected">Message everyone affected</button>':''}<button class="btn ${need.length?'ghost ':''}sm" id="pubBtn">Republish</button></span>`:`<span>Published ${esc(when)}. No changes since.</span><button class="btn ghost sm" id="pubBtn">Republish</button>`}
   const ph=phone(),cols=ph?[mDay]:days;
   let h='<thead>';
-  if(ph)h+=`<tr><th colspan="3"><div class="dayStrip">${days.map(d=>{const dt=parse(d);return`<button data-mday="${d}" class="${d===mDay?'on':''} ${d===t?'isToday':''}"><small>${dt.toLocaleDateString('en-IE',{weekday:'short'})}</small><b>${dt.getDate()}</b><input type="checkbox" data-selday="${d}" ${sel.days.has(d)?'checked':''} aria-label="Tick ${esc(short(d))} for bulk"></button>`}).join('')}</div></th></tr>`;
+  if(ph)h+=`<tr><th colspan="3"><div class="dayStrip">${days.map(d=>{const dt=parse(d);return`<button data-mday="${d}" class="${d===mDay?'on':''} ${d===t?'isToday':''}"><small>${dt.toLocaleDateString(loc(),{weekday:'short'})}</small><b>${dt.getDate()}</b><input type="checkbox" data-selday="${d}" ${sel.days.has(d)?'checked':''} aria-label="Tick ${esc(short(d))} for bulk"></button>`}).join('')}</div></th></tr>`;
   h+='<tr><th><label><input type="checkbox" id="selAllStaff" '+(sel.staff.size===db.staff.length?'checked':'')+'> Staff</label></th>';
   h+=cols.map(d=>`<th class="day ${d===t?'today':''}">${ph?esc(nice(d)):`<label><input type="checkbox" data-selday="${d}" ${sel.days.has(d)?'checked':''}> ${esc(short(d))}</label>`}</th>`).join('')+'<th class="n">Week</th></tr></thead><tbody>';
   h+=db.staff.map(p=>{let tot=0;
@@ -756,7 +792,7 @@ function renderWeekSum(days){let hrsT=0,cost=0,shifts=0,sick=0,noRate=0,short=0;
   db.staff.forEach(p=>{let ph=0;days.forEach(d=>shiftsOn(p.id,d).forEach(s=>{if(s.sick){sick++;return}shifts++;ph+=wh(s)}));hrsT+=ph;const r=parseFloat(p.rate);if(r)cost+=ph*r;else if(ph)noRate++});
   db.templates.filter(x=>+x.min>0).forEach(x=>days.forEach(d=>{if(coverCount(x,d)<+x.min)short++}));
   const tile=(l,v,cls='')=>`<div class="ws ${cls}"><small>${l}</small><b>${v}</b></div>`;
-  $('weekSum').innerHTML=tile('Paid hours',fmt(hrsT))+tile('Wage cost',cost?'€'+cost.toLocaleString('en-IE',{minimumFractionDigits:2,maximumFractionDigits:2}):'–')+tile('Shifts',shifts)+tile('Sick',sick,sick?'warnT':'')+(db.templates.some(x=>+x.min>0)?tile('Short shifts',short,short?'warnT':'okT'):'')+(db.staff.length?(n=>tile('Time checks',n,n?'warnT':'okT'))(weekChecks(days).length):'')+
+  $('weekSum').innerHTML=tile('Paid hours',fmt(hrsT))+tile('Wage cost',cost?esc(eur(cost)):'–')+tile('Shifts',shifts)+tile('Sick',sick,sick?'warnT':'')+(db.templates.some(x=>+x.min>0)?tile('Short shifts',short,short?'warnT':'okT'):'')+(db.staff.length?(n=>tile('Time checks',n,n?'warnT':'okT'))(weekChecks(days).filter(x=>!x.info).length):'')+
     (noRate&&db.staff.length?`<p class="note wsNote">${cost?'Wage cost leaves out':'Wage cost shows once hourly rates are added.'} ${cost?noRate+' '+(noRate===1?'person':'people')+' with no hourly rate.':''} Tap a name to add a rate.</p>`:'')}
 $('pubBar').addEventListener('click',e=>{
   if(e.target.id==='goSend'){showTab('week');return}
@@ -840,29 +876,30 @@ function openShiftEditor(id){const s=db.shifts.find(x=>x.id===id);if(!s)return;c
 // ---------- team ----------
 function renderTeam(){if($('tRole'))$('tRole').outerHTML=roleSelect('tRole',$('tRole').value||'');
   $('roleList').innerHTML=db.roles.length?db.roles.map((r,i)=>{const n=db.staff.filter(p=>p.role===r).length;return`<div class="listrow"><span><b>${esc(r)}</b> <span class="note">${n} ${n===1?'person':'people'}</span></span><button class="btn ghost sm" data-delrole="${i}">Remove</button></div>`}).join(''):'<p class="empty">No roles yet. Add one above.</p>';
-  $('staffList').innerHTML=db.staff.length?db.staff.map(p=>`<div class="listrow"><span><b>${esc(p.name)}</b> <span class="note">${[p.role,p.phone,p.email,p.rate?'€'+p.rate+'/h':'',p.contract?p.contract+' h/week':''].filter(Boolean).map(esc).join(' · ')}</span>${p.notes?`<br><span class="note">${esc(p.notes)}</span>`:''}</span><span class="btns"><button class="btn ghost sm" data-editstaff="${esc(p.id)}">Edit</button><button class="btn ghost sm" data-delstaff="${esc(p.id)}">Remove</button></span></div>`).join(''):'<p class="empty">No one added yet.</p>';
+  $('staffList').innerHTML=db.staff.length?db.staff.map(p=>`<div class="listrow"><span><b>${esc(p.name)}</b> <span class="note">${[p.role,p.phone,p.email,p.rate?cur()+p.rate+'/h':'',p.contract?p.contract+' h/week':'',p.under18&&ctry()==='GB'?'Under 18':''].filter(Boolean).map(esc).join(' · ')}</span>${p.notes?`<br><span class="note">${esc(p.notes)}</span>`:''}</span><span class="btns"><button class="btn ghost sm" data-editstaff="${esc(p.id)}">Edit</button><button class="btn ghost sm" data-delstaff="${esc(p.id)}">Remove</button></span></div>`).join(''):'<p class="empty">No one added yet.</p>';
   $('tplList').innerHTML=db.templates.length?db.templates.map(t=>`<div class="listrow"><span><span class="dot" style="background:${esc(t.color)}"></span><b>${esc(t.name)}</b> <span class="note">${esc(t.start)}–${esc(t.end)} · ${fmt(Math.max(0,hrs(t.start,t.end)-(db.settings.paidBreaks?0:(+t.brk||0)/60)))} h ${db.settings.paidBreaks?'paid':'paid after break'}</span></span><span class="btns"><label class="brkIn">Break <input type="number" min="0" step="5" inputmode="numeric" value="${+t.brk||0}" data-tplbrk="${esc(t.id)}" aria-label="Break minutes for ${esc(t.name)}"> min</label><label class="brkIn">Min staff <input type="number" min="0" step="1" inputmode="numeric" value="${+t.min||0}" data-tplmin="${esc(t.id)}" aria-label="Minimum staff for ${esc(t.name)}"></label><button class="btn ghost sm" data-deltpl="${esc(t.id)}">Remove</button></span></div>`).join(''):'<p class="empty">No shift types yet.</p>';
 }
 $('addStaff').onclick=()=>{const name=$('tName').value.trim();if(!name){toast('Add a name');return}
   db.staff.push({id:uid(),name,role:$('tRole').value.trim(),phone:$('tPhone').value.trim()});save();$('tName').value=$('tRole').value=$('tPhone').value='';renderTeam();toast(name+' added')};
 $('addTpl').onclick=()=>{const name=$('sName').value.trim(),start=$('sStart').value,end=$('sEnd').value;if(!name||!start||!end){toast('Add a name, start and finish');return}
   db.templates.push({id:uid(),name,start,end,brk:Math.max(0,+$('sBrk').value||0),color:COLORS[db.templates.length%COLORS.length]});save();$('sName').value=$('sStart').value=$('sEnd').value='';$('sBrk').value='30';renderTeam();toast('Shift type added')};
-const PFIELDS=[['name','Full name','text'],['role','Role','role'],['phone','Mobile','tel'],['email','Email','email'],['rate','Hourly rate (€)','number'],['contract','Contracted hours a week','number'],['startDate','Start date','date'],['emName','Emergency contact name','text'],['emPhone','Emergency contact phone','tel'],['pin','Clock-in PIN','pin'],['notes','Notes (availability, training, etc.)','area']];
+const PFIELDS=[['name','Full name','text'],['role','Role','role'],['phone','Mobile','tel'],['email','Email','email'],['rate','Hourly rate (CUR)','number'],['contract','Contracted hours a week','number'],['startDate','Start date','date'],['emName','Emergency contact name','text'],['emPhone','Emergency contact phone','tel'],['pin','Clock-in PIN','pin'],['notes','Notes (availability, training, etc.)','area']];
 function openPersonEditor(id){const p=staffById(id);if(!p)return;
-  const fld=([k,l,t])=>t==='pin'?`<div><label class="f" for="pf_pin">${l} <span class="reqTag" id="pfPinState" style="margin-left:4px">${hasPin(p)?'PIN set':'No PIN yet'}</span></label><input id="pf_pin" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="${hasPin(p)?'Change PIN: type 4 new digits':'Set a PIN: 4 digits'}" aria-label="${hasPin(p)?'Change PIN':'Set a PIN'}"></div>`:`<div class="${t==='area'?'full':''}"><label class="f" for="pf_${k}">${l}</label>${t==='role'?roleSelect('pf_'+k,p[k]||''):t==='area'?`<textarea id="pf_${k}" style="min-height:70px">${esc(p[k]||'')}</textarea>`:`<input id="pf_${k}" type="${t==='tel'||t==='pin'?'text':t}" ${t==='tel'?'inputmode="tel"':''} ${t==='pin'?'inputmode="numeric" maxlength="4" autocomplete="off"':''} ${t==='number'?'min="0" step="0.5"':''} value="${esc(p[k]||'')}">`}</div>`;
+  const fld=([k,l,t])=>t==='pin'?`<div><label class="f" for="pf_pin">${l} <span class="reqTag" id="pfPinState" style="margin-left:4px">${hasPin(p)?'PIN set':'No PIN yet'}</span></label><input id="pf_pin" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="${hasPin(p)?'Change PIN: type 4 new digits':'Set a PIN: 4 digits'}" aria-label="${hasPin(p)?'Change PIN':'Set a PIN'}"></div>`:`<div class="${t==='area'?'full':''}"><label class="f" for="pf_${k}">${l.replace('CUR',cur())}</label>${t==='role'?roleSelect('pf_'+k,p[k]||''):t==='area'?`<textarea id="pf_${k}" style="min-height:70px">${esc(p[k]||'')}</textarea>`:`<input id="pf_${k}" type="${t==='tel'||t==='pin'?'text':t}" ${t==='tel'?'inputmode="tel"':''} ${t==='pin'?'inputmode="numeric" maxlength="4" autocomplete="off"':''} ${t==='number'?'min="0" step="0.5"':''} value="${esc(p[k]||'')}">`}</div>`;
   $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal wide"><h3>Edit ${esc(p.name)}</h3><p class="note">PPS numbers and bank details belong in your payroll software, not here.</p>
     <div class="pgrid">${PFIELDS.map(fld).join('')}</div>
     <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px"><b>Time off</b><p class="note" style="margin:2px 0 6px">Booked-off days show on the rota, and you're warned if a shift lands on one. This saves straight away.</p><div id="toList"></div>
       <div class="row" style="align-items:end;margin-top:6px"><div><label class="f" for="toFrom">From</label><input type="date" id="toFrom"></div><div><label class="f" for="toTo">To</label><input type="date" id="toTo"></div><div><label class="f" for="toWhy">Reason</label><select id="toWhy"><option>Holiday</option><option>Unavailable</option><option>Appointment</option><option>Other</option></select></div><div><button class="btn ghost" id="toAdd" style="width:100%">Book off</button></div></div></div>
+    ${ctry()==='GB'?`<label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-top:10px"><input type="checkbox" id="pf_u18" style="width:auto" ${p.under18?'checked':''}> Under 18 (uses the UK young-worker rules: 30-minute breaks, 12 hours' rest, 8 hours a day, 40 a week)</label>`:''}
     <div class="pgrid" style="margin-top:8px"><div><label class="f" for="pf_contact">Send rota by</label><select id="pf_contact"><option value="whatsapp" ${p.contact!=='text'?'selected':''}>WhatsApp</option><option value="text" ${p.contact==='text'?'selected':''}>Text message</option></select></div></div>
     <div class="btns" style="margin-top:16px;justify-content:space-between"><span class="btns"><button class="btn" id="mSave">Save</button><button class="btn ghost" id="mCancel">Cancel</button></span><button class="btn danger" id="mDel">Remove person</button></div></div></div>`;
   $('mSave').onclick=async()=>{const np=$('pf_pin').value.trim();if(np&&!PIN_RE.test(np)){toast('The clock-in PIN must be 4 digits');return}
     if(np&&!canHash()){toast('This browser can\'t store PINs safely. Open Floor Call from its https:// address');return}
     if(np&&await pinTaken(np,p.id)){toast('Someone else already has that PIN');return}
     const vals={};PFIELDS.forEach(([k])=>{if(k!=='pin')vals[k]=$('pf_'+k).value.trim()});const contact=$('pf_contact').value,ph=np?await pinHash(np):null;
-    Object.entries(vals).forEach(([k,v])=>{if(k==='name'&&!v)return;p[k]=v});if(ph){p.pinHash=ph;delete p.pin}p.contact=contact;delete p.example;save();closeModal();refreshAll();toast(ph?'Saved, with the new PIN':'Saved')};
+    Object.entries(vals).forEach(([k,v])=>{if(k==='name'&&!v)return;p[k]=v});if(ph){p.pinHash=ph;delete p.pin}p.contact=contact;if($('pf_u18')){if($('pf_u18').checked)p.under18=true;else delete p.under18}delete p.example;save();closeModal();refreshAll();toast(ph?'Saved, with the new PIN':'Saved')};
   $('mDel').onclick=()=>removePerson(id);$('mCancel').onclick=closeModal;$('mb').onclick=e=>{if(e.target.id==='mb')closeModal()};
-  const fmtD=x=>parse(x).toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'});
+  const fmtD=x=>parse(x).toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short'});
   const drawTo=()=>{const L=(db.timeOff||[]).filter(o=>o.staffId===id&&(o.to||o.from)>=monday(today())).sort((a,b)=>a.from.localeCompare(b.from));
     $('toList').innerHTML=L.length?L.map(o=>`<div class="toRow"><span>${esc(fmtD(o.from))}${o.to&&o.to!==o.from?' to '+esc(fmtD(o.to)):''} · ${esc(o.why||'Time off')}</span><button class="iconBtn" data-todel="${esc(o.id)}" aria-label="Remove this time off">✕</button></div>`).join(''):'<p class="note" style="margin:0">No time off booked.</p>'};
   drawTo();$('toList').onclick=e=>{const k=e.target.dataset.todel;if(!k)return;db.timeOff=(db.timeOff||[]).filter(o=>o.id!==k);save();drawTo();renderRota();toast('Time off removed')};
@@ -899,9 +936,9 @@ $('d').onchange=loadNight;
 // ---------- report ----------
 function buildReport(){const d=$('d').value,n=db.nights[d]||{},S=db.settings;const w=+n.walk||0,b=+n.booked||0;
   const on=onShift(d);const tot=on.reduce((a,x)=>a+wh(x.s),0);const inc=lines(n.inc),fwd=lines(n.fwd);
-  const lw=db.nights[addDays(d,-7)]||{},lwDay=parse(d).toLocaleDateString('en-IE',{weekday:'short'}),vs=(v,k,money)=>hasNum(lw[k])&&lw[k]!==''?` (last ${lwDay}: ${money?'€':''}${lw[k]})`:'';
+  const lw=db.nights[addDays(d,-7)]||{},lwDay=parse(d).toLocaleDateString(loc(),{weekday:'short'}),vs=(v,k,money)=>hasNum(lw[k])&&lw[k]!==''?` (last ${lwDay}: ${money?cur():''}${lw[k]})`:'';
   let r=`Hi ${S.boss||'there'},\n\nEnd-of-night report${S.venue?' for '+S.venue:''}, ${nice(d)}.\n\nWalk-ins: ${n.walk||'–'}${vs(n.walk,'walk')}\nPre-booked: ${n.booked||'–'}${vs(n.booked,'booked')}\n`;
-  if(w+b)r+=`Walk-in share: ${pct(w,b)}%\n`;r+=`Tickets sold: ${n.tix||'–'}${vs(n.tix,'tix')}\n`;if(n.take)r+=`Takings: €${n.take}${vs(n.take,'take',true)}\n`;
+  if(w+b)r+=`Walk-in share: ${pct(w,b)}%\n`;r+=`Tickets sold: ${n.tix||'–'}${vs(n.tix,'tix')}\n`;if(n.take)r+=`Takings: ${cur()}${n.take}${vs(n.take,'take',true)}\n`;
   {const ws=monday(d);if(d!==ws&&weekDays(ws).some(x=>x<d&&db.nights[x]&&(db.nights[x].tix||db.nights[x].take))){let wt=0,wk=0;weekDays(ws).filter(x=>x<=d).forEach(x=>{const m=db.nights[x];if(m){wt+=+m.tix||0;wk+=+m.take||0}});if(wt||wk)r+=`Week so far: ${wt} tickets${wk?', '+eur(wk)+' takings':''}\n`}}
   r+=`\nIncidents:\n${inc.length?inc.map(x=>'- '+x).join('\n'):'- None'}\n\nTo address going forward:\n${fwd.length?fwd.map(x=>'- '+x).join('\n'):'- Nothing new'}\n`;
   const worked=on.filter(x=>!x.s.sick),sickToday=on.filter(x=>x.s.sick);if(worked.length)r+=`\nStaff on: ${[...new Set(worked.map(x=>x.p.name))].join(', ')} (${fmt(tot)} hours total)\n`;if(sickToday.length){const n=new Set(sickToday.map(x=>x.p.id)).size;r+=`Off sick: ${n} ${n===1?'person':'people'}\n`} // health data: a count, not names
@@ -923,17 +960,17 @@ $('mailRep').onclick=()=>{const r=buildReport(),S=db.settings;location.href=`mai
 
 // ---------- week ----------
 function personWeekText(p,days){const S=db.settings,first=(p.name||'').split(' ')[0];
-  const dn=d=>parse(d).toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'}).replace(',','');
+  const dn=d=>parse(d).toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short'}).replace(',','');
   const work=[],off=[];let tot=0;
-  days.forEach(d=>{const sh=shiftsOn(p.id,d);if(!sh.length){off.push(parse(d).toLocaleDateString('en-IE',{weekday:'short'}));return}
+  days.forEach(d=>{const sh=shiftsOn(p.id,d);if(!sh.length){off.push(parse(d).toLocaleDateString(loc(),{weekday:'short'}));return}
     sh.forEach(s=>{tot+=wh(s);const t=tplById(s.tpl);const b=brkOf(s);work.push(`${dn(d)}  ·  ${s.sick?'Off sick':(t?t.name+' ':'')+s.start+'–'+s.end+(b?` (${b} min break)`:'')}`)})});
-  const L=[`Hi ${first},`,'',`Your shifts${S.venue?' at '+S.venue:''}, week of ${parse(days[0]).toLocaleDateString('en-IE',{day:'numeric',month:'long'})}:`,''];
+  const L=[`Hi ${first},`,'',`Your shifts${S.venue?' at '+S.venue:''}, week of ${parse(days[0]).toLocaleDateString(loc(),{day:'numeric',month:'long'})}:`,''];
   if(work.length)L.push(...work);else L.push('No shifts this week.');
   L.push('');if(work.length)L.push(`Total: ${fmt(tot)} hours${!S.paidBreaks&&days.some(d=>shiftsOn(p.id,d).some(x=>!x.sick&&brkOf(x)))?' after breaks':''}`);if(off.length&&work.length)L.push(`Days off: ${off.join(', ')}`);
   L.push('','Let me know if anything doesn\'t work for you.');if(S.me)L.push(S.me);
   return L.join('\n')}
 function renderWeek(){const days=weekDays(week);renderClock(days);renderNotice(days);
-  $('weekTitle2').textContent='Week of '+parse(week).toLocaleDateString('en-IE',{day:'numeric',month:'long'});
+  $('weekTitle2').textContent='Week of '+parse(week).toLocaleDateString(loc(),{day:'numeric',month:'long'});
   let all=0;
   const body=db.staff.map(p=>{const per=days.map(d=>shiftsOn(p.id,d).reduce((a,s)=>a+wh(s),0));const tot=per.reduce((a,b)=>a+b,0);all+=tot;
     const txt=personWeekText(p,days),key=p.id+'|'+week,sent=(db.sent||{})[key];
@@ -946,10 +983,10 @@ function renderWeek(){const days=weekDays(week);renderClock(days);renderNotice(d
   const pl=pendingPeople(days);$('msgAllWrap').innerHTML=pl.length?`<button class="btn" id="msgAll" style="margin:4px 0 10px">Message everyone who needs it (${pl.length})</button>`:'';if(pl.length)$('msgAll').onclick=()=>openMsgQueue(pl.map(p=>p.id),0);
   $('pendingNote').textContent=pending?`${pending} ${pending===1?'person needs':'people need'} their rota sent or updated. Tap WhatsApp or Text next to each name.`:'Everyone is up to date.';
   let walk=0,booked=0,tix=0,take=0,inc=0;days.forEach(d=>{const n=db.nights[d];if(n){walk+=+n.walk||0;booked+=+n.booked||0;tix+=+n.tix||0;take+=+n.take||0;inc+=lines(n.inc).length}});
-  $('weekStats').innerHTML=[['Walk-ins',walk],['Pre-booked',booked],['Walk-in share',pct(walk,booked)+'%'],['Tickets sold',tix],['Takings','€'+fmt(take)],['Incidents',inc],['Staff hours',fmt(all)],['Wage cost',wages?eur(wages):'–'],['Wages vs takings',wages&&take?Math.round(wages/take*100)+'%':'–']].map(([k,v])=>`<div class="kpi"><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('');
+  $('weekStats').innerHTML=[['Walk-ins',walk],['Pre-booked',booked],['Walk-in share',pct(walk,booked)+'%'],['Tickets sold',tix],['Takings',eur(take)],['Incidents',inc],['Staff hours',fmt(all)],['Wage cost',wages?eur(wages):'–'],['Wages vs takings',wages&&take?Math.round(wages/take*100)+'%':'–']].map(([k,v])=>`<div class="kpi"><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('');
   $('nightRows').innerHTML=days.map(d=>{const n=db.nights[d]||{};return`<tr><td>${esc(short(d))}</td><td class="n">${esc(n.walk||'–')}</td><td class="n">${esc(n.booked||'–')}</td><td class="n">${esc(n.tix||'–')}</td><td class="n">${lines(n.inc).length}</td></tr>`}).join('')}
 // ---------- stock ----------
-const eur=n=>'€'+(+n||0).toLocaleString('en-IE',{minimumFractionDigits:2,maximumFractionDigits:2});
+const eur=n=>cur()+(+n||0).toLocaleString(loc(),{minimumFractionDigits:2,maximumFractionDigits:2});
 const AREAS=['Shop','Store'];
 function areaOf(i){return AREAS.includes(i.area)?i.area:''}
 function areaRank(a,order){const o=order||AREAS;const k=o.indexOf(a);return k<0?99:k}
@@ -974,7 +1011,7 @@ function renderStock(){const all=stockList().slice().sort(bySpot()),q=($('skFind
     <td class="n d"><input class="money" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(i.price??'')}" placeholder="–" data-skprice="${esc(i.id)}" aria-label="Price each of ${esc(i.name)}"></td>
     <td class="n">${i.cost!==''&&i.cost!=null?eur((+i.qty||0)*(+i.cost||0)):'–'}</td>
     <td class="n" style="white-space:nowrap"><button class="iconBtn" data-skedit="${esc(i.id)}" title="Edit ${esc(i.name)}" aria-label="Edit ${esc(i.name)}">✎</button><button class="iconBtn" data-skdel="${esc(i.id)}" title="Remove ${esc(i.name)}" aria-label="Remove ${esc(i.name)}">✕</button></td></tr>`)||`<tr><td colspan="6" class="empty">No items match "${esc(q)}".</td></tr>`}</tbody>`:'<tbody><tr><td class="empty">No stock yet. Add your first item above.</td></tr></tbody>';
-  $('skCounted').textContent=(db.stockTake?'A stock take is in progress further down. ':'')+(db.stockUpdated?'Last updated: '+new Date(db.stockUpdated).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'');renderTake();renderOrder();renderStockLog()}
+  $('skCounted').textContent=(db.stockTake?'A stock take is in progress further down. ':'')+(db.stockUpdated?'Last updated: '+new Date(db.stockUpdated).toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'');renderTake();renderOrder();renderStockLog()}
 function stockTouched(){db.stockUpdated=new Date().toISOString();save()}
 function addStock(){const name=$('skName').value.trim();if(!name){toast('Type the item name first');$('skName').focus();return}
   if(stockList().some(i=>i.name.toLowerCase()===name.toLowerCase())){toast(name+' is already on the list. Change its number below');return}
@@ -991,7 +1028,7 @@ $('skTable').addEventListener('change',e=>{if(e.target.dataset.skarea){const it=
   if(t.dataset.skqty){const was=+it.qty||0;it.qty=Math.max(0,Math.round(+t.value||0));logStock(it,'Adjusted',it.qty-was)}else{const k=t.dataset.skcost?'cost':'price';it[k]=t.value===''?'':Math.max(0,+t.value||0)}stockTouched();renderStock()});
 $('skExport').onclick=()=>{const all=stockList().slice().sort((a,b)=>a.name.localeCompare(b.name));if(!all.length){toast('Add some stock first');return}
   const cell=v=>{let t=String(v);if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`},m=n=>n===''||n==null?'':(+n).toFixed(2);
-  const rows=[[`Stock list${db.settings.venue?', '+db.settings.venue:''}, ${new Date().toLocaleDateString('en-IE')}`],[],['Item','Kept in','Quantity','Minimum','Order up to','Supplier','Cost each (€)','Price each (€)','Value at cost (€)','Value at price (€)']];let u=0,vc=0,vp=0;
+  const rows=[[`Stock list${db.settings.venue?', '+db.settings.venue:''}, ${new Date().toLocaleDateString(loc())}`],[],['Item','Kept in','Quantity','Minimum','Order up to','Supplier','Cost each ('+cur()+')','Price each ('+cur()+')','Value at cost ('+cur()+')','Value at price ('+cur()+')']];let u=0,vc=0,vp=0;
   all.forEach(i=>{const q=+i.qty||0;u+=q;const c=i.cost===''||i.cost==null?'':q*i.cost,pr=i.price===''||i.price==null?'':q*i.price;if(c!=='')vc+=c;if(pr!=='')vp+=pr;rows.push([i.name,areaOf(i),q,hasNum(i.min)?+i.min:'',hasNum(i.target)?+i.target:'',i.supplier||'',m(i.cost),m(i.price),m(c),m(pr)])});
   rows.push(['Total','',u,'','','','','',vc?m(vc):'',vp?m(vp):'']);
   download(`Stock ${today()}.csv`,'\ufeff'+rows.map(r=>r.map(cell).join(',')).join('\r\n'),'text/csv');setTimeout(()=>longToast('Stock list downloaded. It opens in Excel or Google Sheets'),300)};
@@ -1009,7 +1046,7 @@ function renderTake(){const t=db.stockTake,btns=$('takeBtns'),body=$('takeBody')
     btns.innerHTML='<button class="btn ghost sm" id="tkSheet">Download count sheet</button><button class="btn sm" id="tkStart">Start a stock take</button>';body.innerHTML='';
     $('tkStart').onclick=startTake;$('tkSheet').onclick=countSheet;renderTakeHist();return}
   const lines=takeLines();
-  intro.textContent='Started '+new Date(t.started).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'. Type what you count for each item. Leave an item blank if you didn\'t count it: it keeps its current number. Your counts save as you go, so you can close the app and come back.';
+  intro.textContent='Started '+new Date(t.started).toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})+'. Type what you count for each item. Leave an item blank if you didn\'t count it: it keeps its current number. Your counts save as you go, so you can close the app and come back.';
   btns.innerHTML='<button class="btn ghost sm" id="tkCancel">Cancel stock take</button><button class="btn sm" id="tkFinish">Finish and update stock</button>';
   body.innerHTML=`<div class="row" style="margin-bottom:10px;align-items:end"><div><label class="f" for="tkBy">Counted by</label><input id="tkBy" placeholder="Your name" value="${esc(t.by||'')}"></div><div><label style="display:flex;gap:8px;align-items:center;font-size:14px;padding:10px 0"><input type="checkbox" id="tkHide" ${hideDone?'checked':''} style="width:auto"> Only show items not counted yet</label></div><div><button class="btn ghost sm" id="tkRoute">Count the ${esc(takeOrder()[1])} first</button></div></div>
     <p class="note" style="margin:0 0 10px">Tip: press <b>=</b> when the count matches what's expected. Use <b>+</b> and <b>−</b> to count as you go, or type the number and press Enter for the next item.</p>
@@ -1038,16 +1075,16 @@ function finishTake(){const t=db.stockTake;if(!t)return;const lines=takeLines(),
   db.stockTakes=db.stockTakes.slice(0,50);db.stockTake=null;stockTouched();renderStock();
   toast(`Stock take saved: ${done.length} counted, ${signed(tt.u)} units`,true)}
 function renderTakeHist(){renderShort();const h=Array.isArray(db.stockTakes)?db.stockTakes:[];
-  $('takeHist').innerHTML=h.length?h.slice(0,10).map(r=>`<div class="takeHist"><span><b>${new Date(r.finished).toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</b>${r.by?' · '+esc(r.by):''} · ${+r.lines.length||0} of ${+r.items||0} counted · <span style="${r.units<0?'color:var(--warn);font-weight:700':''}">${esc(signed(+r.units||0))} units</span>${r.value!=null?' · '+esc(signedEur(+r.value||0)):''}</span><button class="btn ghost sm" data-tkdl="${esc(r.id)}">Download (CSV)</button></div>`).join(''):'<p class="empty">No stock takes yet. Your first one will show here when you finish it.</p>'}
+  $('takeHist').innerHTML=h.length?h.slice(0,10).map(r=>`<div class="takeHist"><span><b>${new Date(r.finished).toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</b>${r.by?' · '+esc(r.by):''} · ${+r.lines.length||0} of ${+r.items||0} counted · <span style="${r.units<0?'color:var(--warn);font-weight:700':''}">${esc(signed(+r.units||0))} units</span>${r.value!=null?' · '+esc(signedEur(+r.value||0)):''}</span><button class="btn ghost sm" data-tkdl="${esc(r.id)}">Download (CSV)</button></div>`).join(''):'<p class="empty">No stock takes yet. Your first one will show here when you finish it.</p>'}
 $('takeHist').addEventListener('click',e=>{const id=e.target.dataset.tkdl;if(!id)return;const r=(db.stockTakes||[]).find(x=>x.id===id);if(!r)return;
   const cell=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`},m=n=>n==null?'':(+n).toFixed(2);
-  const rows=[[`Stock take${db.settings.venue?', '+db.settings.venue:''}, ${new Date(r.finished).toLocaleString('en-IE')}${r.by?', counted by '+r.by:''}`],[],['Item','Expected','Counted','Difference','Cost each (€)','Value of difference (€)']];
+  const rows=[[`Stock take${db.settings.venue?', '+db.settings.venue:''}, ${new Date(r.finished).toLocaleString(loc())}${r.by?', counted by '+r.by:''}`],[],['Item','Expected','Counted','Difference','Cost each ('+cur()+')','Value of difference ('+cur()+')']];
   r.lines.forEach(l=>rows.push([l.name,l.exp,l.counted,l.counted-l.exp,m(l.cost),l.cost==null?'':m((l.counted-l.exp)*l.cost)]));
   rows.push(['Total','','',r.units,'',m(r.value)]);
   download(`Stock take ${r.finished.slice(0,10)}.csv`,'\ufeff'+rows.map(x=>x.map(cell).join(',')).join('\r\n'),'text/csv');setTimeout(()=>longToast('Stock take downloaded. It opens in Excel or Google Sheets'),300)});
 function countSheet(){const all=stockList().slice().sort((a,b)=>a.name.localeCompare(b.name));if(!all.length){toast('Add some stock first');return}
   const cell=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`};
-  const rows=[[`Count sheet${db.settings.venue?', '+db.settings.venue:''}, ${new Date().toLocaleDateString('en-IE')}`],[],['Where','Item','Expected','Counted']];all.sort(bySpot(takeOrder())).forEach(i=>rows.push([areaOf(i)||'Not sorted',i.name,+i.qty||0,'']));
+  const rows=[[`Count sheet${db.settings.venue?', '+db.settings.venue:''}, ${new Date().toLocaleDateString(loc())}`],[],['Where','Item','Expected','Counted']];all.sort(bySpot(takeOrder())).forEach(i=>rows.push([areaOf(i)||'Not sorted',i.name,+i.qty||0,'']));
   download(`Count sheet ${today()}.csv`,'\ufeff'+rows.map(x=>x.map(cell).join(',')).join('\r\n'),'text/csv');setTimeout(()=>longToast('Count sheet downloaded. Print it, count, then type the numbers into the stock take'),300)}
 // ---------- stock: order list, deliveries, write-offs, editor, change log ----------
 function orderGroups(){const low=stockList().filter(isLow).sort((a,b)=>(a.supplier||'~').localeCompare(b.supplier||'~')||a.name.localeCompare(b.name));const g={};low.forEach(i=>{const k=i.supplier||'';(g[k]=g[k]||[]).push(i)});return g}
@@ -1055,16 +1092,16 @@ function renderOrder(){const g=orderGroups(),keys=Object.keys(g),anyMin=stockLis
   if(!keys.length){$('olBody').innerHTML=`<p class="empty">${anyMin?'Nothing is running low. Items at or below their minimum show here with how many to order.':'Tap ✎ on an item and set a minimum. Anything at or below it shows here with how many to order.'}</p>`;return}
   let cost=0,anyCost=false;keys.forEach(k=>g[k].forEach(i=>{if(hasNum(i.cost)){anyCost=true;cost+=orderQty(i)*i.cost}}));
   $('olBody').innerHTML=keys.map(k=>`<div class="olGrp">${k?esc(k):'No supplier set'}</div>${g[k].map(i=>`<div class="olRow"><span><b>${esc(i.name)}</b> <small class="note">${+i.qty||0} left, minimum ${+i.min||0}</small></span><b class="q">Order ${+orderQty(i)||0}</b></div>`).join('')}`).join('')+(anyCost?`<p class="note" style="margin:10px 0 0">Roughly ${eur(cost)} at cost.</p>`:'')}
-function orderText(){const g=orderGroups(),S=db.settings;let t=`Order list${S.venue?', '+S.venue:''}, ${new Date().toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'})}\n`;
+function orderText(){const g=orderGroups(),S=db.settings;let t=`Order list${S.venue?', '+S.venue:''}, ${new Date().toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short'})}\n`;
   Object.keys(g).forEach(k=>{t+=`\n${k||'No supplier set'}:\n`+g[k].map(i=>`- ${i.name}: ${orderQty(i)}`).join('\n')+'\n'});return t.trim()}
 $('olCopy').onclick=()=>copyText(orderText(),'Order list copied. Paste it into a message or email','Order list');
-$('olCsv').onclick=()=>{const g=orderGroups(),cell=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`};const rows=[[`Order list${db.settings.venue?', '+db.settings.venue:''}, ${new Date().toLocaleDateString('en-IE')}`],[],['Supplier','Item','In stock','Minimum','Order']];
+$('olCsv').onclick=()=>{const g=orderGroups(),cell=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`};const rows=[[`Order list${db.settings.venue?', '+db.settings.venue:''}, ${new Date().toLocaleDateString(loc())}`],[],['Supplier','Item','In stock','Minimum','Order']];
   Object.keys(g).forEach(k=>g[k].forEach(i=>rows.push([k,i.name,+i.qty||0,+i.min,orderQty(i)])));download(`Order list ${today()}.csv`,'\ufeff'+rows.map(x=>x.map(cell).join(',')).join('\r\n'),'text/csv');setTimeout(()=>longToast('Order list downloaded'),300)};
 function openItemEditor(id){const i=stockList().find(x=>x.id===id);if(!i)return;const sups=[...new Set(stockList().map(x=>x.supplier).filter(Boolean))].sort();
   $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal wide"><h3>Edit ${esc(i.name)}</h3><p class="note">Set a minimum and anything at or below it goes on the order list. "Order up to" is how many you like to have after a delivery.</p>
     <div class="row" style="margin-top:10px"><div><label class="f" for="ieName">Item</label><input id="ieName" value="${esc(i.name)}"></div><div><label class="f" for="ieArea">Kept in</label><select id="ieArea">${AREAS.map(a=>`<option${areaOf(i)===a?' selected':''}>${a}</option>`).join('')}</select></div></div>
     <div class="row"><div><label class="f" for="ieMin">Minimum</label><input id="ieMin" type="number" min="0" step="1" inputmode="numeric" value="${hasNum(i.min)?+i.min:''}" placeholder="Optional"></div><div><label class="f" for="ieTarget">Order up to</label><input id="ieTarget" type="number" min="0" step="1" inputmode="numeric" value="${hasNum(i.target)?+i.target:''}" placeholder="Optional"></div></div>
-    <div class="row"><div><label class="f" for="ieCost">Cost each (€)</label><input id="ieCost" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(i.cost??'')}" placeholder="Optional"></div><div><label class="f" for="iePrice">Price each (€)</label><input id="iePrice" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(i.price??'')}" placeholder="Optional"></div></div>
+    <div class="row"><div><label class="f" for="ieCost">Cost each (${esc(cur())})</label><input id="ieCost" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(i.cost??'')}" placeholder="Optional"></div><div><label class="f" for="iePrice">Price each (${esc(cur())})</label><input id="iePrice" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(i.price??'')}" placeholder="Optional"></div></div>
     <label class="f" for="ieSup">Supplier</label><input id="ieSup" list="ieSupList" value="${esc(i.supplier||'')}" placeholder="Optional, e.g. the cash and carry"><datalist id="ieSupList">${sups.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
     <div class="btns" style="margin-top:14px"><button class="btn" id="ieSave">Save</button><button class="btn ghost" id="mCancel">Cancel</button><button class="btn danger" id="ieDel" style="margin-left:auto">Remove item</button></div></div></div>`;
   $('ieDel').onclick=()=>{closeModal();const b=document.querySelector(`[data-skdel="${id}"]`);if(b)b.click()};
@@ -1100,9 +1137,9 @@ function renderStockLog(){const L=Array.isArray(db.stockLog)?db.stockLog:[];
   const m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);const costOf=n=>{const it=stockList().find(i=>i.name===n);return it&&hasNum(it.cost)?+it.cost:null};
   let wu=0,wv=0,wc=false;L.filter(x=>x.type==='Write-off'&&new Date(x.ts)>=m0).forEach(x=>{wu+=-x.chg;const c=costOf(x.name);if(c!=null){wc=true;wv+=-x.chg*c}});
   $('slSum').innerHTML=wu?`<p class="note" style="margin:0 0 10px">Written off this month: <b>${wu} unit${wu===1?'':'s'}</b>${wc?` · about ${eur(wv)} at cost`:''}.</p>`:'';
-  $('slTable').innerHTML=L.length?`<thead><tr><th>When</th><th>Item</th><th class="d">What</th><th class="n">Change</th><th class="n">Left</th></tr></thead><tbody>${L.slice(0,20).map(x=>`<tr><td>${new Date(x.ts).toLocaleString('en-IE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td><b>${esc(x.name)}</b></td><td class="d">${esc(x.type)}${x.note?` <small class="note">${esc(x.note)}</small>`:''}</td><td class="n ${x.chg<0?'neg':''}" style="${x.chg<0?'color:var(--warn);font-weight:700':''}">${esc(signed(+x.chg||0))}</td><td class="n">${+x.after||0}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="empty">Changes show here as you add stock, take deliveries, write things off or do a stock take.</td></tr></tbody>'}
+  $('slTable').innerHTML=L.length?`<thead><tr><th>When</th><th>Item</th><th class="d">What</th><th class="n">Change</th><th class="n">Left</th></tr></thead><tbody>${L.slice(0,20).map(x=>`<tr><td>${new Date(x.ts).toLocaleString(loc(),{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td><b>${esc(x.name)}</b></td><td class="d">${esc(x.type)}${x.note?` <small class="note">${esc(x.note)}</small>`:''}</td><td class="n ${x.chg<0?'neg':''}" style="${x.chg<0?'color:var(--warn);font-weight:700':''}">${esc(signed(+x.chg||0))}</td><td class="n">${+x.after||0}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="empty">Changes show here as you add stock, take deliveries, write things off or do a stock take.</td></tr></tbody>'}
 $('slCsv').onclick=()=>{const L=Array.isArray(db.stockLog)?db.stockLog:[];if(!L.length){toast('No changes yet');return}const cell=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`};
-  const rows=[[`Stock changes${db.settings.venue?', '+db.settings.venue:''}`],[],['When','Item','What','Note','Change','Left after']];L.forEach(x=>rows.push([new Date(x.ts).toLocaleString('en-IE'),x.name,x.type,x.note,x.chg,x.after]));
+  const rows=[[`Stock changes${db.settings.venue?', '+db.settings.venue:''}`],[],['When','Item','What','Note','Change','Left after']];L.forEach(x=>rows.push([new Date(x.ts).toLocaleString(loc()),x.name,x.type,x.note,x.chg,x.after]));
   download(`Stock changes ${today()}.csv`,'\ufeff'+rows.map(x=>x.map(cell).join(',')).join('\r\n'),'text/csv');setTimeout(()=>longToast('Stock changes downloaded'),300)};
 function renderShort(){const h=(Array.isArray(db.stockTakes)?db.stockTakes:[]).slice(0,10);if(h.length<2){$('takeShort').innerHTML='';return}const t={};
   h.forEach(r=>r.lines.forEach(l=>{const d=l.counted-l.exp;const x=t[l.name]=t[l.name]||{u:0,v:0,c:false,n:0};x.u+=d;if(d<0)x.n++;if(l.cost!=null){x.c=true;x.v+=d*l.cost}}));
@@ -1112,8 +1149,8 @@ function renderShort(){const h=(Array.isArray(db.stockTakes)?db.stockTakes:[]).s
 function weekSummaryText(){const days=weekDays(week),S=db.settings;let walk=0,booked=0,tix=0,take=0;const incs=[];
   days.forEach(d=>{const n=db.nights[d];if(n){walk+=+n.walk||0;booked+=+n.booked||0;tix+=+n.tix||0;take+=+n.take||0;lines(n.inc).forEach(x=>incs.push(short(d)+': '+x))}});
   let hrsT=0,wages=0;const sick=[];db.staff.forEach(p=>{let h=0;days.forEach(d=>shiftsOn(p.id,d).forEach(s=>{h+=wh(s);if(s.sick)sick.push(1)}));hrsT+=h;if(p.rate)wages+=h*p.rate});
-  const chk=weekChecks(days),low=stockList().filter(isLow);
-  let t=`Week summary${S.venue?', '+S.venue:''}: week of ${parse(week).toLocaleDateString('en-IE',{day:'numeric',month:'long'})}\n\n`;
+  const chk=weekChecks(days).filter(x=>!x.info),low=stockList().filter(isLow);
+  let t=`Week summary${S.venue?', '+S.venue:''}: week of ${parse(week).toLocaleDateString(loc(),{day:'numeric',month:'long'})}\n\n`;
   t+=`Walk-ins: ${walk}\nPre-booked: ${booked}${walk+booked?` (walk-in share ${pct(walk,booked)}%)`:''}\nTickets sold: ${tix}\nTakings: ${eur(take)}\n\n`;
   t+=`Staff hours: ${fmt(hrsT)}\n`;if(wages)t+=`Wage cost: ${eur(wages)}${take?` (${Math.round(wages/take*100)}% of takings)`:''}\n`;
   t+=`Sick shifts: ${sick.length||'none'}\n\nIncidents (${incs.length}):\n${incs.length?incs.map(x=>'- '+x).join('\n'):'- None'}\n`;
@@ -1156,7 +1193,7 @@ $('rotaGrid').addEventListener('touchstart',e=>{const chip=e.target.closest('[da
   chip.addEventListener('touchmove',mv,{passive:false});chip.addEventListener('touchend',end);chip.addEventListener('touchcancel',end)},{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag){drag.over&&drag.over.classList.remove('dropOk');drag.over=null;dragEnd(false)}});
 // ---------- print ----------
-$('printRota').onclick=()=>{const days=weekDays(week);$('printHead').innerHTML=`${esc(db.settings.venue||'Rota')} · Week of ${esc(parse(week).toLocaleDateString('en-IE',{day:'numeric',month:'long',year:'numeric'}))}<small>Printed ${esc(new Date().toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}${(db.published||{})[week]?'':' · Not yet published, may change'}</small>`;
+$('printRota').onclick=()=>{const days=weekDays(week);$('printHead').innerHTML=`${esc(db.settings.venue||'Rota')} · Week of ${esc(parse(week).toLocaleDateString(loc(),{day:'numeric',month:'long',year:'numeric'}))}<small>Printed ${esc(new Date().toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}${(db.published||{})[week]?'':' · Not yet published, may change'}</small>`;
   const was=document.body.classList.contains('rotaFull');if(was)setRotaFull(false);showTab('rota');setTimeout(()=>window.print(),100)};
 // ---------- clock-in screen for a tablet at the staff door ----------
 const hmOf=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
@@ -1210,7 +1247,7 @@ function kioskOn(){if(!db.settings.clockSince){db.settings.clockSince=today();sa
   kTick();clearInterval(kTimer);kTimer=setInterval(kTick,15000);kGridDraw()}
 function kioskOff(){try{localStorage.removeItem('fc-kiosk')}catch(e){}document.documentElement.classList.remove('kioskBoot');$('kiosk').classList.add('hide');$('kPad').classList.add('hide');document.body.style.overflow='';clearInterval(kTimer);
   try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}try{kWake&&kWake.release()}catch(e){}kWake=null;loadNight&&!$('tonight').classList.contains('hide')&&loadNight()}
-function kTick(){const n=new Date();$('kTime').textContent=pad(n.getHours())+':'+pad(n.getMinutes());$('kDate').textContent=n.toLocaleDateString('en-IE',{weekday:'long',day:'numeric',month:'long'});$('kVenue').textContent=db.settings.venue||'';if(!$('kPad').classList.contains('hide'))return;kGridDraw()}
+function kTick(){const n=new Date();$('kTime').textContent=pad(n.getHours())+':'+pad(n.getMinutes());$('kDate').textContent=n.toLocaleDateString(loc(),{weekday:'long',day:'numeric',month:'long'});$('kVenue').textContent=db.settings.venue||'';if(!$('kPad').classList.contains('hide'))return;kGridDraw()}
 function kGridDraw(){const t=today(),on=new Set(db.shifts.filter(s=>s.date===t&&!s.sick).map(s=>s.staffId));
   const open=new Set(db.staff.filter(p=>['in','break'].includes(clockState(p.id,openDay(p.id)))).map(p=>p.id));
   const list=db.staff.filter(p=>kAll||on.has(p.id)||open.has(p.id)).sort((a,b)=>{const sa=shiftsOn(a.id,t)[0],sb=shiftsOn(b.id,t)[0];return (sa?sa.start:'99')<(sb?sb.start:'99')?-1:(sa?sa.start:'99')>(sb?sb.start:'99')?1:a.name.localeCompare(b.name)});
@@ -1294,38 +1331,38 @@ const nWord={published:'Published',added:'Added after publishing',changed:'Times
 function noticeRows(days){const set=new Set(days);return(db.notice||[]).filter(e=>set.has(e.d)||(e.from&&set.has(e.from.d))).sort((a,b)=>b.at.localeCompare(a.at))}
 function renderNotice(days){const el=$('noticeBody');if(!el)return;const lim=+db.settings.noticeHrs||24;$('noticeHrs').value=lim;const rows=noticeRows(days);
   if(!rows.length){el.innerHTML=`<p class="empty">${(db.published||{})[week]?'No changes since this week was published.':'Publish this week and every shift\u2019s notice is logged from then on.'}</p>`;return}
-  const nm=id=>(staffById(id)||{}).name||'Someone',when=a=>new Date(a).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  const nm=id=>(staffById(id)||{}).name||'Someone',when=a=>new Date(a).toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
   el.innerHTML=`<div class="tablewrap"><table class="t"><thead><tr><th>When</th><th>Who</th><th>Shift</th><th>What happened</th><th class="n">Notice</th><th></th></tr></thead><tbody>${rows.map(e=>{const sh=e.kind!=='published'&&e.kind!=='sick'&&e.hrs<lim;
     const shift=esc(short(e.d))+' '+esc(e.st+'–'+e.en)+(e.from&&(e.from.d!==e.d||e.from.st!==e.st||e.from.en!==e.en)?` <small class="note">(was ${esc(short(e.from.d))} ${esc(e.from.st+'–'+e.from.en)})</small>`:'');
     const who=e.kind==='moved'?esc(nm(e.from.s))+' → '+esc(nm(e.s)):esc(nm(e.s));
     return `<tr><td>${esc(when(e.at))}</td><td>${who}</td><td>${shift}</td><td>${esc(nWord[e.kind]||e.kind)}</td><td class="n">${e.hrs>=48?Math.round(e.hrs/24)+' days':Math.max(0,+e.hrs||0)+' hrs'}</td><td>${sh?'<span class="kTag late">Short notice</span>':''}</td></tr>`}).join('')}</tbody></table></div>`}
 $('noticeHrs').onchange=e=>{const v=Math.max(1,Math.round(+e.target.value||24));db.settings.noticeHrs=v;save();renderNotice(weekDays(week))};
 $('noticeCsv').onclick=()=>{const rows=noticeRows(weekDays(week));if(!rows.length){toast('Nothing logged for this week');return}const lim=+db.settings.noticeHrs||24,q=csvCell,nm=id=>(staffById(id)||{}).name||'';
-  const out=[['Logged at','Staff','Shift date','Start','End','What happened','Previous staff','Previous date','Previous start','Previous end','Notice (hours)','Short notice'].map(q).join(',')].concat(rows.map(e=>[new Date(e.at).toLocaleString('en-IE'),nm(e.s),e.d,e.st,e.en,nWord[e.kind]||e.kind,e.from?nm(e.from.s):'',e.from?e.from.d:'',e.from?e.from.st:'',e.from?e.from.en:'',e.hrs,(e.kind!=='published'&&e.kind!=='sick'&&e.hrs<lim)?'yes':''].map(q).join(',')));
+  const out=[['Logged at','Staff','Shift date','Start','End','What happened','Previous staff','Previous date','Previous start','Previous end','Notice (hours)','Short notice'].map(q).join(',')].concat(rows.map(e=>[new Date(e.at).toLocaleString(loc()),nm(e.s),e.d,e.st,e.en,nWord[e.kind]||e.kind,e.from?nm(e.from.s):'',e.from?e.from.d:'',e.from?e.from.st:'',e.from?e.from.en:'',e.hrs,(e.kind!=='published'&&e.kind!=='sick'&&e.hrs<lim)?'yes':''].map(q).join(',')));
   download(`shift-notice-log-${week}.csv`,out.join('\n'),'text/csv');setTimeout(()=>longToast('🔒 Notice log downloaded. Keep it somewhere private.'),300)};
 // spreadsheet-safe CSV cell: a cell starting with = + - @ is prefixed with ' so Excel won't run it as a formula
 const csvCell=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`};
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
 function longToast(m){toast(m);clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),5000)}
 $('exportCsv').onclick=()=>{setTimeout(()=>longToast('🔒 Payroll file downloaded. Keep it somewhere private.'),300);const days=weekDays(week);const ie=d=>d.split('-').reverse().join('/');const money=n=>n.toFixed(2);
-  const rows=[[`Payroll hours${db.settings.venue?', '+db.settings.venue:''}, week ${ie(days[0])} to ${ie(days[6])}`],[],['SUMMARY'],['Name','Role',db.settings.paidBreaks?'Paid hours':'Paid hours (after unpaid breaks)','Shifts','Sick shifts','Hourly rate (€)','Gross pay (€)']];
+  const rows=[[`Payroll hours${db.settings.venue?', '+db.settings.venue:''}, week ${ie(days[0])} to ${ie(days[6])}`],[],['SUMMARY'],['Name','Role',db.settings.paidBreaks?'Paid hours':'Paid hours (after unpaid breaks)','Shifts','Sick shifts','Hourly rate ('+cur()+')','Gross pay ('+cur()+')']];
   let th=0,tp=0;
   db.staff.forEach(p=>{const sh=db.shifts.filter(s=>s.staffId===p.id&&days.includes(s.date));if(!sh.length)return;const h=sh.reduce((a,s)=>a+wh(s),0),r=parseFloat(p.rate)||0;th+=h;tp+=h*r;
     rows.push([p.name,p.role||'',fmt(h),sh.filter(s=>!s.sick).length,sh.filter(s=>s.sick).length,r?money(r):'',r?money(h*r):''])});
   rows.push(['Total','',fmt(th),'','','',tp?money(tp):'']);if(!tp)rows.push(['Gross pay shows once an hourly rate is added to each person (tap their name on the Rota).']);
   rows.push([],['SHIFT DETAIL'],['Name','Role','Date','Day','Start','Finish','Break (mins)','Hours','Status']);
   db.shifts.filter(s=>days.includes(s.date)).sort((a,b)=>{const pa=staffById(a.staffId)?.name||'',pb=staffById(b.staffId)?.name||'';return pa.localeCompare(pb)||(a.date+a.start).localeCompare(b.date+b.start)}).forEach(s=>{const p=staffById(s.staffId);
-    rows.push([p?.name||'(removed)',p?.role||'',ie(s.date),parse(s.date).toLocaleDateString('en-IE',{weekday:'short'}),s.start,s.end,s.sick?'':brkOf(s),fmt(wh(s)),s.sick?'Sick':'Worked'])});
+    rows.push([p?.name||'(removed)',p?.role||'',ie(s.date),parse(s.date).toLocaleDateString(loc(),{weekday:'short'}),s.start,s.end,s.sick?'':brkOf(s),fmt(wh(s)),s.sick?'Sick':'Worked'])});
   download(`Payroll hours week of ${week}.csv`,'﻿'+rows.map(r=>r.map(v=>{let t=String(v);if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`}).join(',')).join('\r\n'),'text/csv')};
 $('hoursTable').addEventListener('click',e=>{const ap=e.target.closest('[data-addphone]');if(ap){openPersonEditor(ap.dataset.addphone);setTimeout(()=>{const f=$('pf_phone');if(f){f.scrollIntoView({block:'center'});f.focus()}},50);return}
   const a=e.target.closest('[data-mark]');if(!a)return;const[pid]=a.dataset.mark.split('|');const p=staffById(pid);if(!p)return;
   db.sent=db.sent||{};db.sent[a.dataset.mark]=personWeekText(p,weekDays(week));save();setTimeout(renderWeek,300)});
 $('shareAll').onclick=async()=>{const days=weekDays(week);
   const V=db.settings.venue;const first=n=>n.split(' ')[0];
-  const txt=`Rota${V?' at '+V:''}\nWeek of ${parse(week).toLocaleDateString('en-IE',{day:'numeric',month:'long'})}\n\n`+days.map(d=>{const on=onShift(d),groups={},sick=[];
+  const txt=`Rota${V?' at '+V:''}\nWeek of ${parse(week).toLocaleDateString(loc(),{day:'numeric',month:'long'})}\n\n`+days.map(d=>{const on=onShift(d),groups={},sick=[];
     on.forEach(x=>{if(x.s.sick){sick.push(x.p.id);return}const t=tplById(x.s.tpl);const k=(t?t.name+' ':'')+x.s.start+'–'+x.s.end;(groups[k]=groups[k]||[]).push(first(x.p.name))});
     const lines=Object.keys(groups).sort((a,b)=>a.replace(/^\D*/,'').localeCompare(b.replace(/^\D*/,''))).map(k=>`${k}: ${groups[k].join(', ')}`);{const n=new Set(sick).size;if(n)lines.push(n+' off sick')} // never name who is sick in a group chat
-    return`${parse(d).toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'}).replace(',','').toUpperCase()}\n${lines.length?lines.join('\n'):'No shifts'}`}).join('\n\n');
+    return`${parse(d).toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short'}).replace(',','').toUpperCase()}\n${lines.length?lines.join('\n'):'No shifts'}`}).join('\n\n');
   copyText(txt,'Rota copied. Paste it into the group chat','Rota for the group chat')};
 
 // ---------- settings ----------
@@ -1333,9 +1370,18 @@ function showVenue(){$('venueLabel').textContent=db.settings.venue?'· '+db.sett
 $('paidBreaks').checked=!!db.settings.paidBreaks;$('paidBreaks').onchange=()=>{db.settings.paidBreaks=$('paidBreaks').checked;save();refreshAll();toast(db.settings.paidBreaks?'Breaks now count as paid':'Unpaid breaks now taken off hours')};
 ['venue','boss','bossMail','me'].forEach(k=>{$(k).value=db.settings[k]||'';$(k).addEventListener('input',()=>{if(k==='pin')$(k).value=$(k).value.replace(/\D/g,'');db.settings[k]=$(k).value;save();showVenue()})});
 showVenue();
+// country: currency, date style, phone codes, working-time checks and the notice text all follow it
+const NOTICE_TXT={IE:'Useful if anyone asks.',
+  GB:'In the UK, the Employment Rights Act 2025 will give workers a right to reasonable notice of shifts, and to payment when a shift is cancelled, moved or cut short at short notice. Expected in 2027, details not final. This log shows how much notice each change gave.',
+  AU:'Useful if anyone asks about roster changes.'};
+const COUNTRY_TXT={IE:'Money in euro (€), Irish working-time checks, and Irish (+353) numbers for WhatsApp.',GB:'Money in pounds (£), UK working-time checks (Great Britain and Northern Ireland), and UK (+44) numbers for WhatsApp.',AU:'Money in Australian dollars (A$), rostering checks based on the Hospitality Award, and Australian (+61) numbers for WhatsApp.'};
+function applyCountry(){const c=ctry();$('country').value=c;document.querySelectorAll('.curSym').forEach(e=>e.textContent=cur());
+  $('ruleNote').textContent=(RULES[c]||RULES.IE).note;$('noticeLaw').textContent=NOTICE_TXT[c];$('countryNote').textContent=COUNTRY_TXT[c]}
+$('country').onchange=()=>{db.settings.country=$('country').value;save();applyCountry();refreshAll();if(!$('week').classList.contains('hide'))renderWeek();toast('Country set to '+$('country').selectedOptions[0].textContent)};
+applyCountry();
 function doBackup(){db.lastBackup=new Date().toISOString();save();download(`floor-call-backup-${today()}.json`,JSON.stringify(db,null,2),'application/json');renderBackupTip();showLastBackup();toast('Backup downloaded. Keep it somewhere safe')}
 $('exportJson').onclick=doBackup;
-function showLastBackup(){$('lastBackup').textContent=db.lastBackup?'Last backup: '+new Date(db.lastBackup).toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'}):'No backup downloaded yet.'}
+function showLastBackup(){$('lastBackup').textContent=db.lastBackup?'Last backup: '+new Date(db.lastBackup).toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short'}):'No backup downloaded yet.'}
 function renderBackupTip(){const now=Date.now(),since=db.lastBackup||db.firstUse,days=(now-new Date(since).getTime())/864e5;
   const show=days>=7&&now>(db.backupSnooze||0)&&db.staff.some(p=>!p.example);const el=$('backupTip');el.classList.toggle('hide',!show);if(!show)return;
   el.innerHTML=`<span><b>💾 Time for a backup.</b> ${db.lastBackup?'Your last backup was '+Math.floor(days)+' days ago.':'You haven\'t downloaded a backup yet.'} ${(()=>{try{return cloud.session}catch(e){return null}})()?'A backup is a handy extra copy of the rota.':'Everything lives on this device, so a backup keeps the rota safe if it\'s lost or replaced.'}</span><span class="btns"><button class="btn sm" id="bkNow">Download backup</button><button class="btn ghost sm" id="bkLater">Remind me in 3 days</button></span>`;
@@ -1504,7 +1550,7 @@ async function pullState(fresh){pill('busy','Syncing…');
     if(hasRealData(db)){if(fresh)confirmUpload();else{cloud.version=0;pill('busy','Not uploaded yet')}}else{cloud.version=0;cloud.dirty=true;schedulePush()}
     return}
   if(fresh&&hasRealData(db)&&JSON.stringify(stripForCloud(db))!==JSON.stringify(remote)&&cloud.version!==rv&&!db.cloudVenue){
-    $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Use the team copy?</h3><p class="note">Your venue already has a rota saved online${data.updated_at?' (last changed '+esc(new Date(data.updated_at).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+')':''}. This device has its own copy too. Which one should everyone use?</p>
+    $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Use the team copy?</h3><p class="note">Your venue already has a rota saved online${data.updated_at?' (last changed '+esc(new Date(data.updated_at).toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+')':''}. This device has its own copy too. Which one should everyone use?</p>
       <div class="btns" style="margin-top:12px"><button class="btn" id="cTeam">Use the team copy</button><button class="btn ghost" id="cMine">Replace it with this device's copy</button></div><p class="note" style="margin-top:8px">Tip: download a backup from Settings first if you're unsure.</p></div></div>`;
     $('cTeam').onclick=()=>{closeModal();applyRemote(remote,rv)};$('cMine').onclick=()=>{closeModal();cloud.version=rv;cloud.dirty=true;pushNow()};return}
   applyRemote(remote,rv)}
@@ -1515,7 +1561,7 @@ function confirmUpload(){$('modalHost').innerHTML=`<div class="modalBack" id="mb
   <p class="note">Only managers can see contact details, pay rates and notes. Staff only see first names and shift times on rotas you publish.</p>
   <div class="btns" style="margin-top:12px"><button class="btn" id="cUp">Upload</button><button class="btn ghost" id="mCancel">Not yet</button></div></div></div>`;
   $('cUp').onclick=()=>{closeModal();db.cloudVenue=cloud.venue;cloud.version=0;cloud.dirty=true;pushNow()};$('mCancel').onclick=()=>{closeModal();pill('busy','Not uploaded yet')}}
-function synced(){cloud.lastSync=new Date();pill('ok','Synced '+cloud.lastSync.toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit'}));const s=$('cSyncTxt');if(s)s.textContent='Last synced '+cloud.lastSync.toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit'})}
+function synced(){cloud.lastSync=new Date();pill('ok','Synced '+cloud.lastSync.toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'}));const s=$('cSyncTxt');if(s)s.textContent='Last synced '+cloud.lastSync.toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'})}
 function schedulePush(){if(!cloud.session||!isMgr()||!db.cloudVenue)return;clearTimeout(cloud.timer);pill('busy','Saving…');cloud.timer=setTimeout(pushNow,1500)}
 async function pushNow(){if(!cloud.session||!isMgr()||cloud.pushing)return;clearTimeout(cloud.timer);cloud.pushing=true;
   try{const{data,error}=await cloud.client.rpc('save_state',{p_venue:cloud.venue,p_data:stripForCloud(db),p_base:cloud.version});
@@ -1525,7 +1571,7 @@ async function pushNow(){if(!cloud.session||!isMgr()||cloud.pushing)return;clear
   catch(e){pill('err','Not synced');if(!navigator.onLine)pill('err','Offline, will retry')}
   finally{cloud.pushing=false}}
 async function conflict(){const{data}=await cloud.client.from('venue_state').select('data,version,updated_at').eq('venue_id',cloud.venue).maybeSingle();if(!data)return;
-  $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Someone else saved changes</h3><p class="note">Another manager changed the rota at ${esc(new Date(data.updated_at).toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit'}))}, while you were making changes here.</p>
+  $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Someone else saved changes</h3><p class="note">Another manager changed the rota at ${esc(new Date(data.updated_at).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'}))}, while you were making changes here.</p>
     <div class="btns" style="margin-top:12px"><button class="btn" id="cTheirs">Load their changes</button><button class="btn ghost" id="cOurs">Keep mine instead</button></div><p class="note" style="margin-top:8px">"Load their changes" drops your last few changes. "Keep mine" replaces theirs.</p></div></div>`;
   $('cTheirs').onclick=()=>{closeModal();applyRemote(data.data,data.version);toast('Loaded the latest team copy')};$('cOurs').onclick=()=>{closeModal();cloud.version=data.version;cloud.dirty=true;pushNow()}}
 async function pollOnce(){if(!cloud.session||document.hidden)return;
@@ -1591,12 +1637,12 @@ function renderCloudCard(){const c=$('cloudCard');if(!c)return;c.classList.toggl
     $('cIn').onclick=()=>openAuth('signin');$('cNew').onclick=()=>openAuth('create');return}
   c.innerHTML=`<h2>Team sign-in</h2><p class="sub">Signed in as <b>${esc(cloud.session.user.email)}</b>${cloud.venue?` · ${esc(cloud.venueName||'your venue')} · ${cloud.role==='owner'?'Owner':cloud.role==='manager'?'Manager':'Staff'}`:''}.</p>
     <p class="note">${isMgr()?'Your venue\'s rota, team details, reports and stock are kept on this device and in Floor Call\'s online database (Supabase, EU – Ireland region), so other managers can see them. Staff only get the rotas you publish.':'Your rota and requests are kept in Floor Call\'s online database (Supabase, EU – Ireland region).'} <a href="privacy.html" target="_blank" rel="noopener">Privacy notice</a></p>
-    <p class="note" id="cSyncTxt">${cloud.lastSync?'Last synced '+cloud.lastSync.toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit'}):''}</p>
+    <p class="note" id="cSyncTxt">${cloud.lastSync?'Last synced '+cloud.lastSync.toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'}):''}</p>
     <div class="btns">${isMgr()?'<button class="btn ghost" id="cSync">Sync now</button>':''}<button class="btn ghost" id="cOut">Sign out</button></div>`;
   if($('cSync'))$('cSync').onclick=async()=>{if(cloud.dirty)await pushNow();else await pullState(false)};$('cOut').onclick=cloudSignOut}
 
 // --- requests: managers
-const fmtD=x=>parse(x).toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'});
+const fmtD=x=>parse(x).toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short'});
 function reqText(r){const p=r.payload||{};
   if(r.kind==='timeoff')return`Time off: ${fmtD(p.from)}${p.to&&p.to!==p.from?' to '+fmtD(p.to):''}${p.why?' · '+esc(p.why):''}`;
   if(r.kind==='swap')return`Swap or cover: ${p.d?fmtD(p.d)+' '+esc(p.start||'')+'–'+esc(p.end||''):''}${p.note?' · '+esc(p.note):''}`;
@@ -1604,7 +1650,7 @@ function reqText(r){const p=r.payload||{};
 async function loadRequests(){if(!isMgr())return;const{data}=await cloud.client.from('requests').select('id,member_id,kind,payload,status,reply,created_at').eq('venue_id',cloud.venue).order('created_at',{ascending:false}).limit(60);cloud.requests=data||[];renderMgrRequests()}
 function renderMgrRequests(){const c=$('reqCardMgr');if(!c)return;const pend=(cloud.requests||[]).filter(r=>r.status==='pending');const show=cloud.session&&isMgr()&&pend.length;c.classList.toggle('hide',!show);if(!show)return;
   const nameOf=r=>{const m=cloud.members.find(x=>x.id===r.member_id);const p=m&&staffById(m.staff_key);return p?p.name:(m?.display_name||'Someone')};
-  c.innerHTML=`<h2>Requests from staff <span class="reqTag pending">${pend.length}</span></h2>${pend.map(r=>`<div class="reqCard"><b>${esc(nameOf(r))}</b> · ${reqText(r)}<br><small class="note">Sent ${esc(new Date(r.created_at).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</small>
+  c.innerHTML=`<h2>Requests from staff <span class="reqTag pending">${pend.length}</span></h2>${pend.map(r=>`<div class="reqCard"><b>${esc(nameOf(r))}</b> · ${reqText(r)}<br><small class="note">Sent ${esc(new Date(r.created_at).toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</small>
     <div class="btns"><button class="btn sm" data-ok="${esc(r.id)}">Approve</button><button class="btn ghost sm" data-no="${esc(r.id)}">Decline</button></div></div>`).join('')}`;
   c.onclick=async e=>{const id=e.target.dataset.ok||e.target.dataset.no;if(!id)return;const r=cloud.requests.find(x=>x.id===id);if(!r)return;const ok=!!e.target.dataset.ok;
     const reply=ok?'':(prompt('Optional: a short reason for declining','')||'');
@@ -1632,11 +1678,11 @@ function renderMine(){if(!cloud.session||isMgr())return;const me=cloud.member,ro
   if(!cur){$('mineRota').innerHTML='<h2>Rota</h2><p class="empty">No rota published yet. You\'ll see it here as soon as your manager publishes one.</p>'}
   else{const days=weekDays(cur.week),ix=rotas.indexOf(cur),ppl=cur.data.people||[],mine=ppl.find(x=>x.key===me.staff_key);
     let myHrs=0;(mine?.shifts||[]).forEach(s=>myHrs+=hrs(s.start,s.end));
-    $('mineRota').innerHTML=`<div class="btns" style="justify-content:space-between;align-items:center"><span class="btns"><button class="btn ghost sm" id="wPrev" ${ix<=0?'disabled':''} aria-label="Previous week">‹</button><h2 style="margin:0">Week of ${esc(parse(cur.week).toLocaleDateString('en-IE',{day:'numeric',month:'long'}))}</h2><button class="btn ghost sm" id="wNext" ${ix>=rotas.length-1?'disabled':''} aria-label="Next week">›</button></span><span class="note">${mine?`You: ${(mine.shifts||[]).length} shift${(mine.shifts||[]).length===1?'':'s'}, about ${fmt(myHrs)} hours`:'You\'re not on this week'}</span></div>
+    $('mineRota').innerHTML=`<div class="btns" style="justify-content:space-between;align-items:center"><span class="btns"><button class="btn ghost sm" id="wPrev" ${ix<=0?'disabled':''} aria-label="Previous week">‹</button><h2 style="margin:0">Week of ${esc(parse(cur.week).toLocaleDateString(loc(),{day:'numeric',month:'long'}))}</h2><button class="btn ghost sm" id="wNext" ${ix>=rotas.length-1?'disabled':''} aria-label="Next week">›</button></span><span class="note">${mine?`You: ${(mine.shifts||[]).length} shift${(mine.shifts||[]).length===1?'':'s'}, about ${fmt(myHrs)} hours`:'You\'re not on this week'}</span></div>
       ${days.map(d=>{const my=(mine?.shifts||[]).filter(s=>s.d===d),off=mine&&(mine.off||[]).includes(d),others=ppl.filter(x=>x!==mine&&x.shifts.some(s=>s.d===d));
         return`<div class="myDay ${my.length?'mine':''}"><div><b>${esc(short(d))}</b>${d===today()?' <span class="reqTag pending">Today</span>':''}<div class="who">${others.length?'Also on: '+others.map(x=>esc(x.name)+' '+x.shifts.filter(s=>s.d===d).map(s=>esc(s.start)+'–'+esc(s.end)).join(', ')).join(' · '):''}</div></div>
           <div style="text-align:right">${my.length?my.map(s=>`<div class="myShift">${esc(s.start)}–${esc(s.end)}</div><small class="note">${esc(s.t||'')}</small>`).join(''):off?'<span class="note">Off (booked)</span>':'<span class="note">Off</span>'}</div></div>`}).join('')}
-      <p class="note" style="margin-top:8px">Published ${esc(new Date(cur.published_at).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</p>`;
+      <p class="note" style="margin-top:8px">Published ${esc(new Date(cur.published_at).toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</p>`;
     $('wPrev').onclick=()=>{cloud.staffWeek=rotas[ix-1].week;renderMine()};$('wNext').onclick=()=>{cloud.staffWeek=rotas[ix+1].week;renderMine()}}
   const R=cloud.myRequests;
   $('mineReqs').innerHTML=`<h2>My requests</h2>${R.length?R.map(r=>`<div class="reqCard">${reqText(r)} <span class="reqTag ${esc(r.status)}">${r.status==='pending'?'Waiting':r.status[0].toUpperCase()+r.status.slice(1)}</span>${r.reply?`<br><small class="note">Manager: ${esc(r.reply)}</small>`:''}${r.status==='pending'?`<div class="btns"><button class="btn ghost sm" data-cancel="${esc(r.id)}">Cancel</button></div>`:''}</div>`).join(''):'<p class="empty">No requests yet.</p>'}

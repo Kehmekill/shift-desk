@@ -141,7 +141,7 @@ async function pullState(fresh){pill('busy','Syncing…');
     if(hasRealData(db)){if(fresh)confirmUpload();else{cloud.version=0;pill('busy','Not uploaded yet')}}else{cloud.version=0;cloud.dirty=true;schedulePush()}
     return}
   if(fresh&&hasRealData(db)&&JSON.stringify(stripForCloud(db))!==JSON.stringify(remote)&&cloud.version!==rv&&!db.cloudVenue){
-    $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Use the team copy?</h3><p class="note">Your venue already has a rota saved online${data.updated_at?' (last changed '+esc(new Date(data.updated_at).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+')':''}. This device has its own copy too. Which one should everyone use?</p>
+    $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Use the team copy?</h3><p class="note">Your venue already has a rota saved online${data.updated_at?' (last changed '+esc(new Date(data.updated_at).toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))+')':''}. This device has its own copy too. Which one should everyone use?</p>
       <div class="btns" style="margin-top:12px"><button class="btn" id="cTeam">Use the team copy</button><button class="btn ghost" id="cMine">Replace it with this device's copy</button></div><p class="note" style="margin-top:8px">Tip: download a backup from Settings first if you're unsure.</p></div></div>`;
     $('cTeam').onclick=()=>{closeModal();applyRemote(remote,rv)};$('cMine').onclick=()=>{closeModal();cloud.version=rv;cloud.dirty=true;pushNow()};return}
   applyRemote(remote,rv)}
@@ -152,7 +152,7 @@ function confirmUpload(){$('modalHost').innerHTML=`<div class="modalBack" id="mb
   <p class="note">Only managers can see contact details, pay rates and notes. Staff only see first names and shift times on rotas you publish.</p>
   <div class="btns" style="margin-top:12px"><button class="btn" id="cUp">Upload</button><button class="btn ghost" id="mCancel">Not yet</button></div></div></div>`;
   $('cUp').onclick=()=>{closeModal();db.cloudVenue=cloud.venue;cloud.version=0;cloud.dirty=true;pushNow()};$('mCancel').onclick=()=>{closeModal();pill('busy','Not uploaded yet')}}
-function synced(){cloud.lastSync=new Date();pill('ok','Synced '+cloud.lastSync.toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit'}));const s=$('cSyncTxt');if(s)s.textContent='Last synced '+cloud.lastSync.toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit'})}
+function synced(){cloud.lastSync=new Date();pill('ok','Synced '+cloud.lastSync.toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'}));const s=$('cSyncTxt');if(s)s.textContent='Last synced '+cloud.lastSync.toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'})}
 function schedulePush(){if(!cloud.session||!isMgr()||!db.cloudVenue)return;clearTimeout(cloud.timer);pill('busy','Saving…');cloud.timer=setTimeout(pushNow,1500)}
 async function pushNow(){if(!cloud.session||!isMgr()||cloud.pushing)return;clearTimeout(cloud.timer);cloud.pushing=true;
   try{const{data,error}=await cloud.client.rpc('save_state',{p_venue:cloud.venue,p_data:stripForCloud(db),p_base:cloud.version});
@@ -162,7 +162,7 @@ async function pushNow(){if(!cloud.session||!isMgr()||cloud.pushing)return;clear
   catch(e){pill('err','Not synced');if(!navigator.onLine)pill('err','Offline, will retry')}
   finally{cloud.pushing=false}}
 async function conflict(){const{data}=await cloud.client.from('venue_state').select('data,version,updated_at').eq('venue_id',cloud.venue).maybeSingle();if(!data)return;
-  $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Someone else saved changes</h3><p class="note">Another manager changed the rota at ${esc(new Date(data.updated_at).toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit'}))}, while you were making changes here.</p>
+  $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Someone else saved changes</h3><p class="note">Another manager changed the rota at ${esc(new Date(data.updated_at).toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'}))}, while you were making changes here.</p>
     <div class="btns" style="margin-top:12px"><button class="btn" id="cTheirs">Load their changes</button><button class="btn ghost" id="cOurs">Keep mine instead</button></div><p class="note" style="margin-top:8px">"Load their changes" drops your last few changes. "Keep mine" replaces theirs.</p></div></div>`;
   $('cTheirs').onclick=()=>{closeModal();applyRemote(data.data,data.version);toast('Loaded the latest team copy')};$('cOurs').onclick=()=>{closeModal();cloud.version=data.version;cloud.dirty=true;pushNow()}}
 async function pollOnce(){if(!cloud.session||document.hidden)return;
@@ -228,12 +228,12 @@ function renderCloudCard(){const c=$('cloudCard');if(!c)return;c.classList.toggl
     $('cIn').onclick=()=>openAuth('signin');$('cNew').onclick=()=>openAuth('create');return}
   c.innerHTML=`<h2>Team sign-in</h2><p class="sub">Signed in as <b>${esc(cloud.session.user.email)}</b>${cloud.venue?` · ${esc(cloud.venueName||'your venue')} · ${cloud.role==='owner'?'Owner':cloud.role==='manager'?'Manager':'Staff'}`:''}.</p>
     <p class="note">${isMgr()?'Your venue\'s rota, team details, reports and stock are kept on this device and in Floor Call\'s online database (Supabase, EU – Ireland region), so other managers can see them. Staff only get the rotas you publish.':'Your rota and requests are kept in Floor Call\'s online database (Supabase, EU – Ireland region).'} <a href="privacy.html" target="_blank" rel="noopener">Privacy notice</a></p>
-    <p class="note" id="cSyncTxt">${cloud.lastSync?'Last synced '+cloud.lastSync.toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit'}):''}</p>
+    <p class="note" id="cSyncTxt">${cloud.lastSync?'Last synced '+cloud.lastSync.toLocaleTimeString(loc(),{hour:'2-digit',minute:'2-digit'}):''}</p>
     <div class="btns">${isMgr()?'<button class="btn ghost" id="cSync">Sync now</button>':''}<button class="btn ghost" id="cOut">Sign out</button></div>`;
   if($('cSync'))$('cSync').onclick=async()=>{if(cloud.dirty)await pushNow();else await pullState(false)};$('cOut').onclick=cloudSignOut}
 
 // --- requests: managers
-const fmtD=x=>parse(x).toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'});
+const fmtD=x=>parse(x).toLocaleDateString(loc(),{weekday:'short',day:'numeric',month:'short'});
 function reqText(r){const p=r.payload||{};
   if(r.kind==='timeoff')return`Time off: ${fmtD(p.from)}${p.to&&p.to!==p.from?' to '+fmtD(p.to):''}${p.why?' · '+esc(p.why):''}`;
   if(r.kind==='swap')return`Swap or cover: ${p.d?fmtD(p.d)+' '+esc(p.start||'')+'–'+esc(p.end||''):''}${p.note?' · '+esc(p.note):''}`;
@@ -241,7 +241,7 @@ function reqText(r){const p=r.payload||{};
 async function loadRequests(){if(!isMgr())return;const{data}=await cloud.client.from('requests').select('id,member_id,kind,payload,status,reply,created_at').eq('venue_id',cloud.venue).order('created_at',{ascending:false}).limit(60);cloud.requests=data||[];renderMgrRequests()}
 function renderMgrRequests(){const c=$('reqCardMgr');if(!c)return;const pend=(cloud.requests||[]).filter(r=>r.status==='pending');const show=cloud.session&&isMgr()&&pend.length;c.classList.toggle('hide',!show);if(!show)return;
   const nameOf=r=>{const m=cloud.members.find(x=>x.id===r.member_id);const p=m&&staffById(m.staff_key);return p?p.name:(m?.display_name||'Someone')};
-  c.innerHTML=`<h2>Requests from staff <span class="reqTag pending">${pend.length}</span></h2>${pend.map(r=>`<div class="reqCard"><b>${esc(nameOf(r))}</b> · ${reqText(r)}<br><small class="note">Sent ${esc(new Date(r.created_at).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</small>
+  c.innerHTML=`<h2>Requests from staff <span class="reqTag pending">${pend.length}</span></h2>${pend.map(r=>`<div class="reqCard"><b>${esc(nameOf(r))}</b> · ${reqText(r)}<br><small class="note">Sent ${esc(new Date(r.created_at).toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</small>
     <div class="btns"><button class="btn sm" data-ok="${esc(r.id)}">Approve</button><button class="btn ghost sm" data-no="${esc(r.id)}">Decline</button></div></div>`).join('')}`;
   c.onclick=async e=>{const id=e.target.dataset.ok||e.target.dataset.no;if(!id)return;const r=cloud.requests.find(x=>x.id===id);if(!r)return;const ok=!!e.target.dataset.ok;
     const reply=ok?'':(prompt('Optional: a short reason for declining','')||'');
@@ -269,11 +269,11 @@ function renderMine(){if(!cloud.session||isMgr())return;const me=cloud.member,ro
   if(!cur){$('mineRota').innerHTML='<h2>Rota</h2><p class="empty">No rota published yet. You\'ll see it here as soon as your manager publishes one.</p>'}
   else{const days=weekDays(cur.week),ix=rotas.indexOf(cur),ppl=cur.data.people||[],mine=ppl.find(x=>x.key===me.staff_key);
     let myHrs=0;(mine?.shifts||[]).forEach(s=>myHrs+=hrs(s.start,s.end));
-    $('mineRota').innerHTML=`<div class="btns" style="justify-content:space-between;align-items:center"><span class="btns"><button class="btn ghost sm" id="wPrev" ${ix<=0?'disabled':''} aria-label="Previous week">‹</button><h2 style="margin:0">Week of ${esc(parse(cur.week).toLocaleDateString('en-IE',{day:'numeric',month:'long'}))}</h2><button class="btn ghost sm" id="wNext" ${ix>=rotas.length-1?'disabled':''} aria-label="Next week">›</button></span><span class="note">${mine?`You: ${(mine.shifts||[]).length} shift${(mine.shifts||[]).length===1?'':'s'}, about ${fmt(myHrs)} hours`:'You\'re not on this week'}</span></div>
+    $('mineRota').innerHTML=`<div class="btns" style="justify-content:space-between;align-items:center"><span class="btns"><button class="btn ghost sm" id="wPrev" ${ix<=0?'disabled':''} aria-label="Previous week">‹</button><h2 style="margin:0">Week of ${esc(parse(cur.week).toLocaleDateString(loc(),{day:'numeric',month:'long'}))}</h2><button class="btn ghost sm" id="wNext" ${ix>=rotas.length-1?'disabled':''} aria-label="Next week">›</button></span><span class="note">${mine?`You: ${(mine.shifts||[]).length} shift${(mine.shifts||[]).length===1?'':'s'}, about ${fmt(myHrs)} hours`:'You\'re not on this week'}</span></div>
       ${days.map(d=>{const my=(mine?.shifts||[]).filter(s=>s.d===d),off=mine&&(mine.off||[]).includes(d),others=ppl.filter(x=>x!==mine&&x.shifts.some(s=>s.d===d));
         return`<div class="myDay ${my.length?'mine':''}"><div><b>${esc(short(d))}</b>${d===today()?' <span class="reqTag pending">Today</span>':''}<div class="who">${others.length?'Also on: '+others.map(x=>esc(x.name)+' '+x.shifts.filter(s=>s.d===d).map(s=>esc(s.start)+'–'+esc(s.end)).join(', ')).join(' · '):''}</div></div>
           <div style="text-align:right">${my.length?my.map(s=>`<div class="myShift">${esc(s.start)}–${esc(s.end)}</div><small class="note">${esc(s.t||'')}</small>`).join(''):off?'<span class="note">Off (booked)</span>':'<span class="note">Off</span>'}</div></div>`}).join('')}
-      <p class="note" style="margin-top:8px">Published ${esc(new Date(cur.published_at).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</p>`;
+      <p class="note" style="margin-top:8px">Published ${esc(new Date(cur.published_at).toLocaleString(loc(),{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</p>`;
     $('wPrev').onclick=()=>{cloud.staffWeek=rotas[ix-1].week;renderMine()};$('wNext').onclick=()=>{cloud.staffWeek=rotas[ix+1].week;renderMine()}}
   const R=cloud.myRequests;
   $('mineReqs').innerHTML=`<h2>My requests</h2>${R.length?R.map(r=>`<div class="reqCard">${reqText(r)} <span class="reqTag ${esc(r.status)}">${r.status==='pending'?'Waiting':r.status[0].toUpperCase()+r.status.slice(1)}</span>${r.reply?`<br><small class="note">Manager: ${esc(r.reply)}</small>`:''}${r.status==='pending'?`<div class="btns"><button class="btn ghost sm" data-cancel="${esc(r.id)}">Cancel</button></div>`:''}</div>`).join(''):'<p class="empty">No requests yet.</p>'}
