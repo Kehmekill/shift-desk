@@ -42,7 +42,7 @@ function pill(state,text){const p=$('syncPill');if(!p)return;p.classList.remove(
 
 // --- sign in / create login
 function openAuth(mode){mode=mode||(joinCode?'create':'signin');
-  $('modalHost').innerHTML=`<div class="modalBack top" id="mb"><div class="modal"><h3>${joinCode?'Join your team on Shift Desk':'Team sign-in'}</h3>
+  $('modalHost').innerHTML=`<div class="modalBack top" id="mb"><div class="modal"><h3>${joinCode?'Join your team on Floor Call':'Team sign-in'}</h3>
     <div class="authTabs"><button class="btn ${mode==='signin'?'':'ghost'} sm" id="aSignin">Sign in</button><button class="btn ${mode==='create'?'':'ghost'} sm" id="aCreate">Create login</button></div>
     <label class="f" for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" inputmode="email">
     <label class="f" for="aPass">Password</label><input id="aPass" type="password" autocomplete="${mode==='create'?'new-password':'current-password'}" placeholder="${mode==='create'?'At least 8 characters':''}">
@@ -50,7 +50,7 @@ function openAuth(mode){mode=mode||(joinCode?'create':'signin');
       <div id="aNewVenue" class="${joinCode?'hide':''}"><label class="f" for="aVenue">Venue name (new venues only)</label><input id="aVenue" value="${esc(db.settings.venue||'')}"></div>`:''}
     <p class="note" id="aMsg" style="min-height:1em"></p>
     <div class="btns" style="margin-top:6px"><button class="btn" id="aGo">${mode==='create'?'Create login':'Sign in'}</button><button class="btn ghost" id="mCancel">Not now</button>${mode==='signin'?'<button class="btn ghost sm" id="aForgot" style="margin-left:auto">Forgot password</button>':''}</div>
-    <p class="note" style="margin-top:10px">Your login is only for Shift Desk. Managers see the full rota and staff details; staff see the published rota and their own requests.</p></div></div>`;
+    <p class="note" style="margin-top:10px">Your login is only for Floor Call. Managers see the full rota and staff details; staff see the published rota and their own requests.</p></div></div>`;
   $('aSignin').onclick=()=>openAuth('signin');$('aCreate').onclick=()=>openAuth('create');$('mCancel').onclick=closeModal;
   if($('aCode'))$('aCode').oninput=e=>$('aNewVenue').classList.toggle('hide',!!e.target.value.trim());
   if($('aForgot'))$('aForgot').onclick=async()=>{const em=$('aEmail').value.trim();if(!em){$('aMsg').textContent='Type your email first.';return}
@@ -148,7 +148,7 @@ async function inviteStaff(staffId,role){const p=staffById(staffId);if(!p)return
   const{data:code,error}=await cloud.client.rpc('make_invite',{p_member:m.id});if(error){toast(cErr(error));return}
   await loadMembers();showInvite(p,code,role)}
 function showInvite(p,code,role){const link=location.origin+location.pathname+'?join='+code,first=(p.name||'').split(' ')[0];
-  const txt=`Hi ${first}, you can now see the rota on Shift Desk${db.settings.venue?' for '+db.settings.venue:''}. Open this link, tap "Create login", and your invite code is filled in: ${link}\nInvite code: ${code} (works once, for 14 days)`;
+  const txt=`Hi ${first}, you can now see the rota on Floor Call${db.settings.venue?' for '+db.settings.venue:''}. Open this link, tap "Create login", and your invite code is filled in: ${link}\nInvite code: ${code} (works once, for 14 days)`;
   $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Invite ${esc(first)} as ${role==='manager'?'a manager':'staff'}</h3><p class="note">Send ${esc(first)} this code or link. It works once and runs out in 14 days.</p><div class="codeBox">${esc(code)}</div>
     <div class="btns">${p.phone?`<a class="btn" href="${esc(waLink(p.phone,txt))}" target="_blank" rel="noopener">Send by WhatsApp</a>`:''}<button class="btn ${p.phone?'ghost':''}" id="iCopy">Copy message</button><button class="btn ghost" id="mCancel">Done</button></div></div></div>`;
   $('iCopy').onclick=()=>copyText(txt,'Invite copied','Invite message');$('mCancel').onclick=()=>{closeModal();renderAccess()}}

@@ -1,4 +1,4 @@
--- Shift Desk: team sign-in and sync
+-- Floor Call: team sign-in and sync
 -- Run once in the Supabase SQL editor. Safe to run again (it drops and recreates the policies and functions).
 --
 -- Privacy design:

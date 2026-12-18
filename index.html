@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e7490">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Shift Desk">
-<title>Shift Desk</title>
+<meta name="apple-mobile-web-app-title" content="Floor Call">
+<title>Floor Call</title>
 <style>
 :root{
   --bg:#f3f5f9;--card:#fff;--ink:#101828;--muted:#5d6779;--line:#d9dee6;--soft:#f3f6fa;--grid:#c3cad6;--plus:#8a94a6;
@@ -321,7 +321,7 @@ table.stockT{width:100%;border-collapse:collapse}
 <div id="boot" aria-label="Loading"><div class="ring"></div></div>
 <header class="top"><div class="in">
   <div class="brand">
-    <h1><span class="logo">S</span>Shift Desk <span class="note" id="venueLabel" style="color:inherit;opacity:.6;font-weight:400"></span></h1>
+    <h1><span class="logo">F</span>Floor Call <span class="note" id="venueLabel" style="color:inherit;opacity:.6;font-weight:400"></span></h1>
     <span class="btns"><button class="staffBtn" id="themeBtn" title="Light or dark mode">Auto theme</button></span>
   </div>
   <nav id="tabs">
@@ -452,7 +452,7 @@ table.stockT{width:100%;border-collapse:collapse}
     <div class="row"><div><label class="f" for="venue">Venue name</label><input id="venue" placeholder="e.g. The Ice Rink"></div><div><label class="f" for="boss">Report goes to</label><input id="boss" placeholder="e.g. General manager"></div><div><label class="f" for="bossMail">Their email</label><input id="bossMail" type="email"></div><div><label class="f" for="me">Your name</label><input id="me"></div></div><label class="chk"><input type="checkbox" id="paidBreaks"> Breaks are paid (don't take them off the hours)</label></div>
   <div class="card"><h2>Backup</h2><p class="sub">Everything is stored on this computer, in this browser. Download a backup now and then, or to move to another computer.</p><p class="note" id="lastBackup" style="margin:-6px 0 12px"></p>
     <div class="btns"><button class="btn" id="exportJson">Download backup</button><label class="btn ghost" style="display:inline-flex;align-items:center">Restore backup<input type="file" id="importJson" accept=".json" class="hide"></label></div></div>
-  <div class="card"><h2>Help</h2><p class="sub">A quick walkthrough of how Shift Desk works.</p><button class="btn ghost" id="showGuide">Show the quick guide</button></div>
+  <div class="card"><h2>Help</h2><p class="sub">A quick walkthrough of how Floor Call works.</p><button class="btn ghost" id="showGuide">Show the quick guide</button></div>
 </section>
 </main>
 
@@ -921,7 +921,7 @@ function diffCells(l){return`<td class="n df ${l.diff<0?'neg':l.diff>0?'pos':''}
 function totalsRow(lines){const t=takeTotals(lines);return`<td>Total<br><small style="font-weight:500;color:var(--muted)">${t.n} of ${lines.length} counted</small></td><td></td><td></td><td class="n ${t.u<0?'neg':t.u>0?'pos':''}">${t.n?signed(t.u):'–'}</td><td class="n d">${t.anyCost?signedEur(t.v):'–'}</td>`}
 let hideDone=false,takeSure=false;
 function renderTake(){const t=db.stockTake,btns=$('takeBtns'),body=$('takeBody'),intro=$('takeIntro');
-  if(!t){intro.textContent='Count everything on the shelves and Shift Desk shows the difference from what it expected, item by item. When you finish, the stock numbers update to what you counted and the stock take is saved below.';
+  if(!t){intro.textContent='Count everything on the shelves and Floor Call shows the difference from what it expected, item by item. When you finish, the stock numbers update to what you counted and the stock take is saved below.';
     btns.innerHTML='<button class="btn ghost sm" id="tkSheet">Download count sheet</button><button class="btn sm" id="tkStart">Start a stock take</button>';body.innerHTML='';
     $('tkStart').onclick=startTake;$('tkSheet').onclick=countSheet;renderTakeHist();return}
   const lines=takeLines();
@@ -1102,7 +1102,7 @@ function showVenue(){$('venueLabel').textContent=db.settings.venue?'· '+db.sett
 $('paidBreaks').checked=!!db.settings.paidBreaks;$('paidBreaks').onchange=()=>{db.settings.paidBreaks=$('paidBreaks').checked;save();refreshAll();toast(db.settings.paidBreaks?'Breaks now count as paid':'Unpaid breaks now taken off hours')};
 ['venue','boss','bossMail','me'].forEach(k=>{$(k).value=db.settings[k]||'';$(k).addEventListener('input',()=>{if(k==='pin')$(k).value=$(k).value.replace(/\D/g,'');db.settings[k]=$(k).value;save();showVenue()})});
 showVenue();
-function doBackup(){db.lastBackup=new Date().toISOString();save();download(`shift-desk-backup-${today()}.json`,JSON.stringify(db,null,2),'application/json');renderBackupTip();showLastBackup();toast('Backup downloaded. Keep it somewhere safe')}
+function doBackup(){db.lastBackup=new Date().toISOString();save();download(`floor-call-backup-${today()}.json`,JSON.stringify(db,null,2),'application/json');renderBackupTip();showLastBackup();toast('Backup downloaded. Keep it somewhere safe')}
 $('exportJson').onclick=doBackup;
 function showLastBackup(){$('lastBackup').textContent=db.lastBackup?'Last backup: '+new Date(db.lastBackup).toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'}):'No backup downloaded yet.'}
 function renderBackupTip(){const now=Date.now(),since=db.lastBackup||db.firstUse,days=(now-new Date(since).getTime())/864e5;
@@ -1111,7 +1111,7 @@ function renderBackupTip(){const now=Date.now(),since=db.lastBackup||db.firstUse
   $('bkNow').onclick=doBackup;$('bkLater').onclick=()=>{db.backupSnooze=now+3*864e5;save();renderBackupTip()}}
 if(!db.firstUse){db.firstUse=new Date().toISOString();save()}
 showLastBackup();renderBackupTip();
-$('importJson').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.staff&&d.shifts&&d.shifts[0]&&d.shifts[0].name)throw 0;db=Object.assign(db,d);save();location.reload()}catch(err){toast('That file is not a Shift Desk backup')}})};
+$('importJson').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.staff&&d.shifts&&d.shifts[0]&&d.shifts[0].name)throw 0;db=Object.assign(db,d);save();location.reload()}catch(err){toast('That file is not a Floor Call backup')}})};
 
 function applyTheme(){const th=db.settings.theme||'auto';if(th==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',th);$('themeBtn').textContent=th==='dark'?'Dark mode':th==='light'?'Light mode':'Auto theme'}
 {let seen=false;try{seen=localStorage.getItem('shiftdesk-priv')==='1'}catch(e){}if(!seen)$('privTip').classList.remove('hide');
@@ -1174,7 +1174,7 @@ function pill(state,text){const p=$('syncPill');if(!p)return;p.classList.remove(
 
 // --- sign in / create login
 function openAuth(mode){mode=mode||(joinCode?'create':'signin');
-  $('modalHost').innerHTML=`<div class="modalBack top" id="mb"><div class="modal"><h3>${joinCode?'Join your team on Shift Desk':'Team sign-in'}</h3>
+  $('modalHost').innerHTML=`<div class="modalBack top" id="mb"><div class="modal"><h3>${joinCode?'Join your team on Floor Call':'Team sign-in'}</h3>
     <div class="authTabs"><button class="btn ${mode==='signin'?'':'ghost'} sm" id="aSignin">Sign in</button><button class="btn ${mode==='create'?'':'ghost'} sm" id="aCreate">Create login</button></div>
     <label class="f" for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" inputmode="email">
     <label class="f" for="aPass">Password</label><input id="aPass" type="password" autocomplete="${mode==='create'?'new-password':'current-password'}" placeholder="${mode==='create'?'At least 8 characters':''}">
@@ -1182,7 +1182,7 @@ function openAuth(mode){mode=mode||(joinCode?'create':'signin');
       <div id="aNewVenue" class="${joinCode?'hide':''}"><label class="f" for="aVenue">Venue name (new venues only)</label><input id="aVenue" value="${esc(db.settings.venue||'')}"></div>`:''}
     <p class="note" id="aMsg" style="min-height:1em"></p>
     <div class="btns" style="margin-top:6px"><button class="btn" id="aGo">${mode==='create'?'Create login':'Sign in'}</button><button class="btn ghost" id="mCancel">Not now</button>${mode==='signin'?'<button class="btn ghost sm" id="aForgot" style="margin-left:auto">Forgot password</button>':''}</div>
-    <p class="note" style="margin-top:10px">Your login is only for Shift Desk. Managers see the full rota and staff details; staff see the published rota and their own requests.</p></div></div>`;
+    <p class="note" style="margin-top:10px">Your login is only for Floor Call. Managers see the full rota and staff details; staff see the published rota and their own requests.</p></div></div>`;
   $('aSignin').onclick=()=>openAuth('signin');$('aCreate').onclick=()=>openAuth('create');$('mCancel').onclick=closeModal;
   if($('aCode'))$('aCode').oninput=e=>$('aNewVenue').classList.toggle('hide',!!e.target.value.trim());
   if($('aForgot'))$('aForgot').onclick=async()=>{const em=$('aEmail').value.trim();if(!em){$('aMsg').textContent='Type your email first.';return}
@@ -1280,7 +1280,7 @@ async function inviteStaff(staffId,role){const p=staffById(staffId);if(!p)return
   const{data:code,error}=await cloud.client.rpc('make_invite',{p_member:m.id});if(error){toast(cErr(error));return}
   await loadMembers();showInvite(p,code,role)}
 function showInvite(p,code,role){const link=location.origin+location.pathname+'?join='+code,first=(p.name||'').split(' ')[0];
-  const txt=`Hi ${first}, you can now see the rota on Shift Desk${db.settings.venue?' for '+db.settings.venue:''}. Open this link, tap "Create login", and your invite code is filled in: ${link}\nInvite code: ${code} (works once, for 14 days)`;
+  const txt=`Hi ${first}, you can now see the rota on Floor Call${db.settings.venue?' for '+db.settings.venue:''}. Open this link, tap "Create login", and your invite code is filled in: ${link}\nInvite code: ${code} (works once, for 14 days)`;
   $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Invite ${esc(first)} as ${role==='manager'?'a manager':'staff'}</h3><p class="note">Send ${esc(first)} this code or link. It works once and runs out in 14 days.</p><div class="codeBox">${esc(code)}</div>
     <div class="btns">${p.phone?`<a class="btn" href="${esc(waLink(p.phone,txt))}" target="_blank" rel="noopener">Send by WhatsApp</a>`:''}<button class="btn ${p.phone?'ghost':''}" id="iCopy">Copy message</button><button class="btn ghost" id="mCancel">Done</button></div></div></div>`;
   $('iCopy').onclick=()=>copyText(txt,'Invite copied','Invite message');$('mCancel').onclick=()=>{closeModal();renderAccess()}}
