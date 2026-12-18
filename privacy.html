@@ -15,13 +15,13 @@
 <p>This notice explains what personal information Floor Call handles, why, where it is kept and what rights people have. It is written for venue owners and managers who use Floor Call, and for their staff.</p>
 
 <h2>Who we are</h2>
-<p>Floor Call is run by Asa Mercier, a sole trader based in Limerick, Ireland. Contact: [email to be added].</p>
+<p>Floor Call is run by Asa Mercier, a sole trader based in Limerick, Ireland. Contact: [email to be added], [postal address to be added].</p>
 
 <h2>Who is responsible for what</h2>
 <div class="box">
-<p><b>The venue is the controller</b> of its staff's information. The venue decides who goes on the rota, what details to enter and how long to keep them.</p>
-<p><b>Floor Call is the processor.</b> We store and process staff information only to run the service for the venue, following the venue's instructions. Our <a href="dpa.html">data processing agreement</a> sets this out.</p>
-<p>For the account details of the people who sign up to Floor Call (managers and staff logins: email address and password), Floor Call is the controller.</p>
+<p><b>The venue is the controller</b> of its staff's information. The venue decides who goes on the rota, what details to enter and how long to keep them. Staff details are entered by your manager.</p>
+<p><b>Floor Call is the processor</b> for the venue. We store and process staff information, including staff logins, only to run the service for the venue and on its instructions. Our <a href="dpa.html">data processing agreement</a> sets this out.</p>
+<p><b>Floor Call is controller only for the venue owner's account and billing details.</b></p>
 </div>
 <p>If you work at a venue and have a question about your information on its rota, ask your manager first. You can also contact us and we'll pass it on and help the venue answer.</p>
 
@@ -31,41 +31,51 @@
 <tr><td>Names, roles</td><td>Staff</td><td>To build and share the rota.</td></tr>
 <tr><td>Mobile number and email, if entered</td><td>Staff</td><td>So the manager can send people their shifts (by WhatsApp, text or email from the manager's own phone).</td></tr>
 <tr><td>Shifts, breaks and hours</td><td>Staff</td><td>Rota, hours for payroll and working-time checks.</td></tr>
-<tr><td>Time off and sick days</td><td>Staff</td><td>So the rota doesn't book people when they're off, and so hours are counted correctly. Sick days are health information: only managers see them, and Floor Call never puts names of people off sick into group-chat messages or reports it writes.</td></tr>
-<tr><td>Clock-in and clock-out times</td><td>Staff</td><td>Timesheets and lateness, if the venue uses the clock-in screen. Clock-in PINs are stored only in scrambled (hashed) form.</td></tr>
+<tr><td>Time off and sick days</td><td>Staff</td><td>So the rota doesn't book people when they're off, and so hours are counted correctly. Sick days are health information: only managers see them, and the group-chat messages and reports Floor Call writes give a count, not names.</td></tr>
+<tr><td>Clock-in and clock-out times</td><td>Staff</td><td>Timesheets and lateness, if the venue uses the clock-in screen. Clock-in PINs are stored only in hashed form.</td></tr>
 <tr><td>Pay rates, if entered; contracted hours; emergency contact; notes</td><td>Staff</td><td>Wage cost estimates and the manager's records. Optional.</td></tr>
 <tr><td>Requests (time off, swaps, availability) and the manager's reply</td><td>Staff with a login</td><td>So staff can ask and managers can answer.</td></tr>
-<tr><td>Email address and password (stored securely by our database provider)</td><td>Anyone with a login</td><td>To sign in.</td></tr>
+<tr><td>Email address and password (the password is stored in hashed form by our database provider)</td><td>Anyone with a login</td><td>To sign in.</td></tr>
+<tr><td>Account and billing details</td><td>Venue owner</td><td>To run the subscription.</td></tr>
 <tr><td>Venue figures (visitor numbers, tickets, takings, incidents, stock)</td><td>The venue</td><td>End-of-night reports and stock. Incident notes may mention people; venues should keep them factual.</td></tr>
 </table>
 <p>Floor Call does not ask for PPS or National Insurance numbers, bank details or dates of birth. Please don't enter them.</p>
 
+<h2>Legal basis</h2>
+<ul>
+<li><b>Staff information:</b> the venue, as employer, is responsible for its lawful basis for recording sick days (normally its employment-law obligations, GDPR Art 6(1)(c) and 9(2)(b), not consent) and for telling its staff how it uses their information. The same goes for the rest of the staff information it enters.</li>
+<li><b>Account and billing details:</b> we use these to perform our contract with the venue owner and to meet tax law.</li>
+</ul>
+<p>No automated decisions with legal or similar effects are made about you. The working-time checks only show notes to the manager.</p>
+
 <h2>Where it is kept</h2>
 <ul>
-<li><b>On the device.</b> Everything a manager enters is saved in the browser on the device they use (browser "local storage"). If a venue never signs in to team sync, nothing leaves that device.</li>
-<li><b>In our database, when signed in.</b> When a venue signs in to team sync, a copy is stored in Floor Call's database, run by Supabase in the EU (Ireland region). Managers of that venue can see the venue's full copy. Staff with a login can see only the rotas their manager publishes (first names, roles and shift times) and their own requests. Booked-off days, the reasons for them and sick days are never shown to other staff.</li>
+<li><b>On the device.</b> Everything a manager enters is saved in the browser on the device they use (browser "local storage"). If a venue never signs in to team sync, no venue data is sent to us. Data saved in the browser is not encrypted, so use a password-protected device.</li>
+<li><b>In our database, when signed in.</b> When a venue signs in to team sync, a copy is stored in Floor Call's database, run by Supabase. Managers of that venue can see the venue's full copy. Staff with a login can see only the rotas their manager publishes (first names, roles and shift times) and their own requests. Booked-off days, the reasons for them and sick days are not shown to other staff.</li>
 <li><b>Files you download.</b> Backups and spreadsheets (payroll hours, clock-ins, notice log) are saved wherever you save them. Keep them private and delete old copies.</li>
 </ul>
+<div class="box"><p><b>Transfers.</b> Data is stored in the EU (Ireland). Our providers are US companies and may access it from outside the EEA, under the EU-US Data Privacy Framework or standard contractual clauses (and the UK equivalents for UK venues) [to confirm].</p></div>
 
 <h2>Browser storage</h2>
 <p>Floor Call does not use advertising or tracking cookies. It uses the browser's local storage to keep the venue's data on the device, remember settings (such as light or dark mode and whether you've seen the privacy tip), keep you signed in, and remember whether the clock-in screen is on and how many wrong PINs have been typed. These are strictly needed for the app to work.</p>
 
-<h2>Sub-processors</h2>
+<h2>Who else is involved</h2>
 <table>
-<tr><th>Who</th><th>What for</th><th>Where</th></tr>
-<tr><td>Supabase Inc.</td><td>Database and sign-in, when a venue uses team sync</td><td>EU (Ireland region)</td></tr>
-<tr><td>GitHub (GitHub Pages)</td><td>Hosting the app's pages for now. GitHub sees normal web request details (such as IP address) when the app is loaded, but not the venue's data.</td><td>Global</td></tr>
+<tr><th>Who</th><th>What for</th></tr>
+<tr><td>Supabase Inc.</td><td>Database and sign-in, when a venue uses team sync. Data stored in the EU (Ireland region).</td></tr>
+<tr><td>Stripe</td><td>Stripe handles payments; we never see card numbers [to confirm].</td></tr>
+<tr><td>GitHub (GitHub Pages)</td><td>Hosts the website only, for now. It sees normal web request details (such as IP address) when the app is loaded, but holds no venue data.</td></tr>
 </table>
 <p>If you sign in with Google or Microsoft, that company confirms who you are and shares your email address with us. If a manager sends a rota by WhatsApp or text, that happens through the manager's own phone and accounts.</p>
 
 <h2>How long it is kept</h2>
-<p>Information is kept while the venue's account is active. When a venue closes its account, its data is deleted from our database within 30 days. Managers can remove a person, their shifts and their login at any time. Data kept only on a device stays there until it is removed from the app or the browser; signing out offers to remove it.</p>
+<p>Information is kept while the venue's account is active. When a venue closes its account, its data is deleted from our database within 30 days. We keep billing records for 6 years, as tax law requires. Managers can remove a person, their shifts and their login at any time. Data kept only on a device stays there until it is removed from the app or the browser; signing out offers to remove it.</p>
 
 <h2>Your rights</h2>
 <p>Under the GDPR you can ask to see the information held about you, to have it corrected or deleted, to restrict or object to its use, and to get a copy in a usable format. For staff information, the venue (as controller) answers these requests, and we help them. You can complain to the Data Protection Commission in Ireland (dataprotection.ie), or to your local data protection authority (for example the ICO in the UK).</p>
 
 <h2>Security</h2>
-<p>Data travels over encrypted connections. In our database, access rules decide who can see each piece of information: managers see their own venue only, staff see only published rotas and their own requests. Clock-in PINs are hashed. Venues should use password-protected devices and run the clock-in screen on a tablet used only for that.</p>
+<p>Data travels over encrypted connections. In our database, access rules decide who can see each piece of information: managers see their own venue only, staff see only published rotas and their own requests. Clock-in PINs are short and are a convenience check, not strong security. Venues should use password-protected devices and run the clock-in screen on a tablet used only for that.</p>
 
 <h2>Changes</h2>
 <p>We'll update this notice when the service changes, and tell venues about important changes.</p>

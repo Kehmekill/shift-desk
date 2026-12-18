@@ -6,7 +6,7 @@ Open it: https://asamercier.github.io/shift-desk/ (moving to https://floorcall.i
 
 ## Where your data is kept
 
-- **Not signed in:** everything you type is saved only in your own browser, on your own device. Nothing is sent to this site or anyone else.
+- **Not signed in:** everything you type is saved only in your own browser, on your own device. No venue data is sent to us. (Browser storage is not encrypted, so use a password-protected device.)
 - **Signed in to team sync (Settings → Team sign-in):** the manager's copy of the venue (rota, team details, time off and sick days, clock-ins, stock, reports, any pay rates you enter) is also stored in Floor Call's database on Supabase, in the EU (Ireland) region, so other managers can see it. Staff with a login only get the rotas you publish (first names, roles and shift times) and their own requests.
 - Signing out offers to remove the venue's data from the device as well.
 
