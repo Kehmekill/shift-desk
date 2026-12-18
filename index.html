@@ -431,6 +431,8 @@ table.stockT{width:100%;border-collapse:collapse}
   <div class="card"><h2>Hours this week</h2><p class="sub">From the rota, including any times you adjusted. When you change someone's shifts, they're flagged here so you can send them the update in one tap.</p>
     <p class="note" id="pendingNote" style="font-weight:600;color:var(--accent)"></p><div id="msgAllWrap"></div>
     <div class="tablewrap"><table class="t" id="hoursTable"></table></div></div>
+  <div class="card" id="noticeCard"><div class="btns" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Shift notice log</h2><button class="btn ghost sm" id="noticeCsv">Download log (CSV)</button></div><p class="sub">A record of when each shift was first published and every change after, with how much notice staff got. Useful if anyone asks, and ready for the UK’s new shift-notice rules (expected 2027).</p>
+    <div class="row" style="align-items:end;max-width:520px"><div><label class="f" for="noticeHrs">Flag changes made less than this many hours before the shift</label><input type="number" id="noticeHrs" min="1" step="1" inputmode="numeric"></div></div><div id="noticeBody" style="margin-top:10px"></div></div>
   <div class="card" id="clockCard"><div class="btns" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Clock-ins</h2><button class="btn ghost sm" id="clockCsv">Download clock-ins (CSV)</button></div><p class="sub">From the clock-in screen. Late means more than 5 minutes after the shift started. Tap Fix to correct a time.</p><div id="clockBody"></div></div>
   <div class="card"><h2>Nights this week</h2><div class="kpis" id="weekStats" style="margin-bottom:14px"></div>
     <div class="tablewrap"><table class="t"><thead><tr><th>Date</th><th class="n">Walk-ins</th><th class="n">Pre-booked</th><th class="n">Tickets</th><th class="n">Incidents</th></tr></thead><tbody id="nightRows"></tbody></table></div></div>
@@ -536,7 +538,7 @@ function hrs(a,b){if(!a||!b)return 0;const[ah,am]=a.split(':').map(Number),[bh,b
 function brkOf(s){if(s.brk!=null&&s.brk!=='')return +s.brk||0;const t=s.tpl&&db.templates.find(x=>x.id===s.tpl);if(t)return +t.brk||0;if(!s.start||!s.end)return 0;const h=hrs(s.start,s.end);return h>6?30:h>4.5?15:0}
 const wh=s=>s.sick?0:Math.max(0,hrs(s.start,s.end)-(db.settings.paidBreaks?0:brkOf(s)/60));
 const tlabel=s=>s.sick?(s.start?'Sick ('+s.start+'–'+s.end+')':'Sick'):s.start+'–'+s.end;
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Could not save on this browser')}}
+function save(){try{trackNotice()}catch(e){}try{localStorage.setItem(KEY,JSON.stringify(db))}catch(e){toast('Could not save on this browser')}}
 let undoSnap=null;function mark(){undoSnap=JSON.stringify(db)}
 function toast(m,undo){const t=$('toast');t.innerHTML=esc(m)+(undo&&undoSnap?' <button id="undoBtn">Undo</button>':'');t.classList.add('show');clearTimeout(toast.t);toast.t=setTimeout(()=>t.classList.remove('show'),undo?6000:1800);
   if(undo&&undoSnap)$('undoBtn').onclick=()=>{db=JSON.parse(undoSnap);undoSnap=null;save();t.classList.remove('show');refreshAll();toast('Undone')}}
@@ -631,7 +633,7 @@ function needUpdate(w){const pub=(db.published||{})[w];if(!pub)return[];const da
   return db.staff.filter(p=>days.some(d=>(pub.snap[p.id+'|'+d]??'')!==cellSig(p.id,d))&&(db.sent||{})[p.id+'|'+w]!==personWeekText(p,days))}
 function remind(msg,undo){const n=needUpdate(week);if(!n.length){toast(msg,undo);return}
   toast(`${msg}. Remember to send ${n.length===1?n[0].name.split(' ')[0]:n.length+' people'} the update`,undo);clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),6000)}
-function publishWeek(){const days=weekDays(week),snap={};db.staff.forEach(p=>days.forEach(d=>snap[p.id+'|'+d]=cellSig(p.id,d)));db.published=db.published||{};db.published[week]={at:new Date().toISOString(),snap};save();renderRota();{const n=db.staff.filter(p=>(db.sent||{})[p.id+'|'+week]!==personWeekText(p,days)&&days.some(d=>shiftsOn(p.id,d).length)).length;toast(n?`Rota published. Publishing doesn't message anyone, so send ${n===1?'1 person':n+' people'} their week from Hours`:'Rota published. Later changes will be highlighted');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),6000)}}
+function publishWeek(){const days=weekDays(week),snap={};db.staff.forEach(p=>days.forEach(d=>snap[p.id+'|'+d]=cellSig(p.id,d)));db.published=db.published||{};db.published[week]={at:new Date().toISOString(),snap};noticePublish(week);save();renderRota();{const n=db.staff.filter(p=>(db.sent||{})[p.id+'|'+week]!==personWeekText(p,days)&&days.some(d=>shiftsOn(p.id,d).length)).length;toast(n?`Rota published. Publishing doesn't message anyone, so send ${n===1?'1 person':n+' people'} their week from Hours`:'Rota published. Later changes will be highlighted');clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),6000)}}
 function brushShift(sid,date){
   if(brush==='erase'){db.shifts=db.shifts.filter(s=>!(s.staffId===sid&&s.date===date));return}
   if(brush==='sick'){const sh=db.shifts.filter(s=>s.staffId===sid&&s.date===date);
@@ -879,7 +881,7 @@ function personWeekText(p,days){const S=db.settings,first=(p.name||'').split(' '
   L.push('');if(work.length)L.push(`Total: ${fmt(tot)} hours${!S.paidBreaks&&days.some(d=>shiftsOn(p.id,d).some(x=>!x.sick&&brkOf(x)))?' after breaks':''}`);if(off.length&&work.length)L.push(`Days off: ${off.join(', ')}`);
   L.push('','Let me know if anything doesn\'t work for you.');if(S.me)L.push(S.me);
   return L.join('\n')}
-function renderWeek(){const days=weekDays(week);renderClock(days);
+function renderWeek(){const days=weekDays(week);renderClock(days);renderNotice(days);
   $('weekTitle2').textContent='Week of '+parse(week).toLocaleDateString('en-IE',{day:'numeric',month:'long'});
   let all=0;
   const body=db.staff.map(p=>{const per=days.map(d=>shiftsOn(p.id,d).reduce((a,s)=>a+wh(s),0));const tot=per.reduce((a,b)=>a+b,0);all+=tot;
@@ -1199,6 +1201,36 @@ $('clockCsv').onclick=()=>{const rows=clockRows(weekDays(week)).filter(r=>r.cs.n
   const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const out=[['Date','Name','Rota','In','Out','Break (min)','Worked (hrs)','Rota (hrs)','Note','Fixed'].map(q).join(',')].concat(rows.map(r=>[r.d,r.p.name,r.sh.map(s=>s.start+'-'+s.end).join(' '),r.cs.first?hmOf(r.cs.first):'',r.cs.last?hmOf(r.cs.last):'',r.cs.n?r.cs.brk:'',r.cs.n?fmt(r.cs.worked):'',fmt(r.ros),r.note,r.cs.edited?'yes':''].map(q).join(',')));
   download(`clock-ins-${week}.csv`,out.join('\n'),'text/csv');setTimeout(()=>longToast('🔒 Clock-ins downloaded. Keep the file somewhere private.'),300)};
 try{if(localStorage.getItem('fc-kiosk')==='1'&&db.settings.kioskCode)setTimeout(kioskOn,300)}catch(e){}
+// ---------- shift notice log: when each shift was given and changed ----------
+const shStart=(d,t)=>{const x=parse(d);const[h,m]=(t||'00:00').split(':').map(Number);x.setHours(h,m,0,0);return x};
+const nSig=o=>o.s+'|'+o.d+'|'+o.st+'-'+o.en+'|'+(o.sk?1:0);
+function noticeOf(s){return{s:s.staffId,d:s.date,st:s.start||'',en:s.end||'',sk:!!s.sick}}
+function nPush(e){(db.notice=db.notice||[]).push(Object.assign({id:uid(),at:new Date().toISOString()},e));if(db.notice.length>5000)db.notice=db.notice.slice(-5000)}
+function noticePublish(w){db.noticeState=db.noticeState||{};const days=new Set(weekDays(w)),now=new Date();
+  db.shifts.filter(s=>days.has(s.date)).forEach(s=>{if(s.example)return;const o=noticeOf(s);if(!db.noticeState[s.id]){if(shStart(o.d,o.st)>now)nPush({kind:'published',shiftId:s.id,...o,hrs:Math.round((shStart(o.d,o.st)-now)/36e5)});db.noticeState[s.id]=o}})}
+function trackNotice(){if(!db.published)return;const st=db.noticeState=db.noticeState||{},now=new Date(),t=today();
+  const live=Object.keys(db.published).filter(w=>addDays(w,6)>=t);if(!live.length)return;const inLive=d=>live.some(w=>d>=w&&d<=addDays(w,6));
+  const cur={};db.shifts.forEach(s=>{if(!s.example&&inLive(s.date))cur[s.id]=s});
+  Object.values(cur).forEach(s=>{const o=noticeOf(s),old=st[s.id];if(old&&nSig(old)===nSig(o))return;
+    const start=shStart(o.d,o.st),oldStart=old?shStart(old.d,old.st):null;
+    if(!old){if(start>now)nPush({kind:'added',shiftId:s.id,...o,hrs:Math.round((start-now)/36e5)})}
+    else if(o.sk&&!old.sk)nPush({kind:'sick',shiftId:s.id,...o,hrs:Math.round((start-now)/36e5)});
+    else if((oldStart>now||start>now))nPush({kind:old.s!==o.s?'moved':'changed',shiftId:s.id,...o,from:old,hrs:Math.round((Math.min(oldStart,start)-now)/36e5)});
+    st[s.id]=o});
+  Object.keys(st).forEach(id=>{if(cur[id])return;const old=st[id];if(!inLive(old.d)){if(old.d<addDays(t,-60))delete st[id];return}const os=shStart(old.d,old.st);if(os>now)nPush({kind:'removed',shiftId:id,...old,hrs:Math.round((os-now)/36e5)});delete st[id]})}
+const nWord={published:'Published',added:'Added after publishing',changed:'Times changed',moved:'Moved to another person',removed:'Cancelled',sick:'Marked sick'};
+function noticeRows(days){const set=new Set(days);return(db.notice||[]).filter(e=>set.has(e.d)||(e.from&&set.has(e.from.d))).sort((a,b)=>b.at.localeCompare(a.at))}
+function renderNotice(days){const el=$('noticeBody');if(!el)return;const lim=+db.settings.noticeHrs||24;$('noticeHrs').value=lim;const rows=noticeRows(days);
+  if(!rows.length){el.innerHTML=`<p class="empty">${(db.published||{})[week]?'No changes since this week was published.':'Publish this week and every shift\u2019s notice is logged from then on.'}</p>`;return}
+  const nm=id=>(staffById(id)||{}).name||'Someone',when=a=>new Date(a).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+  el.innerHTML=`<div class="tablewrap"><table class="t"><thead><tr><th>When</th><th>Who</th><th>Shift</th><th>What happened</th><th class="n">Notice</th><th></th></tr></thead><tbody>${rows.map(e=>{const sh=e.kind!=='published'&&e.kind!=='sick'&&e.hrs<lim;
+    const shift=esc(short(e.d))+' '+esc(e.st+'–'+e.en)+(e.from&&(e.from.d!==e.d||e.from.st!==e.st||e.from.en!==e.en)?` <small class="note">(was ${esc(short(e.from.d))} ${esc(e.from.st+'–'+e.from.en)})</small>`:'');
+    const who=e.kind==='moved'?esc(nm(e.from.s))+' → '+esc(nm(e.s)):esc(nm(e.s));
+    return `<tr><td>${esc(when(e.at))}</td><td>${who}</td><td>${shift}</td><td>${esc(nWord[e.kind]||e.kind)}</td><td class="n">${e.hrs>=48?Math.round(e.hrs/24)+' days':Math.max(0,e.hrs)+' hrs'}</td><td>${sh?'<span class="kTag late">Short notice</span>':''}</td></tr>`}).join('')}</tbody></table></div>`}
+$('noticeHrs').onchange=e=>{const v=Math.max(1,Math.round(+e.target.value||24));db.settings.noticeHrs=v;save();renderNotice(weekDays(week))};
+$('noticeCsv').onclick=()=>{const rows=noticeRows(weekDays(week));if(!rows.length){toast('Nothing logged for this week');return}const lim=+db.settings.noticeHrs||24,q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',nm=id=>(staffById(id)||{}).name||'';
+  const out=[['Logged at','Staff','Shift date','Start','End','What happened','Previous staff','Previous date','Previous start','Previous end','Notice (hours)','Short notice'].map(q).join(',')].concat(rows.map(e=>[new Date(e.at).toLocaleString('en-IE'),nm(e.s),e.d,e.st,e.en,nWord[e.kind]||e.kind,e.from?nm(e.from.s):'',e.from?e.from.d:'',e.from?e.from.st:'',e.from?e.from.en:'',e.hrs,(e.kind!=='published'&&e.kind!=='sick'&&e.hrs<lim)?'yes':''].map(q).join(',')));
+  download(`shift-notice-log-${week}.csv`,out.join('\n'),'text/csv');setTimeout(()=>longToast('🔒 Notice log downloaded. Keep it somewhere private.'),300)};
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
 function longToast(m){toast(m);clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),5000)}
 $('exportCsv').onclick=()=>{setTimeout(()=>longToast('🔒 Payroll file downloaded. Keep it somewhere private.'),300);const days=weekDays(week);const ie=d=>d.split('-').reverse().join('/');const money=n=>n.toFixed(2);
