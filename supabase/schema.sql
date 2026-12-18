@@ -186,3 +186,7 @@ revoke all on public.venues, public.members, public.rota_public, public.requests
 revoke execute on function public.create_venue(text,text), public.make_invite(uuid), public.claim_invite(text), public.save_state(uuid,jsonb,integer) from anon, public;
 grant execute on function public.create_venue(text,text), public.make_invite(uuid), public.claim_invite(text), public.save_state(uuid,jsonb,integer) to authenticated;
 grant execute on function public.is_member(uuid), public.is_manager(uuid), public.is_owner(uuid) to authenticated;
+-- Table access for signed-in users. Row level security above still decides which rows each person can see or change.
+-- (Needed on newer Supabase projects, which no longer grant API access to new tables automatically.)
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on public.venues, public.members, public.venue_state, public.rota_public, public.requests to authenticated;
