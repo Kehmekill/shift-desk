@@ -2,6 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src 'self' https://*.supabase.co; img-src 'self' data: blob:; object-src 'none'; base-uri 'self'; form-action 'self'">
+<script>try{if(localStorage.getItem('fc-kiosk')==='1')document.documentElement.classList.add('kioskBoot')}catch(e){}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0e7490">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -321,6 +323,7 @@ table.stockT{width:100%;border-collapse:collapse}
 .kTag.in{border-color:#2f7fd8;color:#2f7fd8}.kTag.late{border-color:#d99a1e;color:#b07a10}.kTag.brk{border-color:#8a94a6;color:var(--muted)}
 .kiosk{position:fixed;inset:0;z-index:200;background:#0f1726;color:#f3f5f9;display:flex;flex-direction:column;padding:24px 28px;overflow:auto;font-size:18px}
 .kiosk.hide{display:none}
+html.kioskBoot header.top,html.kioskBoot main,html.kioskBoot #modalHost{visibility:hidden}html.kioskBoot #boot{background:#0f1726}
 .kTop{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
 .kTime{font-size:64px;font-weight:700;letter-spacing:-.02em;line-height:1}.kDate{color:#a9b4c8;font-size:20px;margin-top:6px}
 .kVenue{font-size:20px;color:#a9b4c8;text-align:right;flex:1}
@@ -366,7 +369,7 @@ table.stockT{width:100%;border-collapse:collapse}
 <main>
 <!-- ROTA -->
 <section id="rota">
-  <div class="privTip hide" id="privTip"><b>🔒 Keep staff details private</b><span>Everything you enter is saved only in this browser, on this computer. Use it on your own password-protected computer or account, and don't leave it open where staff or customers can see the screen.</span><span class="btns"><button class="btn sm" id="privOk">Got it</button></span></div>
+  <div class="privTip hide" id="privTip"><b>🔒 Keep staff details private</b><span>Everything you enter is saved in this browser, on this device. If you sign in to team sync in Settings, a copy is also kept in Floor Call's online database (Supabase, EU – Ireland region) so your other managers, and staff for published rotas, can see it. Use your own password-protected device, and don't leave it open where staff or customers can see the screen. <a href="privacy.html" target="_blank" rel="noopener">Privacy notice</a></span><span class="btns"><button class="btn sm" id="privOk">Got it</button></span></div>
   <div class="backupTip hide" id="backupTip"></div>
   <div class="todayCard" id="todayCard"></div>
   <div class="weekbar">
@@ -482,7 +485,7 @@ table.stockT{width:100%;border-collapse:collapse}
 <section id="setup" class="hide">
   <div class="card"><h2>Settings</h2><p class="sub">Used for the report.</p>
     <div class="row"><div><label class="f" for="venue">Venue name</label><input id="venue" placeholder="e.g. The Ice Rink"></div><div><label class="f" for="boss">Report goes to</label><input id="boss" placeholder="e.g. General manager"></div><div><label class="f" for="bossMail">Their email</label><input id="bossMail" type="email"></div><div><label class="f" for="me">Your name</label><input id="me"></div></div><label class="chk"><input type="checkbox" id="paidBreaks"> Breaks are paid (don't take them off the hours)</label></div>
-  <div class="card"><h2>Backup</h2><p class="sub">Everything is stored on this computer, in this browser. Download a backup now and then, or to move to another computer.</p><p class="note" id="lastBackup" style="margin:-6px 0 12px"></p>
+  <div class="card"><h2>Backup</h2><p class="sub">Everything is stored in this browser on this device (and online too, if you've signed in to team sync). Download a backup now and then, or to move to another computer.</p><p class="note" id="lastBackup" style="margin:-6px 0 12px"></p>
     <div class="btns"><button class="btn" id="exportJson">Download backup</button><label class="btn ghost" style="display:inline-flex;align-items:center">Restore backup<input type="file" id="importJson" accept=".json" class="hide"></label></div></div>
   <div class="card"><h2>Help</h2><p class="sub">A quick walkthrough of how Floor Call works.</p><button class="btn ghost" id="showGuide">Show the quick guide</button></div>
 </section>
@@ -509,6 +512,50 @@ try{
         db.shifts.push({id:uid(),staffId:byName[s.name],date:s.date,start:s.in,end:s.out,tpl:null})});}
   }
 }catch(e){}
+// ---------- data checks: anything loaded from this browser, a backup file or the cloud is cleaned before use ----------
+// (stops a booby-trapped backup or synced copy from running code: colours, times, numbers and ids must look right)
+const TIME_RE=/^\d\d:\d\d$/,DATE_RE=/^\d{4}-\d\d-\d\d$/,COL_RE=/^#[0-9a-f]{6}$/i;
+const cleanId=v=>String(v??'').replace(/[^A-Za-z0-9_-]/g,'').slice(0,64);
+const cleanNum=v=>{const n=Number(v);return isFinite(n)?n:0};
+const cleanNumOrBlank=v=>v===''||v==null?'':(isFinite(Number(v))&&String(v).trim()!==''?Number(v):'');
+const cleanNumStr=v=>v===''||v==null?'':(isFinite(Number(v))?String(v).trim():'');
+const cleanStr=v=>v==null?'':typeof v==='object'?'':String(v);
+const isObj=x=>!!x&&typeof x==='object'&&!Array.isArray(x);
+const validWhen=v=>typeof v==='string'&&!isNaN(new Date(v).getTime());
+function sanitizeDb(d){if(!isObj(d))return d;
+  const arr=k=>(d[k]=Array.isArray(d[k])?d[k].filter(isObj):[]);
+  if(!isObj(d.settings))d.settings={};const S=d.settings;
+  ['venue','boss','bossMail','me','country'].forEach(k=>{if(S[k]!=null)S[k]=cleanStr(S[k])});
+  if(S.noticeHrs!=null)S.noticeHrs=cleanNumOrBlank(S.noticeHrs);
+  if(S.kioskCode!=null&&!/^\d{4,6}$/.test(String(S.kioskCode)))delete S.kioskCode;
+  if(S.pinSalt!=null&&!/^[0-9a-f]{32}$/.test(String(S.pinSalt)))delete S.pinSalt;
+  if(S.clockSince!=null&&!DATE_RE.test(S.clockSince))delete S.clockSince;
+  d.roles=Array.isArray(d.roles)?d.roles.map(cleanStr).filter(Boolean):d.roles;
+  arr('staff').forEach(p=>{p.id=cleanId(p.id)||uid();['name','role','phone','email','notes','emName','emPhone'].forEach(k=>{if(p[k]!=null)p[k]=cleanStr(p[k])});
+    ['rate','contract'].forEach(k=>{if(p[k]!=null)p[k]=cleanNumStr(p[k])});if(p.startDate!=null&&!DATE_RE.test(p.startDate))p.startDate='';
+    if(p.pin!=null&&!/^\d{4}$/.test(String(p.pin)))delete p.pin;if(p.pinHash!=null&&!/^[0-9a-f]{64}$/.test(String(p.pinHash)))delete p.pinHash;
+    if(p.contact!=null&&p.contact!=='text')p.contact='whatsapp';if(Array.isArray(p.unavail))p.unavail=p.unavail.map(cleanStr);else delete p.unavail;p.example=!!p.example||undefined;p.under18=!!p.under18||undefined});
+  d.templates=arr('templates').filter(t=>TIME_RE.test(t.start)&&TIME_RE.test(t.end));
+  d.templates.forEach((t,i)=>{t.id=cleanId(t.id)||uid();t.name=cleanStr(t.name);if(!COL_RE.test(t.color||''))t.color=COLORS[i%COLORS.length];if(t.brk!=null)t.brk=cleanNum(t.brk);if(t.min!=null)t.min=cleanNum(t.min)});
+  d.shifts=arr('shifts').filter(s=>DATE_RE.test(s.date)&&((TIME_RE.test(s.start)&&TIME_RE.test(s.end))||(s.sick&&!s.start&&!s.end)));
+  d.shifts.forEach(s=>{s.id=cleanId(s.id)||uid();s.staffId=cleanId(s.staffId);s.tpl=s.tpl?cleanId(s.tpl):null;if(!s.start){s.start='';s.end=''}if(s.brk!=null&&s.brk!=='')s.brk=cleanNum(s.brk);s.sick=!!s.sick||undefined;s.example=!!s.example||undefined});
+  d.timeOff=arr('timeOff').filter(o=>DATE_RE.test(o.from));d.timeOff.forEach(o=>{o.id=cleanId(o.id)||uid();o.staffId=cleanId(o.staffId);if(!DATE_RE.test(o.to||''))o.to=o.from;o.why=cleanStr(o.why)});
+  if(!isObj(d.nights))d.nights={};Object.keys(d.nights).forEach(k=>{const n=d.nights[k];if(!DATE_RE.test(k)||!isObj(n)){delete d.nights[k];return}
+    ['walk','booked','tix','take'].forEach(f=>{if(n[f]!=null)n[f]=cleanNumStr(n[f])});['inc','fwd'].forEach(f=>{if(n[f]!=null)n[f]=cleanStr(n[f])})});
+  if(d.stock!=null){arr('stock').forEach(i=>{i.id=cleanId(i.id)||uid();i.name=cleanStr(i.name);i.area=cleanStr(i.area);i.supplier=i.supplier!=null?cleanStr(i.supplier):i.supplier;i.qty=Math.max(0,cleanNum(i.qty));['cost','price','min','target'].forEach(k=>{if(k in i)i[k]=cleanNumOrBlank(i[k])})})}
+  if(d.stockLog!=null){d.stockLog=arr('stockLog').filter(x=>validWhen(x.ts));d.stockLog.forEach(x=>{['name','type','note'].forEach(k=>x[k]=cleanStr(x[k]));x.chg=cleanNum(x.chg);x.after=cleanNum(x.after)})}
+  if(d.stockTakes!=null){d.stockTakes=arr('stockTakes').filter(r=>validWhen(r.finished));d.stockTakes.forEach(r=>{r.id=cleanId(r.id)||uid();r.by=cleanStr(r.by);r.started=cleanStr(r.started);
+    r.lines=(Array.isArray(r.lines)?r.lines:[]).filter(isObj).map(l=>({name:cleanStr(l.name),exp:cleanNum(l.exp),counted:cleanNum(l.counted),cost:l.cost==null||l.cost===''?null:cleanNum(l.cost)}));r.items=cleanNum(r.items);r.units=cleanNum(r.units);r.value=r.value==null?null:cleanNum(r.value)})}
+  if(d.stockTake!=null){const t=d.stockTake;if(!isObj(t)||!validWhen(t.started))d.stockTake=null;else{t.by=cleanStr(t.by);const ex={},ct={};
+    Object.entries(isObj(t.expected)?t.expected:{}).forEach(([k,v])=>ex[cleanId(k)]=cleanNum(v));Object.entries(isObj(t.counts)?t.counts:{}).forEach(([k,v])=>ct[cleanId(k)]=v===''||v==null?'':cleanNum(v));t.expected=ex;t.counts=ct}}
+  if(d.clock!=null){d.clock=arr('clock').filter(c=>DATE_RE.test(c.date)&&validWhen(c.at)&&['in','out','breakStart','breakEnd'].includes(c.type));d.clock.forEach(c=>{c.id=cleanId(c.id)||uid();c.staffId=cleanId(c.staffId);if(c.brk!=null)c.brk=cleanNum(c.brk);c.edited=!!c.edited||undefined})}
+  const cleanN=o=>({s:cleanId(o.s),d:DATE_RE.test(o.d)?o.d:'',st:TIME_RE.test(o.st)?o.st:'',en:TIME_RE.test(o.en)?o.en:'',sk:!!o.sk});
+  if(d.notice!=null){d.notice=arr('notice').filter(e=>validWhen(e.at)&&DATE_RE.test(e.d)).map(e=>Object.assign({id:cleanId(e.id)||uid(),at:e.at,kind:['published','added','changed','moved','removed','sick'].includes(e.kind)?e.kind:'changed',shiftId:cleanId(e.shiftId),hrs:cleanNum(e.hrs)},cleanN(e),isObj(e.from)?{from:cleanN(e.from)}:{}))}
+  if(d.noticeState!=null){const ns={};if(isObj(d.noticeState))Object.entries(d.noticeState).forEach(([k,o])=>{if(isObj(o)&&DATE_RE.test(o.d))ns[cleanId(k)]=cleanN(o)});d.noticeState=ns}
+  if(d.published!=null){const pb={};if(isObj(d.published))Object.entries(d.published).forEach(([k,v])=>{if(DATE_RE.test(k)&&isObj(v)&&validWhen(v.at))pb[k]={at:v.at,snap:isObj(v.snap)?v.snap:{}}});d.published=pb}
+  if(d.sent!=null&&!isObj(d.sent))d.sent={};
+  return d}
+sanitizeDb(db);
 const ROLES=['Manager','Box office','Medic','Ice marshal','Retail host'];
 if(!Array.isArray(db.roles))db.roles=ROLES.slice();
 const roleSelect=(id,v)=>{const list=[...db.roles,...(v&&!db.roles.includes(v)?[v]:[])];if(!list.length)list.push('Staff');const cur=list.includes(v)?v:list[0];return`<select id="${id}">${list.map(r=>`<option ${r===cur?'selected':''}>${esc(r)}</option>`).join('')}</select>`};
@@ -574,12 +621,12 @@ $('tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(b)showTab(b.datase
 
 // ---------- rota ----------
 function renderPalette(){
-  const sw=db.templates.map(t=>`<button class="swatch ${brush===t.id?'on':''}" data-b="${t.id}"><span class="dot" style="background:${t.color}"></span>${esc(t.name)} <small>${t.start}–${t.end}</small>${brush===t.id?`<span class="swEdit" data-edit="${t.id}" role="button" tabindex="0" title="Edit ${esc(t.name)}" aria-label="Edit ${esc(t.name)} shift">⋯</span>`:''}</button>`).join('');
-  $('palette').innerHTML=sw+`<button class="swatch ${brush==='custom'?'on':''}" data-b="custom"><span class="dot" style="background:var(--muted)"></span>Custom <small>${custom.start}–${custom.end}</small> <span class="note" style="font-size:12px">✎</span></button>`+
+  const sw=db.templates.map(t=>`<button class="swatch ${brush===t.id?'on':''}" data-b="${esc(t.id)}"><span class="dot" style="background:${esc(t.color)}"></span>${esc(t.name)} <small>${esc(t.start)}–${esc(t.end)}</small>${brush===t.id?`<span class="swEdit" data-edit="${esc(t.id)}" role="button" tabindex="0" title="Edit ${esc(t.name)}" aria-label="Edit ${esc(t.name)} shift">⋯</span>`:''}</button>`).join('');
+  $('palette').innerHTML=sw+`<button class="swatch ${brush==='custom'?'on':''}" data-b="custom"><span class="dot" style="background:var(--muted)"></span>Custom <small>${esc(custom.start)}–${esc(custom.end)}</small> <span class="note" style="font-size:12px">✎</span></button>`+
     `<button class="swatch ${brush==='sick'?'on':''}" data-b="sick"><span class="dot sickdot"></span>Sick</button>`+`<button class="swatch ${brush==='erase'?'on':''}" data-b="erase"><span class="dot" style="background:transparent;border:2px solid var(--warn)"></span>Day off / clear</button>`+`<button class="swatch newTpl" data-newtpl="1" title="Add a shift type">+ New shift</button>`;
   const t=tplById(brush);
-  const pillDot=brush==='erase'?'background:transparent;border:2px solid var(--warn)':brush==='sick'?'':`background:${t?t.color:'var(--muted)'}`;
-  const pillTxt=brush==='erase'?'Day off / clear':brush==='sick'?'Sick':`${esc(t?t.name:'Custom')} ${t?t.start+'–'+t.end:custom.start+'–'+custom.end}`;
+  const pillDot=brush==='erase'?'background:transparent;border:2px solid var(--warn)':brush==='sick'?'':`background:${t?esc(t.color):'var(--muted)'}`;
+  const pillTxt=brush==='erase'?'Day off / clear':brush==='sick'?'Sick':`${esc(t?t.name:'Custom')} ${esc(t?t.start+'–'+t.end:custom.start+'–'+custom.end)}`;
   const how=brush==='erase'?'Tap a day to clear it.':brush==='sick'?'Tap a day to mark someone off sick.':'Tap a day to add it, and tap it again to remove it. For a split shift, add a second shift to the same day.';
   $('brushHint').innerHTML=`<span class="selLine"><span class="selLab">Selected</span><span class="selPill"><span class="dot ${brush==='sick'?'sickdot':''}" style="${pillDot}"></span>${pillTxt}</span><span class="how">${how}</span></span>`;
   document.querySelectorAll('#palette .swatch').forEach(b=>b.setAttribute('aria-pressed',b.classList.contains('on')));
@@ -597,7 +644,7 @@ $('palette').addEventListener('click',e=>{if(e.target.dataset.edit){openTplEdito
 function openTplEditor(id){const t=id?tplById(id):null,col=t?t.color:COLORS[db.templates.length%COLORS.length];
   $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>${t?'Edit '+esc(t.name):'New shift type'}</h3>
     <div class="row" style="margin-top:10px"><div><label class="f" for="teName">Name</label><input id="teName" value="${t?esc(t.name):''}" placeholder="e.g. Late"></div></div>
-    <div class="row"><div><label class="f" for="teStart">Start</label><input type="time" id="teStart" value="${t?t.start:'12:00'}"></div><div><label class="f" for="teEnd">Finish</label><input type="time" id="teEnd" value="${t?t.end:'20:00'}"></div></div>
+    <div class="row"><div><label class="f" for="teStart">Start</label><input type="time" id="teStart" value="${t?esc(t.start):'12:00'}"></div><div><label class="f" for="teEnd">Finish</label><input type="time" id="teEnd" value="${t?esc(t.end):'20:00'}"></div></div>
     <div class="row"><div><label class="f" for="teBrk">Break (minutes)</label><input type="number" id="teBrk" min="0" step="5" inputmode="numeric" value="${t?+t.brk||0:30}"></div><div><label class="f" for="teMin">Minimum staff on</label><input type="number" id="teMin" min="0" step="1" inputmode="numeric" value="${t?+t.min||0:0}"></div></div>
     <label class="f">Colour</label><div class="btns" id="teCols">${COLORS.map(c=>`<button class="colPick ${c===col?'on':''}" data-col="${c}" style="background:${c}" aria-label="Colour ${c}"></button>`).join('')}</div>
     ${t?`<label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-top:12px"><input type="checkbox" id="teApply" checked style="width:auto"> Also update ${esc(t.name)} shifts already on the rota, from today on</label>`:''}
@@ -611,7 +658,7 @@ function openTplEditor(id){const t=id?tplById(id):null,col=t?t.color:COLORS[db.t
       save();closeModal();renderRota();renderTeam();toast(`${name} saved${n?`, and ${n} shift${n===1?'':'s'} on the rota updated`:''}`,true)}
     else{const nt={id:uid(),name,start,end,brk,min,color:pick};db.templates.push(nt);brush=nt.id;save();closeModal();renderRota();renderTeam();toast(name+' added and selected',true)}};
   setTimeout(()=>{const el=$('teName');if(el&&!t)el.focus()},50)}
-function openCustom(){$('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Custom hours</h3><p class="note">Set the times, then tap days on the rota.</p><div class="row" style="margin-top:10px"><div><label class="f" for="cStart">Start</label><input type="time" id="cStart" value="${custom.start}"></div><div><label class="f" for="cEnd">Finish</label><input type="time" id="cEnd" value="${custom.end}"></div></div><div class="btns" style="margin-top:14px"><button class="btn" id="cOk">Use these hours</button><button class="btn ghost" id="mCancel">Cancel</button></div></div></div>`;
+function openCustom(){$('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Custom hours</h3><p class="note">Set the times, then tap days on the rota.</p><div class="row" style="margin-top:10px"><div><label class="f" for="cStart">Start</label><input type="time" id="cStart" value="${esc(custom.start)}"></div><div><label class="f" for="cEnd">Finish</label><input type="time" id="cEnd" value="${esc(custom.end)}"></div></div><div class="btns" style="margin-top:14px"><button class="btn" id="cOk">Use these hours</button><button class="btn ghost" id="mCancel">Cancel</button></div></div></div>`;
   $('cOk').onclick=()=>{custom={start:$('cStart').value,end:$('cEnd').value};brush='custom';closeModal();renderPalette()};$('mCancel').onclick=closeModal}
 
 
@@ -654,10 +701,10 @@ function initials(n){return n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0
 function avColor(id){let h=0;for(const c of id)h=(h*31+c.charCodeAt(0))%360;return`hsl(${h} 55% 45%)`}
 function renderToday(){const t=today(),now=new Date(),hm=pad(now.getHours())+':'+pad(now.getMinutes());const on=onShift(t).filter(x=>!x.s.sick);
   const cur=on.filter(x=>x.s.start<=hm&&(x.s.end>hm||x.s.end<x.s.start)),next=on.filter(x=>x.s.start>hm),sick=onShift(t).filter(x=>x.s.sick);
-  const pill=x=>`<span class="tPill"><span class="av sm" style="background:${avColor(x.p.id)}">${esc(initials(x.p.name))}</span>${esc(x.p.name.split(' ')[0])} <small>${x.s.start}–${x.s.end}</small></span>`;
+  const pill=x=>`<span class="tPill"><span class="av sm" style="background:${avColor(x.p.id)}">${esc(initials(x.p.name))}</span>${esc(x.p.name.split(' ')[0])} <small>${esc(x.s.start)}–${esc(x.s.end)}</small></span>`;
   $('todayCard').innerHTML=`<div><small>Today · ${esc(nice(t))}</small><div class="tRow"><b>On now</b>${cur.length?cur.map(pill).join(''):'<span class="note">No one</span>'}</div><div class="tRow"><b>Later</b>${next.length?next.map(pill).join(''):'<span class="note">No one else today</span>'}</div>${sick.length?`<div class="tRow"><b>Off sick</b>${sick.map(x=>esc(x.p.name)).join(', ')}</div>`:''}${(o=>o.length?`<div class="tRow"><b>Booked off</b>${o.map(p=>esc(p.name)).join(', ')}</div>`:'')(db.staff.filter(p=>offOn(p.id,t)))}</div>`}
-function chipHtml(s){if(s.sick)return`<span class="chip sick" data-shift="${s.id}" data-drag="1" title="Sick"><b>Sick</b>${s.start?`<small>${s.start}–${s.end}</small>`:''}</span>`;const t=tplById(s.tpl);const c=t?t.color:'#667085';const b=brkOf(s);
-  return`<span class="chip" data-shift="${s.id}" data-drag="1" style="border-left-color:${c};background:${c}22;background:color-mix(in srgb,${c} 15%,var(--card))" title="${t?esc(t.name)+' · ':''}${s.start}–${s.end}${b?' · '+b+' min break':''}"><b>${esc(t?t.name:'Custom')}</b><small>${s.start}–${s.end}</small></span>`}
+function chipHtml(s){if(s.sick)return`<span class="chip sick" data-shift="${esc(s.id)}" data-drag="1" title="Sick"><b>Sick</b>${s.start?`<small>${esc(s.start)}–${esc(s.end)}</small>`:''}</span>`;const t=tplById(s.tpl);const c=esc(t&&COL_RE.test(t.color)?t.color:'#667085');const b=+brkOf(s)||0;
+  return`<span class="chip" data-shift="${esc(s.id)}" data-drag="1" style="border-left-color:${c};background:${c}22;background:color-mix(in srgb,${c} 15%,var(--card))" title="${t?esc(t.name)+' · ':''}${esc(s.start)}–${esc(s.end)}${b?' · '+b+' min break':''}"><b>${esc(t?t.name:'Custom')}</b><small>${esc(s.start)}–${esc(s.end)}</small></span>`}
 function offOn(sid,d){return(db.timeOff||[]).find(o=>o.staffId===sid&&o.from<=d&&d<=(o.to||o.from))}
 function shiftSpan(d,s){const[sh,sm]=s.start.split(':').map(Number),[eh,em]=s.end.split(':').map(Number);const a=parse(d);a.setHours(sh,sm,0,0);const b=parse(d);b.setHours(eh,em,0,0);if(b<=a)b.setDate(b.getDate()+1);return[a,b]}
 function weekChecks(days){const out=[];
@@ -694,12 +741,12 @@ function renderRota(){
   h+=cols.map(d=>`<th class="day ${d===t?'today':''}">${ph?esc(nice(d)):`<label><input type="checkbox" data-selday="${d}" ${sel.days.has(d)?'checked':''}> ${esc(short(d))}</label>`}</th>`).join('')+'<th class="n">Week</th></tr></thead><tbody>';
   h+=db.staff.map(p=>{let tot=0;
     days.forEach(d=>shiftsOn(p.id,d).forEach(s=>tot+=wh(s)));
-    const cells=cols.map(d=>{const sh=shiftsOn(p.id,d);const ch=pub&&(pub.snap[p.id+'|'+d]??'')!==cellSig(p.id,d);const off=offOn(p.id,d);return`<td class="cell${ch?' changed':''}" data-cell="${p.id}|${d}">${off?`<span class="offTag" title="${esc('Booked off'+(off.why?': '+off.why:''))}">Off${off.why?' · '+esc(off.why):''}</span>`:''}${sh.map(chipHtml).join('')}</td>`}).join('');
-    const over=p.contract&&tot>+p.contract?` title="Over contracted ${p.contract} h"` :'';
-    return`<tr><td class="name"><div class="nameRow"><label class="tick"><input type="checkbox" data-selstaff="${p.id}" ${sel.staff.has(p.id)?'checked':''} aria-label="Tick ${esc(p.name)} for bulk"></label><button class="person" data-editp="${p.id}" title="Edit ${esc(p.name)}"><span class="av" style="background:${avColor(p.id)}">${esc(initials(p.name))}</span><span class="pn">${esc(p.name)}<small class="${p.example?'ex':''}">${esc(p.role||'')}${p.example?' · example':''}</small></span></button></div></td>${cells}<td class="tot"${over}>${fmt(tot)}${p.contract?`<small class="note" style="display:block;font-weight:400">of ${esc(p.contract)}</small>`:''}</td></tr>`}).join('');
+    const cells=cols.map(d=>{const sh=shiftsOn(p.id,d);const ch=pub&&(pub.snap[p.id+'|'+d]??'')!==cellSig(p.id,d);const off=offOn(p.id,d);return`<td class="cell${ch?' changed':''}" data-cell="${esc(p.id)}|${esc(d)}">${off?`<span class="offTag" title="${esc('Booked off'+(off.why?': '+off.why:''))}">Off${off.why?' · '+esc(off.why):''}</span>`:''}${sh.map(chipHtml).join('')}</td>`}).join('');
+    const over=p.contract&&tot>+p.contract?` title="Over contracted ${esc(p.contract)} h"` :'';
+    return`<tr><td class="name"><div class="nameRow"><label class="tick"><input type="checkbox" data-selstaff="${esc(p.id)}" ${sel.staff.has(p.id)?'checked':''} aria-label="Tick ${esc(p.name)} for bulk"></label><button class="person" data-editp="${esc(p.id)}" title="Edit ${esc(p.name)}"><span class="av" style="background:${avColor(p.id)}">${esc(initials(p.name))}</span><span class="pn">${esc(p.name)}<small class="${p.example?'ex':''}">${esc(p.role||'')}${p.example?' · example':''}</small></span></button></div></td>${cells}<td class="tot"${over}>${fmt(tot)}${p.contract?`<small class="note" style="display:block;font-weight:400">of ${esc(p.contract)}</small>`:''}</td></tr>`}).join('');
   // minimum cover row
   const mins=db.templates.filter(x=>+x.min>0);
-  if(mins.length){h+='</tbody><tfoot><tr><td class="name coverLbl"><b>Cover</b><small>min staff per shift</small></td>'+cols.map(d=>`<td class="cover">${mins.map(x=>{const n=coverCount(x,d);return`<span class="cv ${n<+x.min?'short':'ok'}" title="${esc(x.name)}: ${n} of ${x.min} needed">${n<+x.min?'⚠ ':''}${esc(x.name)} ${n}/${x.min}</span>`}).join('')}</td>`).join('')+'<td></td></tr></tfoot>';$('rotaGrid').innerHTML=h;}
+  if(mins.length){h+='</tbody><tfoot><tr><td class="name coverLbl"><b>Cover</b><small>min staff per shift</small></td>'+cols.map(d=>`<td class="cover">${mins.map(x=>{const n=coverCount(x,d);return`<span class="cv ${n<+x.min?'short':'ok'}" title="${esc(x.name)}: ${n} of ${+x.min} needed">${n<+x.min?'⚠ ':''}${esc(x.name)} ${n}/${+x.min}</span>`}).join('')}</td>`).join('')+'<td></td></tr></tfoot>';$('rotaGrid').innerHTML=h;}
   else $('rotaGrid').innerHTML=h+'</tbody>';
   renderWeekSum(days);renderChecks(days);
 }
@@ -777,10 +824,10 @@ function confirmBox(title,text,ok,fn){$('modalHost').innerHTML=`<div class="moda
   $('mOk').onclick=()=>{closeModal();fn()};$('mCancel').onclick=closeModal;$('mb').onclick=e=>{if(e.target.id==='mb')closeModal()}}
 function openShiftEditor(id){const s=db.shifts.find(x=>x.id===id);if(!s)return;const p=staffById(s.staffId);
   $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>${esc(p?.name||'')}</h3><p class="note">${esc(nice(s.date))}. Change the times if they left early or stayed late.</p>
-  <div class="row" style="margin-top:10px"><div><label class="f" for="eStart">Start</label><input type="time" id="eStart" value="${s.start}"></div><div><label class="f" for="eEnd">Finish</label><input type="time" id="eEnd" value="${s.end}"></div><div><label class="f" for="eBrk">Break (mins)</label><input type="number" id="eBrk" min="0" step="5" inputmode="numeric" value="${brkOf(s)}"></div></div>
+  <div class="row" style="margin-top:10px"><div><label class="f" for="eStart">Start</label><input type="time" id="eStart" value="${esc(s.start)}"></div><div><label class="f" for="eEnd">Finish</label><input type="time" id="eEnd" value="${esc(s.end)}"></div><div><label class="f" for="eBrk">Break (mins)</label><input type="number" id="eBrk" min="0" step="5" inputmode="numeric" value="${+brkOf(s)||0}"></div></div>
   <label style="display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:600"><input type="checkbox" id="eSick" style="width:18px;height:18px" ${s.sick?'checked':''}> Off sick for this shift (hours not counted)</label>
   <div class="splitBox"><b>Working a split shift?</b><span class="note">Add another shift for ${esc(p?.name?.split(' ')[0]||'them')} on this day.</span>
-  <div class="btns" style="margin-top:8px">${db.templates.filter(t=>t.id!==s.tpl).map(t=>`<button class="btn ghost sm" data-addtpl="${t.id}"><span class="dot" style="background:${t.color};display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px"></span>+ ${esc(t.name)} ${t.start}–${t.end}</button>`).join('')}<button class="btn ghost sm" id="eOther">+ Other times</button></div>
+  <div class="btns" style="margin-top:8px">${db.templates.filter(t=>t.id!==s.tpl).map(t=>`<button class="btn ghost sm" data-addtpl="${esc(t.id)}"><span class="dot" style="background:${esc(t.color)};display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px"></span>+ ${esc(t.name)} ${esc(t.start)}–${esc(t.end)}</button>`).join('')}<button class="btn ghost sm" id="eOther">+ Other times</button></div>
   <div class="row hide" id="eOtherRow" style="margin-top:8px"><div><label class="f" for="eStart2">Start</label><input type="time" id="eStart2" value="16:00"></div><div><label class="f" for="eEnd2">Finish</label><input type="time" id="eEnd2" value="22:30"></div><div><button class="btn" id="eSecond" style="width:100%">Add shift</button></div></div></div>
   <div class="btns" style="margin-top:14px"><button class="btn" id="eSave">Save</button><button class="btn danger" id="eDel">Remove shift</button><button class="btn ghost" id="mCancel">Cancel</button></div></div></div>`;
   $('mb').querySelectorAll('[data-addtpl]').forEach(b=>b.onclick=()=>{const t=tplById(b.dataset.addtpl);if(!t)return;mark();db.shifts.push({id:uid(),staffId:s.staffId,date:s.date,start:t.start,end:t.end,tpl:t.id});save();closeModal();renderRota();remind(t.name+' added as well',true)});
@@ -793,27 +840,31 @@ function openShiftEditor(id){const s=db.shifts.find(x=>x.id===id);if(!s)return;c
 // ---------- team ----------
 function renderTeam(){if($('tRole'))$('tRole').outerHTML=roleSelect('tRole',$('tRole').value||'');
   $('roleList').innerHTML=db.roles.length?db.roles.map((r,i)=>{const n=db.staff.filter(p=>p.role===r).length;return`<div class="listrow"><span><b>${esc(r)}</b> <span class="note">${n} ${n===1?'person':'people'}</span></span><button class="btn ghost sm" data-delrole="${i}">Remove</button></div>`}).join(''):'<p class="empty">No roles yet. Add one above.</p>';
-  $('staffList').innerHTML=db.staff.length?db.staff.map(p=>`<div class="listrow"><span><b>${esc(p.name)}</b> <span class="note">${[p.role,p.phone,p.email,p.rate?'€'+p.rate+'/h':'',p.contract?p.contract+' h/week':''].filter(Boolean).map(esc).join(' · ')}</span>${p.notes?`<br><span class="note">${esc(p.notes)}</span>`:''}</span><span class="btns"><button class="btn ghost sm" data-editstaff="${p.id}">Edit</button><button class="btn ghost sm" data-delstaff="${p.id}">Remove</button></span></div>`).join(''):'<p class="empty">No one added yet.</p>';
-  $('tplList').innerHTML=db.templates.length?db.templates.map(t=>`<div class="listrow"><span><span class="dot" style="background:${t.color}"></span><b>${esc(t.name)}</b> <span class="note">${t.start}–${t.end} · ${fmt(Math.max(0,hrs(t.start,t.end)-(db.settings.paidBreaks?0:(+t.brk||0)/60)))} h ${db.settings.paidBreaks?'paid':'paid after break'}</span></span><span class="btns"><label class="brkIn">Break <input type="number" min="0" step="5" inputmode="numeric" value="${+t.brk||0}" data-tplbrk="${t.id}" aria-label="Break minutes for ${esc(t.name)}"> min</label><label class="brkIn">Min staff <input type="number" min="0" step="1" inputmode="numeric" value="${+t.min||0}" data-tplmin="${t.id}" aria-label="Minimum staff for ${esc(t.name)}"></label><button class="btn ghost sm" data-deltpl="${t.id}">Remove</button></span></div>`).join(''):'<p class="empty">No shift types yet.</p>';
+  $('staffList').innerHTML=db.staff.length?db.staff.map(p=>`<div class="listrow"><span><b>${esc(p.name)}</b> <span class="note">${[p.role,p.phone,p.email,p.rate?'€'+p.rate+'/h':'',p.contract?p.contract+' h/week':''].filter(Boolean).map(esc).join(' · ')}</span>${p.notes?`<br><span class="note">${esc(p.notes)}</span>`:''}</span><span class="btns"><button class="btn ghost sm" data-editstaff="${esc(p.id)}">Edit</button><button class="btn ghost sm" data-delstaff="${esc(p.id)}">Remove</button></span></div>`).join(''):'<p class="empty">No one added yet.</p>';
+  $('tplList').innerHTML=db.templates.length?db.templates.map(t=>`<div class="listrow"><span><span class="dot" style="background:${esc(t.color)}"></span><b>${esc(t.name)}</b> <span class="note">${esc(t.start)}–${esc(t.end)} · ${fmt(Math.max(0,hrs(t.start,t.end)-(db.settings.paidBreaks?0:(+t.brk||0)/60)))} h ${db.settings.paidBreaks?'paid':'paid after break'}</span></span><span class="btns"><label class="brkIn">Break <input type="number" min="0" step="5" inputmode="numeric" value="${+t.brk||0}" data-tplbrk="${esc(t.id)}" aria-label="Break minutes for ${esc(t.name)}"> min</label><label class="brkIn">Min staff <input type="number" min="0" step="1" inputmode="numeric" value="${+t.min||0}" data-tplmin="${esc(t.id)}" aria-label="Minimum staff for ${esc(t.name)}"></label><button class="btn ghost sm" data-deltpl="${esc(t.id)}">Remove</button></span></div>`).join(''):'<p class="empty">No shift types yet.</p>';
 }
 $('addStaff').onclick=()=>{const name=$('tName').value.trim();if(!name){toast('Add a name');return}
   db.staff.push({id:uid(),name,role:$('tRole').value.trim(),phone:$('tPhone').value.trim()});save();$('tName').value=$('tRole').value=$('tPhone').value='';renderTeam();toast(name+' added')};
 $('addTpl').onclick=()=>{const name=$('sName').value.trim(),start=$('sStart').value,end=$('sEnd').value;if(!name||!start||!end){toast('Add a name, start and finish');return}
   db.templates.push({id:uid(),name,start,end,brk:Math.max(0,+$('sBrk').value||0),color:COLORS[db.templates.length%COLORS.length]});save();$('sName').value=$('sStart').value=$('sEnd').value='';$('sBrk').value='30';renderTeam();toast('Shift type added')};
-const PFIELDS=[['name','Full name','text'],['role','Role','role'],['phone','Mobile','tel'],['email','Email','email'],['rate','Hourly rate (€)','number'],['contract','Contracted hours a week','number'],['startDate','Start date','date'],['emName','Emergency contact name','text'],['emPhone','Emergency contact phone','tel'],['pin','Clock-in PIN (4 digits)','pin'],['notes','Notes (availability, training, etc.)','area']];
+const PFIELDS=[['name','Full name','text'],['role','Role','role'],['phone','Mobile','tel'],['email','Email','email'],['rate','Hourly rate (€)','number'],['contract','Contracted hours a week','number'],['startDate','Start date','date'],['emName','Emergency contact name','text'],['emPhone','Emergency contact phone','tel'],['pin','Clock-in PIN','pin'],['notes','Notes (availability, training, etc.)','area']];
 function openPersonEditor(id){const p=staffById(id);if(!p)return;
-  const fld=([k,l,t])=>`<div class="${t==='area'?'full':''}"><label class="f" for="pf_${k}">${l}</label>${t==='role'?roleSelect('pf_'+k,p[k]||''):t==='area'?`<textarea id="pf_${k}" style="min-height:70px">${esc(p[k]||'')}</textarea>`:`<input id="pf_${k}" type="${t==='tel'||t==='pin'?'text':t}" ${t==='tel'?'inputmode="tel"':''} ${t==='pin'?'inputmode="numeric" maxlength="4" autocomplete="off"':''} ${t==='number'?'min="0" step="0.5"':''} value="${esc(p[k]||'')}">`}</div>`;
+  const fld=([k,l,t])=>t==='pin'?`<div><label class="f" for="pf_pin">${l} <span class="reqTag" id="pfPinState" style="margin-left:4px">${hasPin(p)?'PIN set':'No PIN yet'}</span></label><input id="pf_pin" type="text" inputmode="numeric" maxlength="4" autocomplete="off" placeholder="${hasPin(p)?'Change PIN: type 4 new digits':'Set a PIN: 4 digits'}" aria-label="${hasPin(p)?'Change PIN':'Set a PIN'}"></div>`:`<div class="${t==='area'?'full':''}"><label class="f" for="pf_${k}">${l}</label>${t==='role'?roleSelect('pf_'+k,p[k]||''):t==='area'?`<textarea id="pf_${k}" style="min-height:70px">${esc(p[k]||'')}</textarea>`:`<input id="pf_${k}" type="${t==='tel'||t==='pin'?'text':t}" ${t==='tel'?'inputmode="tel"':''} ${t==='pin'?'inputmode="numeric" maxlength="4" autocomplete="off"':''} ${t==='number'?'min="0" step="0.5"':''} value="${esc(p[k]||'')}">`}</div>`;
   $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal wide"><h3>Edit ${esc(p.name)}</h3><p class="note">PPS numbers and bank details belong in your payroll software, not here.</p>
     <div class="pgrid">${PFIELDS.map(fld).join('')}</div>
     <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px"><b>Time off</b><p class="note" style="margin:2px 0 6px">Booked-off days show on the rota, and you're warned if a shift lands on one. This saves straight away.</p><div id="toList"></div>
       <div class="row" style="align-items:end;margin-top:6px"><div><label class="f" for="toFrom">From</label><input type="date" id="toFrom"></div><div><label class="f" for="toTo">To</label><input type="date" id="toTo"></div><div><label class="f" for="toWhy">Reason</label><select id="toWhy"><option>Holiday</option><option>Unavailable</option><option>Appointment</option><option>Other</option></select></div><div><button class="btn ghost" id="toAdd" style="width:100%">Book off</button></div></div></div>
     <div class="pgrid" style="margin-top:8px"><div><label class="f" for="pf_contact">Send rota by</label><select id="pf_contact"><option value="whatsapp" ${p.contact!=='text'?'selected':''}>WhatsApp</option><option value="text" ${p.contact==='text'?'selected':''}>Text message</option></select></div></div>
     <div class="btns" style="margin-top:16px;justify-content:space-between"><span class="btns"><button class="btn" id="mSave">Save</button><button class="btn ghost" id="mCancel">Cancel</button></span><button class="btn danger" id="mDel">Remove person</button></div></div></div>`;
-  $('mSave').onclick=()=>{const np=$('pf_pin').value.trim();if(np&&!/^\d{4}$/.test(np)){toast('The clock-in PIN must be 4 digits');return}if(np&&db.staff.some(o=>o.id!==p.id&&o.pin===np)){toast('Someone else already has that PIN');return}PFIELDS.forEach(([k])=>{const v=$('pf_'+k).value.trim();if(k==='name'&&!v)return;p[k]=v});p.contact=$('pf_contact').value;delete p.example;save();closeModal();refreshAll();toast('Saved')};
+  $('mSave').onclick=async()=>{const np=$('pf_pin').value.trim();if(np&&!PIN_RE.test(np)){toast('The clock-in PIN must be 4 digits');return}
+    if(np&&!canHash()){toast('This browser can\'t store PINs safely. Open Floor Call from its https:// address');return}
+    if(np&&await pinTaken(np,p.id)){toast('Someone else already has that PIN');return}
+    const vals={};PFIELDS.forEach(([k])=>{if(k!=='pin')vals[k]=$('pf_'+k).value.trim()});const contact=$('pf_contact').value,ph=np?await pinHash(np):null;
+    Object.entries(vals).forEach(([k,v])=>{if(k==='name'&&!v)return;p[k]=v});if(ph){p.pinHash=ph;delete p.pin}p.contact=contact;delete p.example;save();closeModal();refreshAll();toast(ph?'Saved, with the new PIN':'Saved')};
   $('mDel').onclick=()=>removePerson(id);$('mCancel').onclick=closeModal;$('mb').onclick=e=>{if(e.target.id==='mb')closeModal()};
   const fmtD=x=>parse(x).toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'});
   const drawTo=()=>{const L=(db.timeOff||[]).filter(o=>o.staffId===id&&(o.to||o.from)>=monday(today())).sort((a,b)=>a.from.localeCompare(b.from));
-    $('toList').innerHTML=L.length?L.map(o=>`<div class="toRow"><span>${esc(fmtD(o.from))}${o.to&&o.to!==o.from?' to '+esc(fmtD(o.to)):''} · ${esc(o.why||'Time off')}</span><button class="iconBtn" data-todel="${o.id}" aria-label="Remove this time off">✕</button></div>`).join(''):'<p class="note" style="margin:0">No time off booked.</p>'};
+    $('toList').innerHTML=L.length?L.map(o=>`<div class="toRow"><span>${esc(fmtD(o.from))}${o.to&&o.to!==o.from?' to '+esc(fmtD(o.to)):''} · ${esc(o.why||'Time off')}</span><button class="iconBtn" data-todel="${esc(o.id)}" aria-label="Remove this time off">✕</button></div>`).join(''):'<p class="note" style="margin:0">No time off booked.</p>'};
   drawTo();$('toList').onclick=e=>{const k=e.target.dataset.todel;if(!k)return;db.timeOff=(db.timeOff||[]).filter(o=>o.id!==k);save();drawTo();renderRota();toast('Time off removed')};
   $('toAdd').onclick=()=>{let f=$('toFrom').value,t=$('toTo').value||f;if(!f){toast('Pick the first day off');return}if(t<f)[f,t]=[t,f];mark();(db.timeOff=db.timeOff||[]).push({id:uid(),staffId:id,from:f,to:t,why:$('toWhy').value});save();drawTo();renderRota();$('toFrom').value=$('toTo').value='';toast('Time off booked',true)}}
 function removePerson(id){const p=staffById(id);if(!p)return;closeModal();mark();
@@ -853,7 +904,7 @@ function buildReport(){const d=$('d').value,n=db.nights[d]||{},S=db.settings;con
   if(w+b)r+=`Walk-in share: ${pct(w,b)}%\n`;r+=`Tickets sold: ${n.tix||'–'}${vs(n.tix,'tix')}\n`;if(n.take)r+=`Takings: €${n.take}${vs(n.take,'take',true)}\n`;
   {const ws=monday(d);if(d!==ws&&weekDays(ws).some(x=>x<d&&db.nights[x]&&(db.nights[x].tix||db.nights[x].take))){let wt=0,wk=0;weekDays(ws).filter(x=>x<=d).forEach(x=>{const m=db.nights[x];if(m){wt+=+m.tix||0;wk+=+m.take||0}});if(wt||wk)r+=`Week so far: ${wt} tickets${wk?', '+eur(wk)+' takings':''}\n`}}
   r+=`\nIncidents:\n${inc.length?inc.map(x=>'- '+x).join('\n'):'- None'}\n\nTo address going forward:\n${fwd.length?fwd.map(x=>'- '+x).join('\n'):'- Nothing new'}\n`;
-  const worked=on.filter(x=>!x.s.sick),sickToday=on.filter(x=>x.s.sick);if(worked.length)r+=`\nStaff on: ${[...new Set(worked.map(x=>x.p.name))].join(', ')} (${fmt(tot)} hours total)\n`;if(sickToday.length)r+=`Off sick: ${[...new Set(sickToday.map(x=>x.p.name))].join(', ')}\n`;
+  const worked=on.filter(x=>!x.s.sick),sickToday=on.filter(x=>x.s.sick);if(worked.length)r+=`\nStaff on: ${[...new Set(worked.map(x=>x.p.name))].join(', ')} (${fmt(tot)} hours total)\n`;if(sickToday.length){const n=new Set(sickToday.map(x=>x.p.id)).size;r+=`Off sick: ${n} ${n===1?'person':'people'}\n`} // health data: a count, not names
   const tmr=onShift(addDays(d,1)).filter(x=>!x.s.sick);if(tmr.length)r+=`\nOn tomorrow: ${tmr.map(x=>`${x.p.name.split(' ')[0]} ${x.s.start}–${x.s.end}`).join(', ')}\n`;
   const lowNow=stockList().filter(isLow);if(lowNow.length)r+=`\nRunning low: ${lowNow.map(i=>`${i.name} (${+i.qty||0} left)`).join(', ')}\n`;
   r=(r+`\nThanks,\n${S.me||''}`).trim();$('reportText').textContent=r;$('mailHead').textContent=`To: ${S.bossMail||S.boss||'—'}  ·  Subject: End-of-night report ${d}`;return r}
@@ -887,23 +938,23 @@ function renderWeek(){const days=weekDays(week);renderClock(days);renderNotice(d
   const body=db.staff.map(p=>{const per=days.map(d=>shiftsOn(p.id,d).reduce((a,s)=>a+wh(s),0));const tot=per.reduce((a,b)=>a+b,0);all+=tot;
     const txt=personWeekText(p,days),key=p.id+'|'+week,sent=(db.sent||{})[key];
     const status=sent===txt?'<span class="note">Sent ✓</span>':(sent?'<span class="pillx">Changed, send update</span>':(tot?'<span class="pillx">Not sent yet</span>':''));
-    const send=p.phone?(p.contact==='text'?`<a class="btn sm" data-mark="${key}" href="${esc(smsLink(p.phone,txt))}">Text</a> <a class="note" data-mark="${key}" href="${esc(waLink(p.phone,txt))}" target="_blank" rel="noopener">WhatsApp</a>`:`<a class="btn sm" data-mark="${key}" href="${esc(waLink(p.phone,txt))}" target="_blank" rel="noopener">WhatsApp</a> <a class="note" data-mark="${key}" href="${esc(smsLink(p.phone,txt))}">Text</a>`):`<button class="btn ghost sm" data-addphone="${p.id}">+ Add mobile</button>`;
-    const sickN=days.filter(d=>shiftsOn(p.id,d).some(s=>s.sick)).length;return`<tr><td><b>${esc(p.name)}</b>${sickN?` <span class="pillsick">${sickN} sick ${sickN===1?'day':'days'}</span>`:''}<br>${status}</td>${per.map(h=>`<td class="n d">${h?fmt(h):'–'}</td>`).join('')}<td class="n"><b>${fmt(tot)}</b></td><td class="n d">${p.rate?'€'+(tot*p.rate).toFixed(2):'–'}</td><td class="n" style="white-space:nowrap">${send}</td></tr>`}).join('');
+    const send=p.phone?(p.contact==='text'?`<a class="btn sm" data-mark="${esc(key)}" href="${esc(smsLink(p.phone,txt))}">Text</a> <a class="note" data-mark="${esc(key)}" href="${esc(waLink(p.phone,txt))}" target="_blank" rel="noopener">WhatsApp</a>`:`<a class="btn sm" data-mark="${esc(key)}" href="${esc(waLink(p.phone,txt))}" target="_blank" rel="noopener">WhatsApp</a> <a class="note" data-mark="${esc(key)}" href="${esc(smsLink(p.phone,txt))}">Text</a>`):`<button class="btn ghost sm" data-addphone="${esc(p.id)}">+ Add mobile</button>`;
+    const sickN=days.filter(d=>shiftsOn(p.id,d).some(s=>s.sick)).length;return`<tr><td><b>${esc(p.name)}</b>${sickN?` <span class="pillsick">${sickN} sick ${sickN===1?'day':'days'}</span>`:''}<br>${status}</td>${per.map(h=>`<td class="n d">${h?fmt(h):'–'}</td>`).join('')}<td class="n"><b>${fmt(tot)}</b></td><td class="n d">${p.rate?esc(eur(tot*p.rate)):'–'}</td><td class="n" style="white-space:nowrap">${send}</td></tr>`}).join('');
   const wages=db.staff.reduce((a,p)=>a+(p.rate?days.reduce((x,d)=>x+shiftsOn(p.id,d).reduce((y,s)=>y+wh(s),0),0)*p.rate:0),0);
-  $('hoursTable').innerHTML=db.staff.length?`<thead><tr><th>Name</th>${days.map(d=>`<th class="n d">${esc(short(d))}</th>`).join('')}<th class="n">Total</th><th class="n d">Wages</th><th class="n">Send their week</th></tr></thead><tbody>${body}<tr><td><b>Everyone</b></td>${days.map(()=>'<td class="d"></td>').join('')}<td class="n"><b>${fmt(all)}</b></td><td class="n d"><b>${wages?'€'+wages.toFixed(2):'–'}</b></td><td></td></tr></tbody>`:'<tbody><tr><td class="empty">Add your team to see hours.</td></tr></tbody>';
+  $('hoursTable').innerHTML=db.staff.length?`<thead><tr><th>Name</th>${days.map(d=>`<th class="n d">${esc(short(d))}</th>`).join('')}<th class="n">Total</th><th class="n d">Wages</th><th class="n">Send their week</th></tr></thead><tbody>${body}<tr><td><b>Everyone</b></td>${days.map(()=>'<td class="d"></td>').join('')}<td class="n"><b>${fmt(all)}</b></td><td class="n d"><b>${wages?esc(eur(wages)):'–'}</b></td><td></td></tr></tbody>`:'<tbody><tr><td class="empty">Add your team to see hours.</td></tr></tbody>';
   const pending=db.staff.filter(p=>{const t=personWeekText(p,days),s=(db.sent||{})[p.id+'|'+week];return s!==t&&(s||days.some(d=>shiftsOn(p.id,d).length))}).length;
   const pl=pendingPeople(days);$('msgAllWrap').innerHTML=pl.length?`<button class="btn" id="msgAll" style="margin:4px 0 10px">Message everyone who needs it (${pl.length})</button>`:'';if(pl.length)$('msgAll').onclick=()=>openMsgQueue(pl.map(p=>p.id),0);
   $('pendingNote').textContent=pending?`${pending} ${pending===1?'person needs':'people need'} their rota sent or updated. Tap WhatsApp or Text next to each name.`:'Everyone is up to date.';
   let walk=0,booked=0,tix=0,take=0,inc=0;days.forEach(d=>{const n=db.nights[d];if(n){walk+=+n.walk||0;booked+=+n.booked||0;tix+=+n.tix||0;take+=+n.take||0;inc+=lines(n.inc).length}});
-  $('weekStats').innerHTML=[['Walk-ins',walk],['Pre-booked',booked],['Walk-in share',pct(walk,booked)+'%'],['Tickets sold',tix],['Takings','€'+fmt(take)],['Incidents',inc],['Staff hours',fmt(all)],['Wage cost',wages?eur(wages):'–'],['Wages vs takings',wages&&take?Math.round(wages/take*100)+'%':'–']].map(([k,v])=>`<div class="kpi"><small>${k}</small><b>${v}</b></div>`).join('');
-  $('nightRows').innerHTML=days.map(d=>{const n=db.nights[d]||{};return`<tr><td>${esc(short(d))}</td><td class="n">${n.walk||'–'}</td><td class="n">${n.booked||'–'}</td><td class="n">${n.tix||'–'}</td><td class="n">${lines(n.inc).length}</td></tr>`}).join('')}
+  $('weekStats').innerHTML=[['Walk-ins',walk],['Pre-booked',booked],['Walk-in share',pct(walk,booked)+'%'],['Tickets sold',tix],['Takings','€'+fmt(take)],['Incidents',inc],['Staff hours',fmt(all)],['Wage cost',wages?eur(wages):'–'],['Wages vs takings',wages&&take?Math.round(wages/take*100)+'%':'–']].map(([k,v])=>`<div class="kpi"><small>${esc(k)}</small><b>${esc(v)}</b></div>`).join('');
+  $('nightRows').innerHTML=days.map(d=>{const n=db.nights[d]||{};return`<tr><td>${esc(short(d))}</td><td class="n">${esc(n.walk||'–')}</td><td class="n">${esc(n.booked||'–')}</td><td class="n">${esc(n.tix||'–')}</td><td class="n">${lines(n.inc).length}</td></tr>`}).join('')}
 // ---------- stock ----------
 const eur=n=>'€'+(+n||0).toLocaleString('en-IE',{minimumFractionDigits:2,maximumFractionDigits:2});
 const AREAS=['Shop','Store'];
 function areaOf(i){return AREAS.includes(i.area)?i.area:''}
 function areaRank(a,order){const o=order||AREAS;const k=o.indexOf(a);return k<0?99:k}
 function bySpot(order){return(a,b)=>areaRank(areaOf(a),order)-areaRank(areaOf(b),order)||a.name.localeCompare(b.name)}
-function areaSel(i){return`<select class="areaSel" data-skarea="${i.id}" aria-label="Where ${esc(i.name)} is kept"><option value=""${areaOf(i)?'':' selected'}>Where is it?</option>${AREAS.map(a=>`<option${areaOf(i)===a?' selected':''}>${a}</option>`).join('')}</select>`}
+function areaSel(i){return`<select class="areaSel" data-skarea="${esc(i.id)}" aria-label="Where ${esc(i.name)} is kept"><option value=""${areaOf(i)?'':' selected'}>Where is it?</option>${AREAS.map(a=>`<option${areaOf(i)===a?' selected':''}>${a}</option>`).join('')}</select>`}
 function grpRow(a,n,cols){return`<tr class="grp"><td colspan="${cols}">${a?esc(a):'Not sorted yet'} <small>· ${n} item${n===1?'':'s'}</small></td></tr>`}
 function withGroups(list,cols,rowFn){let out='',cur=null;list.forEach((x,ix)=>{const a=x.area!==undefined?x.area:areaOf(x);if(a!==cur){cur=a;out+=grpRow(a,list.filter(y=>(y.area!==undefined?y.area:areaOf(y))===a).length,cols)}out+=rowFn(x)});return out}
 function hasNum(v){return v!==''&&v!=null&&!isNaN(+v)}
@@ -917,12 +968,12 @@ function renderStock(){const all=stockList().slice().sort(bySpot()),q=($('skFind
   let units=0,vc=0,vp=0,low=0;all.forEach(i=>{units+=+i.qty||0;vc+=(+i.qty||0)*(+i.cost||0);vp+=(+i.qty||0)*(+i.price||0);if((+i.qty||0)===0)low++});
   const tile=(l,v,c='')=>`<div class="ws ${c}"><small>${l}</small><b>${v}</b></div>`;
   $('skSum').innerHTML=tile('Items',all.length)+tile('Units in stock',units)+tile('Value at cost',vc?eur(vc):'–')+tile('Value at price',vp?eur(vp):'–')+tile('Out of stock',low,low?'warnT':'')+(all.some(i=>hasNum(i.min))?tile('Running low',all.filter(isLow).length,all.some(isLow)?'warnT':'okT'):'');
-  $('skTable').innerHTML=all.length?`<thead><tr><th>Item</th><th class="n">In stock</th><th class="n d">Cost each</th><th class="n d">Price each</th><th class="n">Value</th><th></th></tr></thead><tbody>${withGroups(list,6,i=>`<tr class="${(+i.qty||0)===0?'out':''}"><td><b>${esc(i.name)}</b>${isLow(i)?`<span class="lowTag">Low · order ${orderQty(i)}</span>`:''}<br>${areaSel(i)}${i.supplier?` <small class="note">${esc(i.supplier)}</small>`:''}</td>
-    <td class="n"><span class="qtyBox"><button class="qb" data-skdec="${i.id}" aria-label="One less ${esc(i.name)}">−</button><input type="number" min="0" step="1" inputmode="numeric" value="${+i.qty||0}" data-skqty="${i.id}" aria-label="Quantity of ${esc(i.name)}"><button class="qb" data-skinc="${i.id}" aria-label="One more ${esc(i.name)}">+</button></span></td>
-    <td class="n d"><input class="money" type="number" min="0" step="0.01" inputmode="decimal" value="${i.cost??''}" placeholder="–" data-skcost="${i.id}" aria-label="Cost each of ${esc(i.name)}"></td>
-    <td class="n d"><input class="money" type="number" min="0" step="0.01" inputmode="decimal" value="${i.price??''}" placeholder="–" data-skprice="${i.id}" aria-label="Price each of ${esc(i.name)}"></td>
+  $('skTable').innerHTML=all.length?`<thead><tr><th>Item</th><th class="n">In stock</th><th class="n d">Cost each</th><th class="n d">Price each</th><th class="n">Value</th><th></th></tr></thead><tbody>${withGroups(list,6,i=>`<tr class="${(+i.qty||0)===0?'out':''}"><td><b>${esc(i.name)}</b>${isLow(i)?`<span class="lowTag">Low · order ${+orderQty(i)||0}</span>`:''}<br>${areaSel(i)}${i.supplier?` <small class="note">${esc(i.supplier)}</small>`:''}</td>
+    <td class="n"><span class="qtyBox"><button class="qb" data-skdec="${esc(i.id)}" aria-label="One less ${esc(i.name)}">−</button><input type="number" min="0" step="1" inputmode="numeric" value="${+i.qty||0}" data-skqty="${esc(i.id)}" aria-label="Quantity of ${esc(i.name)}"><button class="qb" data-skinc="${esc(i.id)}" aria-label="One more ${esc(i.name)}">+</button></span></td>
+    <td class="n d"><input class="money" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(i.cost??'')}" placeholder="–" data-skcost="${esc(i.id)}" aria-label="Cost each of ${esc(i.name)}"></td>
+    <td class="n d"><input class="money" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(i.price??'')}" placeholder="–" data-skprice="${esc(i.id)}" aria-label="Price each of ${esc(i.name)}"></td>
     <td class="n">${i.cost!==''&&i.cost!=null?eur((+i.qty||0)*(+i.cost||0)):'–'}</td>
-    <td class="n" style="white-space:nowrap"><button class="iconBtn" data-skedit="${i.id}" title="Edit ${esc(i.name)}" aria-label="Edit ${esc(i.name)}">✎</button><button class="iconBtn" data-skdel="${i.id}" title="Remove ${esc(i.name)}" aria-label="Remove ${esc(i.name)}">✕</button></td></tr>`)||`<tr><td colspan="6" class="empty">No items match "${esc(q)}".</td></tr>`}</tbody>`:'<tbody><tr><td class="empty">No stock yet. Add your first item above.</td></tr></tbody>';
+    <td class="n" style="white-space:nowrap"><button class="iconBtn" data-skedit="${esc(i.id)}" title="Edit ${esc(i.name)}" aria-label="Edit ${esc(i.name)}">✎</button><button class="iconBtn" data-skdel="${esc(i.id)}" title="Remove ${esc(i.name)}" aria-label="Remove ${esc(i.name)}">✕</button></td></tr>`)||`<tr><td colspan="6" class="empty">No items match "${esc(q)}".</td></tr>`}</tbody>`:'<tbody><tr><td class="empty">No stock yet. Add your first item above.</td></tr></tbody>';
   $('skCounted').textContent=(db.stockTake?'A stock take is in progress further down. ':'')+(db.stockUpdated?'Last updated: '+new Date(db.stockUpdated).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'');renderTake();renderOrder();renderStockLog()}
 function stockTouched(){db.stockUpdated=new Date().toISOString();save()}
 function addStock(){const name=$('skName').value.trim();if(!name){toast('Type the item name first');$('skName').focus();return}
@@ -950,7 +1001,7 @@ const hasCost=i=>i.cost!==''&&i.cost!=null;
 function takeOrder(){const o=db.takeOrder;return Array.isArray(o)&&o.length===AREAS.length&&AREAS.every(a=>o.includes(a))?o:AREAS}
 function takeLines(){const t=db.stockTake;return stockList().slice().sort(bySpot(takeOrder())).map(i=>{const exp=t.expected[i.id]??(+i.qty||0),c=t.counts[i.id];const counted=c===''||c==null?null:+c;return{id:i.id,name:i.name,area:areaOf(i),exp,counted,diff:counted==null?null:counted-exp,cost:hasCost(i)?+i.cost:null}})}
 function takeTotals(lines){let n=0,u=0,v=0,anyCost=false;lines.forEach(l=>{if(l.counted==null)return;n++;u+=l.diff;if(l.cost!=null){anyCost=true;v+=l.diff*l.cost}});return{n,u,v,anyCost}}
-function diffCells(l){return`<td class="n df ${l.diff<0?'neg':l.diff>0?'pos':''}" data-tkd="${l.id}">${l.diff==null?'–':signed(l.diff)}</td><td class="n d" data-tkv="${l.id}">${l.diff==null||l.cost==null?'–':signedEur(l.diff*l.cost)}</td>`}
+function diffCells(l){return`<td class="n df ${l.diff<0?'neg':l.diff>0?'pos':''}" data-tkd="${esc(l.id)}">${l.diff==null?'–':esc(signed(l.diff))}</td><td class="n d" data-tkv="${esc(l.id)}">${l.diff==null||l.cost==null?'–':signedEur(l.diff*l.cost)}</td>`}
 function totalsRow(lines){const t=takeTotals(lines);return`<td>Total<br><small style="font-weight:500;color:var(--muted)">${t.n} of ${lines.length} counted</small></td><td></td><td></td><td class="n ${t.u<0?'neg':t.u>0?'pos':''}">${t.n?signed(t.u):'–'}</td><td class="n d">${t.anyCost?signedEur(t.v):'–'}</td>`}
 let hideDone=false,takeSure=false;
 function renderTake(){const t=db.stockTake,btns=$('takeBtns'),body=$('takeBody'),intro=$('takeIntro');
@@ -962,7 +1013,7 @@ function renderTake(){const t=db.stockTake,btns=$('takeBtns'),body=$('takeBody')
   btns.innerHTML='<button class="btn ghost sm" id="tkCancel">Cancel stock take</button><button class="btn sm" id="tkFinish">Finish and update stock</button>';
   body.innerHTML=`<div class="row" style="margin-bottom:10px;align-items:end"><div><label class="f" for="tkBy">Counted by</label><input id="tkBy" placeholder="Your name" value="${esc(t.by||'')}"></div><div><label style="display:flex;gap:8px;align-items:center;font-size:14px;padding:10px 0"><input type="checkbox" id="tkHide" ${hideDone?'checked':''} style="width:auto"> Only show items not counted yet</label></div><div><button class="btn ghost sm" id="tkRoute">Count the ${esc(takeOrder()[1])} first</button></div></div>
     <p class="note" style="margin:0 0 10px">Tip: press <b>=</b> when the count matches what's expected. Use <b>+</b> and <b>−</b> to count as you go, or type the number and press Enter for the next item.</p>
-    <div class="gridwrap"><table class="stockT" id="tkTable"><thead><tr><th>Item</th><th class="n">Expected</th><th class="n">Counted</th><th class="n">Difference</th><th class="n d">Value</th></tr></thead><tbody>${withGroups(lines,5,l=>`<tr data-tkrow="${l.id}" class="${hideDone&&l.counted!=null?'hide':''}"><td class="nm"><b>${esc(l.name)}</b></td><td class="n ex">${l.exp}</td><td class="n ct"><span class="qtyBox tkCtl"><button class="qb" data-tkstep="-1" data-tkid="${l.id}" aria-label="One less ${esc(l.name)}">−</button><input class="cnt" type="number" min="0" step="1" inputmode="numeric" enterkeyhint="next" value="${l.counted??''}" placeholder="–" data-tkc="${l.id}" aria-label="Counted ${esc(l.name)}"><button class="qb" data-tkstep="1" data-tkid="${l.id}" aria-label="One more ${esc(l.name)}">+</button><button class="qb eq" data-tkeq="${l.id}" title="Same as expected" aria-label="${esc(l.name)}: same as expected">=</button></span></td>${diffCells(l)}</tr>`)}</tbody><tfoot><tr class="tot" id="tkTot">${totalsRow(lines)}</tr></tfoot></table></div>
+    <div class="gridwrap"><table class="stockT" id="tkTable"><thead><tr><th>Item</th><th class="n">Expected</th><th class="n">Counted</th><th class="n">Difference</th><th class="n d">Value</th></tr></thead><tbody>${withGroups(lines,5,l=>`<tr data-tkrow="${esc(l.id)}" class="${hideDone&&l.counted!=null?'hide':''}"><td class="nm"><b>${esc(l.name)}</b></td><td class="n ex">${+l.exp||0}</td><td class="n ct"><span class="qtyBox tkCtl"><button class="qb" data-tkstep="-1" data-tkid="${esc(l.id)}" aria-label="One less ${esc(l.name)}">−</button><input class="cnt" type="number" min="0" step="1" inputmode="numeric" enterkeyhint="next" value="${esc(l.counted??'')}" placeholder="–" data-tkc="${esc(l.id)}" aria-label="Counted ${esc(l.name)}"><button class="qb" data-tkstep="1" data-tkid="${esc(l.id)}" aria-label="One more ${esc(l.name)}">+</button><button class="qb eq" data-tkeq="${esc(l.id)}" title="Same as expected" aria-label="${esc(l.name)}: same as expected">=</button></span></td>${diffCells(l)}</tr>`)}</tbody><tfoot><tr class="tot" id="tkTot">${totalsRow(lines)}</tr></tfoot></table></div>
     <p class="note" id="tkWarn" style="margin:10px 0 0"></p>
     <div class="btns" style="justify-content:flex-end;margin-top:12px"><button class="btn sm" id="tkFinish2">Finish and update stock</button></div>`;
   $('tkBy').oninput=e=>{t.by=e.target.value;save()};
@@ -987,7 +1038,7 @@ function finishTake(){const t=db.stockTake;if(!t)return;const lines=takeLines(),
   db.stockTakes=db.stockTakes.slice(0,50);db.stockTake=null;stockTouched();renderStock();
   toast(`Stock take saved: ${done.length} counted, ${signed(tt.u)} units`,true)}
 function renderTakeHist(){renderShort();const h=Array.isArray(db.stockTakes)?db.stockTakes:[];
-  $('takeHist').innerHTML=h.length?h.slice(0,10).map(r=>`<div class="takeHist"><span><b>${new Date(r.finished).toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</b>${r.by?' · '+esc(r.by):''} · ${r.lines.length} of ${r.items} counted · <span style="${r.units<0?'color:var(--warn);font-weight:700':''}">${signed(r.units)} units</span>${r.value!=null?' · '+signedEur(r.value):''}</span><button class="btn ghost sm" data-tkdl="${r.id}">Download (CSV)</button></div>`).join(''):'<p class="empty">No stock takes yet. Your first one will show here when you finish it.</p>'}
+  $('takeHist').innerHTML=h.length?h.slice(0,10).map(r=>`<div class="takeHist"><span><b>${new Date(r.finished).toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short',year:'numeric'})}</b>${r.by?' · '+esc(r.by):''} · ${+r.lines.length||0} of ${+r.items||0} counted · <span style="${r.units<0?'color:var(--warn);font-weight:700':''}">${esc(signed(+r.units||0))} units</span>${r.value!=null?' · '+esc(signedEur(+r.value||0)):''}</span><button class="btn ghost sm" data-tkdl="${esc(r.id)}">Download (CSV)</button></div>`).join(''):'<p class="empty">No stock takes yet. Your first one will show here when you finish it.</p>'}
 $('takeHist').addEventListener('click',e=>{const id=e.target.dataset.tkdl;if(!id)return;const r=(db.stockTakes||[]).find(x=>x.id===id);if(!r)return;
   const cell=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`},m=n=>n==null?'':(+n).toFixed(2);
   const rows=[[`Stock take${db.settings.venue?', '+db.settings.venue:''}, ${new Date(r.finished).toLocaleString('en-IE')}${r.by?', counted by '+r.by:''}`],[],['Item','Expected','Counted','Difference','Cost each (€)','Value of difference (€)']];
@@ -1003,7 +1054,7 @@ function orderGroups(){const low=stockList().filter(isLow).sort((a,b)=>(a.suppli
 function renderOrder(){const g=orderGroups(),keys=Object.keys(g),anyMin=stockList().some(i=>hasNum(i.min));$('olBtns').classList.toggle('hide',!keys.length);
   if(!keys.length){$('olBody').innerHTML=`<p class="empty">${anyMin?'Nothing is running low. Items at or below their minimum show here with how many to order.':'Tap ✎ on an item and set a minimum. Anything at or below it shows here with how many to order.'}</p>`;return}
   let cost=0,anyCost=false;keys.forEach(k=>g[k].forEach(i=>{if(hasNum(i.cost)){anyCost=true;cost+=orderQty(i)*i.cost}}));
-  $('olBody').innerHTML=keys.map(k=>`<div class="olGrp">${k?esc(k):'No supplier set'}</div>${g[k].map(i=>`<div class="olRow"><span><b>${esc(i.name)}</b> <small class="note">${+i.qty||0} left, minimum ${+i.min}</small></span><b class="q">Order ${orderQty(i)}</b></div>`).join('')}`).join('')+(anyCost?`<p class="note" style="margin:10px 0 0">Roughly ${eur(cost)} at cost.</p>`:'')}
+  $('olBody').innerHTML=keys.map(k=>`<div class="olGrp">${k?esc(k):'No supplier set'}</div>${g[k].map(i=>`<div class="olRow"><span><b>${esc(i.name)}</b> <small class="note">${+i.qty||0} left, minimum ${+i.min||0}</small></span><b class="q">Order ${+orderQty(i)||0}</b></div>`).join('')}`).join('')+(anyCost?`<p class="note" style="margin:10px 0 0">Roughly ${eur(cost)} at cost.</p>`:'')}
 function orderText(){const g=orderGroups(),S=db.settings;let t=`Order list${S.venue?', '+S.venue:''}, ${new Date().toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'})}\n`;
   Object.keys(g).forEach(k=>{t+=`\n${k||'No supplier set'}:\n`+g[k].map(i=>`- ${i.name}: ${orderQty(i)}`).join('\n')+'\n'});return t.trim()}
 $('olCopy').onclick=()=>copyText(orderText(),'Order list copied. Paste it into a message or email','Order list');
@@ -1013,7 +1064,7 @@ function openItemEditor(id){const i=stockList().find(x=>x.id===id);if(!i)return;
   $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal wide"><h3>Edit ${esc(i.name)}</h3><p class="note">Set a minimum and anything at or below it goes on the order list. "Order up to" is how many you like to have after a delivery.</p>
     <div class="row" style="margin-top:10px"><div><label class="f" for="ieName">Item</label><input id="ieName" value="${esc(i.name)}"></div><div><label class="f" for="ieArea">Kept in</label><select id="ieArea">${AREAS.map(a=>`<option${areaOf(i)===a?' selected':''}>${a}</option>`).join('')}</select></div></div>
     <div class="row"><div><label class="f" for="ieMin">Minimum</label><input id="ieMin" type="number" min="0" step="1" inputmode="numeric" value="${hasNum(i.min)?+i.min:''}" placeholder="Optional"></div><div><label class="f" for="ieTarget">Order up to</label><input id="ieTarget" type="number" min="0" step="1" inputmode="numeric" value="${hasNum(i.target)?+i.target:''}" placeholder="Optional"></div></div>
-    <div class="row"><div><label class="f" for="ieCost">Cost each (€)</label><input id="ieCost" type="number" min="0" step="0.01" inputmode="decimal" value="${i.cost??''}" placeholder="Optional"></div><div><label class="f" for="iePrice">Price each (€)</label><input id="iePrice" type="number" min="0" step="0.01" inputmode="decimal" value="${i.price??''}" placeholder="Optional"></div></div>
+    <div class="row"><div><label class="f" for="ieCost">Cost each (€)</label><input id="ieCost" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(i.cost??'')}" placeholder="Optional"></div><div><label class="f" for="iePrice">Price each (€)</label><input id="iePrice" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(i.price??'')}" placeholder="Optional"></div></div>
     <label class="f" for="ieSup">Supplier</label><input id="ieSup" list="ieSupList" value="${esc(i.supplier||'')}" placeholder="Optional, e.g. the cash and carry"><datalist id="ieSupList">${sups.map(x=>`<option value="${esc(x)}">`).join('')}</datalist>
     <div class="btns" style="margin-top:14px"><button class="btn" id="ieSave">Save</button><button class="btn ghost" id="mCancel">Cancel</button><button class="btn danger" id="ieDel" style="margin-left:auto">Remove item</button></div></div></div>`;
   $('ieDel').onclick=()=>{closeModal();const b=document.querySelector(`[data-skdel="${id}"]`);if(b)b.click()};
@@ -1026,7 +1077,7 @@ function openItemEditor(id){const i=stockList().find(x=>x.id===id);if(!i)return;
 function openDelivery(){const all=stockList().slice().sort(bySpot());if(!all.length){toast('Add some stock first');return}
   $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal wide"><h3>Delivery in</h3><p class="note">Type how many of each item arrived and leave the rest blank. The numbers are added to what's in stock.</p>
     ${all.some(isLow)?'<div class="btns" style="margin:8px 0"><button class="btn ghost sm" id="dvFill">Fill in from the order list</button></div>':''}
-    <div class="gridwrap"><table class="stockT"><tbody>${withGroups(all,2,i=>`<tr><td><b>${esc(i.name)}</b><br><small class="note">In stock: ${+i.qty||0}</small></td><td class="n"><input class="cnt" type="number" min="0" step="1" inputmode="numeric" placeholder="0" data-dv="${i.id}" aria-label="Received ${esc(i.name)}"></td></tr>`)}</tbody></table></div>
+    <div class="gridwrap"><table class="stockT"><tbody>${withGroups(all,2,i=>`<tr><td><b>${esc(i.name)}</b><br><small class="note">In stock: ${+i.qty||0}</small></td><td class="n"><input class="cnt" type="number" min="0" step="1" inputmode="numeric" placeholder="0" data-dv="${esc(i.id)}" aria-label="Received ${esc(i.name)}"></td></tr>`)}</tbody></table></div>
     <label class="f" for="dvNote" style="margin-top:10px">Note (optional)</label><input id="dvNote" placeholder="e.g. supplier or docket number">
     <div class="btns" style="margin-top:14px"><button class="btn" id="dvSave">Add to stock</button><button class="btn ghost" id="mCancel">Cancel</button></div></div></div>`;
   if($('dvFill'))$('dvFill').onclick=()=>all.filter(isLow).forEach(i=>{document.querySelector(`[data-dv="${i.id}"]`).value=orderQty(i)});
@@ -1036,7 +1087,7 @@ function openDelivery(){const all=stockList().slice().sort(bySpot());if(!all.len
   $('mCancel').onclick=closeModal;$('mb').onclick=e=>{if(e.target.id==='mb')closeModal()}}
 function openWriteoff(){const all=stockList().slice().sort(bySpot());if(!all.length){toast('Add some stock first');return}
   $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Write off stock</h3><p class="note">For anything broken, out of date or otherwise lost. It comes off the stock and is kept in the changes list.</p>
-    <label class="f" for="woItem" style="margin-top:10px">Item</label><select id="woItem">${all.map(i=>`<option value="${i.id}">${esc(i.name)} (${+i.qty||0} in stock)</option>`).join('')}</select>
+    <label class="f" for="woItem" style="margin-top:10px">Item</label><select id="woItem">${all.map(i=>`<option value="${esc(i.id)}">${esc(i.name)} (${+i.qty||0} in stock)</option>`).join('')}</select>
     <div class="row"><div><label class="f" for="woQty">How many</label><input id="woQty" type="number" min="1" step="1" inputmode="numeric" value="1"></div><div><label class="f" for="woWhy">Reason</label><select id="woWhy"><option>Damaged</option><option>Out of date</option><option>Spilt or dropped</option><option>Staff use</option><option>Missing</option><option>Other</option></select></div></div>
     <label class="f" for="woNote">Note (optional)</label><input id="woNote" placeholder="e.g. box crushed in delivery">
     <div class="btns" style="margin-top:14px"><button class="btn danger" id="woSave">Write off</button><button class="btn ghost" id="mCancel">Cancel</button></div></div></div>`;
@@ -1049,7 +1100,7 @@ function renderStockLog(){const L=Array.isArray(db.stockLog)?db.stockLog:[];
   const m0=new Date();m0.setDate(1);m0.setHours(0,0,0,0);const costOf=n=>{const it=stockList().find(i=>i.name===n);return it&&hasNum(it.cost)?+it.cost:null};
   let wu=0,wv=0,wc=false;L.filter(x=>x.type==='Write-off'&&new Date(x.ts)>=m0).forEach(x=>{wu+=-x.chg;const c=costOf(x.name);if(c!=null){wc=true;wv+=-x.chg*c}});
   $('slSum').innerHTML=wu?`<p class="note" style="margin:0 0 10px">Written off this month: <b>${wu} unit${wu===1?'':'s'}</b>${wc?` · about ${eur(wv)} at cost`:''}.</p>`:'';
-  $('slTable').innerHTML=L.length?`<thead><tr><th>When</th><th>Item</th><th class="d">What</th><th class="n">Change</th><th class="n">Left</th></tr></thead><tbody>${L.slice(0,20).map(x=>`<tr><td>${new Date(x.ts).toLocaleString('en-IE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td><b>${esc(x.name)}</b></td><td class="d">${esc(x.type)}${x.note?` <small class="note">${esc(x.note)}</small>`:''}</td><td class="n ${x.chg<0?'neg':''}" style="${x.chg<0?'color:var(--warn);font-weight:700':''}">${signed(x.chg)}</td><td class="n">${x.after}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="empty">Changes show here as you add stock, take deliveries, write things off or do a stock take.</td></tr></tbody>'}
+  $('slTable').innerHTML=L.length?`<thead><tr><th>When</th><th>Item</th><th class="d">What</th><th class="n">Change</th><th class="n">Left</th></tr></thead><tbody>${L.slice(0,20).map(x=>`<tr><td>${new Date(x.ts).toLocaleString('en-IE',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td><td><b>${esc(x.name)}</b></td><td class="d">${esc(x.type)}${x.note?` <small class="note">${esc(x.note)}</small>`:''}</td><td class="n ${x.chg<0?'neg':''}" style="${x.chg<0?'color:var(--warn);font-weight:700':''}">${esc(signed(+x.chg||0))}</td><td class="n">${+x.after||0}</td></tr>`).join('')}</tbody>`:'<tbody><tr><td class="empty">Changes show here as you add stock, take deliveries, write things off or do a stock take.</td></tr></tbody>'}
 $('slCsv').onclick=()=>{const L=Array.isArray(db.stockLog)?db.stockLog:[];if(!L.length){toast('No changes yet');return}const cell=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`};
   const rows=[[`Stock changes${db.settings.venue?', '+db.settings.venue:''}`],[],['When','Item','What','Note','Change','Left after']];L.forEach(x=>rows.push([new Date(x.ts).toLocaleString('en-IE'),x.name,x.type,x.note,x.chg,x.after]));
   download(`Stock changes ${today()}.csv`,'\ufeff'+rows.map(x=>x.map(cell).join(',')).join('\r\n'),'text/csv');setTimeout(()=>longToast('Stock changes downloaded'),300)};
@@ -1060,12 +1111,12 @@ function renderShort(){const h=(Array.isArray(db.stockTakes)?db.stockTakes:[]).s
 // ---------- week summary + report extras ----------
 function weekSummaryText(){const days=weekDays(week),S=db.settings;let walk=0,booked=0,tix=0,take=0;const incs=[];
   days.forEach(d=>{const n=db.nights[d];if(n){walk+=+n.walk||0;booked+=+n.booked||0;tix+=+n.tix||0;take+=+n.take||0;lines(n.inc).forEach(x=>incs.push(short(d)+': '+x))}});
-  let hrsT=0,wages=0;const sick=[];db.staff.forEach(p=>{let h=0;days.forEach(d=>shiftsOn(p.id,d).forEach(s=>{h+=wh(s);if(s.sick)sick.push(p.name.split(' ')[0]+' ('+short(d)+')')}));hrsT+=h;if(p.rate)wages+=h*p.rate});
+  let hrsT=0,wages=0;const sick=[];db.staff.forEach(p=>{let h=0;days.forEach(d=>shiftsOn(p.id,d).forEach(s=>{h+=wh(s);if(s.sick)sick.push(1)}));hrsT+=h;if(p.rate)wages+=h*p.rate});
   const chk=weekChecks(days),low=stockList().filter(isLow);
   let t=`Week summary${S.venue?', '+S.venue:''}: week of ${parse(week).toLocaleDateString('en-IE',{day:'numeric',month:'long'})}\n\n`;
   t+=`Walk-ins: ${walk}\nPre-booked: ${booked}${walk+booked?` (walk-in share ${pct(walk,booked)}%)`:''}\nTickets sold: ${tix}\nTakings: ${eur(take)}\n\n`;
   t+=`Staff hours: ${fmt(hrsT)}\n`;if(wages)t+=`Wage cost: ${eur(wages)}${take?` (${Math.round(wages/take*100)}% of takings)`:''}\n`;
-  t+=`Sick: ${sick.length?sick.join(', '):'none'}\n\nIncidents (${incs.length}):\n${incs.length?incs.map(x=>'- '+x).join('\n'):'- None'}\n`;
+  t+=`Sick shifts: ${sick.length||'none'}\n\nIncidents (${incs.length}):\n${incs.length?incs.map(x=>'- '+x).join('\n'):'- None'}\n`;
   if(chk.length)t+=`\nWorking-time checks:\n${chk.map(x=>'- '+x.t).join('\n')}\n`;
   if(low.length)t+=`\nRunning low: ${low.map(i=>`${i.name} (${+i.qty||0} left)`).join(', ')}\n`;
   return(t+`\nThanks,\n${S.me||''}`).trim()}
@@ -1127,25 +1178,37 @@ function clockTag(sid,s){const st=clockState(sid,today()),cs=clockSum(sid,today(
   if(st==='out')return `<span class="kTag">Done ${hmOf(cs.last)}</span>`;
   const[h,m]=s.start.split(':').map(Number),n=new Date(),started=n.getHours()*60+n.getMinutes()>h*60+m+5;
   return started?'<span class="kTag late">Not in yet</span>':''}
-function newPin(){const used=new Set(db.staff.map(p=>p.pin).filter(Boolean));for(let i=0;i<500;i++){const c=String(Math.floor(1000+Math.random()*9000));if(!used.has(c))return c}return String(Math.floor(1000+Math.random()*9000))}
-let kAll=false,kTimer=null,kLock=null,kWake=null;
+// Clock-in PINs are stored only as a salted SHA-256 hash (salt kept in settings.pinSalt, shared by every manager device).
+const PIN_RE=/^\d{4}$/;
+const canHash=()=>!!(window.crypto&&crypto.subtle);
+function pinSalt(){if(!/^[0-9a-f]{32}$/.test(db.settings.pinSalt||'')){const a=new Uint8Array(16);crypto.getRandomValues(a);db.settings.pinSalt=[...a].map(b=>b.toString(16).padStart(2,'0')).join('')}return db.settings.pinSalt}
+async function pinHash(pin){const buf=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(pinSalt()+String(pin)));return[...new Uint8Array(buf)].map(b=>b.toString(16).padStart(2,'0')).join('')}
+const hasPin=p=>!!(p&&(p.pinHash||PIN_RE.test(p.pin||'')));
+async function pinMatches(p,code){if(p.pinHash)return canHash()&&p.pinHash===await pinHash(code);return!!p.pin&&String(p.pin)===code}
+async function pinTaken(code,exceptId){const h=canHash()?await pinHash(code):null;return db.staff.some(o=>o.id!==exceptId&&((h&&o.pinHash===h)||String(o.pin||'')===code))}
+async function makePin(skip){for(let i=0;i<500;i++){const r=new Uint32Array(1);crypto.getRandomValues(r);const c=String(1000+r[0]%9000);if(skip.has(c))continue;if(!(await pinTaken(c)))return c}throw new Error('no free PIN')}
+async function migratePins(){if(!canHash())return;const L=(db.staff||[]).filter(p=>p.pin!=null&&p.pin!=='');if(!L.length)return;for(const p of L){if(PIN_RE.test(String(p.pin)))p.pinHash=await pinHash(String(p.pin));delete p.pin}save()}
+let kAll=false,kTimer=null,kWake=null;
 $('openKiosk').onclick=()=>{if(!db.staff.length){toast('Add your team first');return}
-  const missing=db.staff.filter(p=>!/^\d{4}$/.test(p.pin||''));
+  const missing=db.staff.filter(p=>!hasPin(p));
   $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Open the clock-in screen</h3>
     <p class="note">Use this on a tablet or phone by the staff door. Staff tap their name and type their own 4-digit PIN to clock in, take a break and clock out. Their times show on the Tonight and Hours tabs.</p>
+    <p class="note" style="background:var(--soft);border:1px solid #d99a1e;border-radius:10px;padding:8px 10px"><b>Use a tablet that only runs the clock-in screen.</b> Anyone who can close it with the manager code can see everything.</p>
     <label class="f" for="kCode">Manager code to leave the screen (4 to 6 digits)</label><input id="kCode" inputmode="numeric" maxlength="6" autocomplete="off" value="${esc(db.settings.kioskCode||'')}">
-    ${missing.length?`<p class="note" style="margin-top:10px"><b>${missing.length} ${missing.length===1?'person needs':'people need'} a PIN.</b> Floor Call will make ${missing.length===1?'one':'them'} now, and you can see or change each PIN in the person's details. Give each person theirs privately.</p>`:''}
+    ${missing.length?`<p class="note" style="margin-top:10px"><b>${missing.length} ${missing.length===1?'person needs':'people need'} a PIN.</b> Floor Call will make ${missing.length===1?'one':'them'} now and show ${missing.length===1?'it':'them'} once. PINs are stored scrambled, so you can't look them up later, but you can change any PIN in the person's details. Give each person theirs privately.</p>`:''}
     <div class="btns" style="margin-top:14px"><button class="btn" id="kGo">Start the clock-in screen</button><button class="btn ghost" id="mCancel">Cancel</button></div></div></div>`;
   $('mCancel').onclick=closeModal;$('mb').onclick=e=>{if(e.target.id==='mb')closeModal()};
-  $('kGo').onclick=()=>{const c=$('kCode').value.trim();if(!/^\d{4,6}$/.test(c)){toast('Pick a manager code of 4 to 6 digits');return}
-    db.settings.kioskCode=c;const made=missing.map(p=>{p.pin=newPin();return p});save();
-    if(made.length){$('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>New clock-in PINs</h3><p class="note">Give each person their own PIN privately. You can see them again in each person's details.</p><div class="tablewrap"><table class="t"><tbody>${made.map(p=>`<tr><td>${esc(p.name)}</td><td class="n" style="font-weight:700;letter-spacing:.15em">${esc(p.pin)}</td></tr>`).join('')}</tbody></table></div><div class="btns" style="margin-top:14px"><button class="btn" id="kGo2">Done, start the screen</button></div></div></div>`;$('kGo2').onclick=()=>{closeModal();kioskOn()}}
+  $('kGo').onclick=async()=>{const c=$('kCode').value.trim();if(!/^\d{4,6}$/.test(c)){toast('Pick a manager code of 4 to 6 digits');return}
+    if(!canHash()){toast('This browser can\'t store PINs safely. Open Floor Call from its https:// address');return}
+    $('kGo').disabled=true;db.settings.kioskCode=c;const made=[],skip=new Set();
+    for(const p of missing){const pin=await makePin(skip);skip.add(pin);p.pinHash=await pinHash(pin);delete p.pin;made.push({p,pin})}save();
+    if(made.length){$('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>New clock-in PINs</h3><p class="note">Give each person their own PIN privately. This is the only time they're shown. If someone forgets theirs, set a new one in their details.</p><div class="tablewrap"><table class="t" id="kPins"><tbody>${made.map(x=>`<tr><td>${esc(x.p.name)}</td><td class="n" style="font-weight:700;letter-spacing:.15em">${esc(x.pin)}</td></tr>`).join('')}</tbody></table></div><div class="btns" style="margin-top:14px"><button class="btn" id="kGo2">Done, start the screen</button></div></div></div>`;$('kGo2').onclick=()=>{closeModal();kioskOn()}}
     else{closeModal();kioskOn()}}};
-function kioskOn(){if(!db.settings.clockSince){db.settings.clockSince=today();save()}try{localStorage.setItem('fc-kiosk','1')}catch(e){}kAll=false;$('kiosk').classList.remove('hide');document.body.style.overflow='hidden';
+function kioskOn(){if(!db.settings.clockSince){db.settings.clockSince=today();save()}try{localStorage.setItem('fc-kiosk','1')}catch(e){}kAll=false;$('kiosk').classList.remove('hide');document.documentElement.classList.remove('kioskBoot');document.body.style.overflow='hidden';
   try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
   try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>kWake=w).catch(()=>{})}catch(e){}
   kTick();clearInterval(kTimer);kTimer=setInterval(kTick,15000);kGridDraw()}
-function kioskOff(){try{localStorage.removeItem('fc-kiosk')}catch(e){}$('kiosk').classList.add('hide');$('kPad').classList.add('hide');document.body.style.overflow='';clearInterval(kTimer);
+function kioskOff(){try{localStorage.removeItem('fc-kiosk')}catch(e){}document.documentElement.classList.remove('kioskBoot');$('kiosk').classList.add('hide');$('kPad').classList.add('hide');document.body.style.overflow='';clearInterval(kTimer);
   try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}try{kWake&&kWake.release()}catch(e){}kWake=null;loadNight&&!$('tonight').classList.contains('hide')&&loadNight()}
 function kTick(){const n=new Date();$('kTime').textContent=pad(n.getHours())+':'+pad(n.getMinutes());$('kDate').textContent=n.toLocaleDateString('en-IE',{weekday:'long',day:'numeric',month:'long'});$('kVenue').textContent=db.settings.venue||'';if(!$('kPad').classList.contains('hide'))return;kGridDraw()}
 function kGridDraw(){const t=today(),on=new Set(db.shifts.filter(s=>s.date===t&&!s.sick).map(s=>s.staffId));
@@ -1154,21 +1217,31 @@ function kGridDraw(){const t=today(),on=new Set(db.shifts.filter(s=>s.date===t&&
   $('kGrid').innerHTML=list.length?list.map(p=>{const d=openDay(p.id),st=clockState(p.id,d),cs=clockSum(p.id,d),sh=shiftsOn(p.id,t).filter(s=>!s.sick);
     const lab=st==='in'?'In since '+hmOf(clockDay(p.id,d).filter(c=>c.type==='in'||c.type==='breakEnd').pop().at):st==='break'?'On break':st==='out'?'Done at '+hmOf(cs.last):'Not in';
     const cls=st==='in'?'st-in':st==='break'?'st-break':st==='out'?'st-done':'';
-    return `<button class="kTile ${cls}" data-kp="${p.id}"><b>${esc(p.name.split(' ')[0])} ${esc((p.name.split(' ')[1]||'').slice(0,1))}</b><small>${sh.length?esc(sh.map(s=>s.start+'–'+s.end).join(', ')):'Not on the rota today'}</small><span class="kSt">${lab}</span></button>`}).join(''):'<p class="kHint">Nobody is on today\'s rota. Tap below to show everyone.</p>';
+    return `<button class="kTile ${cls}" data-kp="${esc(p.id)}"><b>${esc(p.name.split(' ')[0])} ${esc((p.name.split(' ')[1]||'').slice(0,1))}</b><small>${sh.length?esc(sh.map(s=>s.start+'–'+s.end).join(', ')):'Not on the rota today'}</small><span class="kSt">${lab}</span></button>`}).join(''):'<p class="kHint">Nobody is on today\'s rota. Tap below to show everyone.</p>';
   $('kMore').textContent=kAll?'Show only today\'s rota':'Not on today\'s rota? Show everyone'}
 $('kMore').onclick=()=>{kAll=!kAll;kGridDraw()};
 $('kGrid').onclick=e=>{const b=e.target.closest('[data-kp]');if(b)kPad(b.dataset.kp)};
 $('kExit').onclick=()=>kPad(null);
-let kFails=0,kIdle=null;
-function kPad(sid){const p=sid&&staffById(sid);if(kLock&&Date.now()<kLock){kShow(`<h3>Too many tries</h3><p>Wait a moment and try again.</p>`,2500);return}
-  let code='';const need=sid?4:(db.settings.kioskCode||'').length||4;
+// Wrong PINs and codes: 5 in a row locks the pad (30 s, doubling each time, up to 10 min). Kept in localStorage so a reload doesn't reset it.
+// The count only resets after the manager code is entered correctly, or once a lock has run out.
+let kIdle=null;const KLOCK='fc-kiosk-lock';
+function kLockGet(){try{const o=JSON.parse(localStorage.getItem(KLOCK)||'{}')||{};return{fails:+o.fails||0,until:+o.until||0,locks:+o.locks||0}}catch(e){return{fails:0,until:0,locks:0}}}
+function kLockSet(o){try{localStorage.setItem(KLOCK,JSON.stringify(o))}catch(e){}}
+function kLocked(){const o=kLockGet(),now=Date.now();if(o.until&&now<o.until)return o.until-now;
+  if(o.until){o.fails=0;if(now-o.until>36e5)o.locks=0;o.until=0;kLockSet(o)}return 0}
+function kFail(){const o=kLockGet();o.fails++;if(o.fails>=5){o.locks++;o.until=Date.now()+Math.min(6e5,3e4*2**(o.locks-1));o.fails=0}kLockSet(o)}
+function kLockMsg(ms){const s=Math.ceil(ms/1000);return`<h3>Too many wrong tries</h3><p>Wait ${s>90?Math.ceil(s/60)+' minutes':s+' seconds'} and try again.</p>`}
+function kPad(sid){const p=sid&&staffById(sid);{const l=kLocked();if(l){kShow(kLockMsg(l),2500);return}}
+  let code='',busy=false;const need=sid?4:(db.settings.kioskCode||'').length||4;
   const draw=(bad)=>{$('kPad').innerHTML=`<div class="kPad"><h3>${sid?esc(p.name):'Manager code'}</h3><p>${sid?'Type your PIN':'Type the code to leave this screen'}</p><div class="kDots ${bad?'bad':''}">${Array.from({length:need},(_,i)=>`<i class="${i<code.length?'f':''}"></i>`).join('')}</div><div class="kKeys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="x" aria-label="Cancel" style="font-size:18px">Cancel</button><button data-k="0">0</button><button data-k="b" aria-label="Delete">⌫</button></div></div>`};
   draw();$('kPad').classList.remove('hide');kArm();
-  $('kPad').onclick=e=>{const k=e.target.closest('[data-k]');if(!k){if(e.target.id==='kPad')kClose();return}kArm();const v=k.dataset.k;
+  $('kPad').onclick=async e=>{const k=e.target.closest('[data-k]');if(!k){if(e.target.id==='kPad')kClose();return}if(busy)return;kArm();const v=k.dataset.k;
     if(v==='x'){kClose();return}if(v==='b'){code=code.slice(0,-1);draw();return}if(code.length>=need)return;code+=v;draw();
-    if(code.length===need){const ok=sid?code===p.pin:code===db.settings.kioskCode;
-      if(!ok){kFails++;if(kFails>=5){kLock=Date.now()+30000;kFails=0}code='';setTimeout(()=>draw(true),120);return}
-      kFails=0;if(!sid){kClose();kioskOff();toast('Clock-in screen closed');return}kActions(p)}}}
+    if(code.length===need){busy=true;const tried=code;code='';
+      {const l=kLocked();if(l){busy=false;kShow(kLockMsg(l),2500);return}}
+      const ok=sid?await pinMatches(p,tried):tried===db.settings.kioskCode;busy=false;
+      if(!ok){kFail();const l=kLocked();if(l){kShow(kLockMsg(l),2500);return}setTimeout(()=>draw(true),120);return}
+      if(!sid){kLockSet({fails:0,until:0,locks:0});kClose();kioskOff();toast('Clock-in screen closed');return}kActions(p)}}}
 function kActions(p){const d=openDay(p.id),st=clockState(p.id,d);
   const acts=st==='in'?[['breakStart','Start break',''],['out','Clock out','go']]:st==='break'?[['breakEnd','End break','go']]:[['in','Clock in','go']];
   $('kPad').innerHTML=`<div class="kPad"><h3>Hi ${esc(p.name.split(' ')[0])}</h3><p>${st==='in'?'You\'re clocked in.':st==='break'?'You\'re on a break.':st==='out'?'You clocked out earlier today.':'Ready to start?'}</p><div class="kAct">${acts.map(([t,l,c])=>`<button class="${c}" data-ka="${t}">${l}</button>`).join('')}<button data-ka="cancel" style="font-size:18px;padding:12px">Cancel</button></div></div>`;
@@ -1186,11 +1259,11 @@ function clockRows(days){const rows=[];days.forEach(d=>{if(d>today())return;db.s
   rows.push({d,p,sh,cs,ros,note})})});return rows}
 function renderClock(days){const el=$('clockBody');if(!el)return;const rows=clockRows(days),any=rows.some(r=>r.cs.n);
   if(!any){el.innerHTML='<p class="empty">Nobody has clocked in this week. Open the clock-in screen from the Tonight tab on a tablet by the staff door.</p>';return}
-  el.innerHTML=`<div class="tablewrap"><table class="t"><thead><tr><th>Day</th><th>Name</th><th>Rota</th><th class="n">In</th><th class="n">Out</th><th class="n">Break</th><th class="n">Worked</th><th class="n">Rota hrs</th><th></th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(short(r.d))}</td><td>${esc(r.p.name)}</td><td>${esc(r.sh.map(s=>s.start+'–'+s.end).join(', ')||'–')}</td><td class="n">${r.cs.first?hmOf(r.cs.first):'–'}</td><td class="n">${r.cs.last?hmOf(r.cs.last):r.cs.open?'…':'–'}</td><td class="n">${r.cs.n?r.cs.brk+' min':'–'}</td><td class="n">${r.cs.n?fmt(r.cs.worked):'–'}</td><td class="n">${fmt(r.ros)}</td><td>${r.note?`<span class="kTag late">${esc(r.note)}</span>`:''}${r.cs.edited?' <span class="kTag">Fixed</span>':''}</td><td><button class="btn ghost sm" data-cfix="${r.p.id}|${r.d}">Fix</button></td></tr>`).join('')}</tbody></table></div>`;
+  el.innerHTML=`<div class="tablewrap"><table class="t"><thead><tr><th>Day</th><th>Name</th><th>Rota</th><th class="n">In</th><th class="n">Out</th><th class="n">Break</th><th class="n">Worked</th><th class="n">Rota hrs</th><th></th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(short(r.d))}</td><td>${esc(r.p.name)}</td><td>${esc(r.sh.map(s=>s.start+'–'+s.end).join(', ')||'–')}</td><td class="n">${r.cs.first?esc(hmOf(r.cs.first)):'–'}</td><td class="n">${r.cs.last?esc(hmOf(r.cs.last)):r.cs.open?'…':'–'}</td><td class="n">${r.cs.n?(+r.cs.brk||0)+' min':'–'}</td><td class="n">${r.cs.n?fmt(r.cs.worked):'–'}</td><td class="n">${fmt(r.ros)}</td><td>${r.note?`<span class="kTag late">${esc(r.note)}</span>`:''}${r.cs.edited?' <span class="kTag">Fixed</span>':''}</td><td><button class="btn ghost sm" data-cfix="${esc(r.p.id)}|${esc(r.d)}">Fix</button></td></tr>`).join('')}</tbody></table></div>`;
   el.querySelectorAll('[data-cfix]').forEach(b=>b.onclick=()=>{const[sid,d]=b.dataset.cfix.split('|');fixClock(sid,d)})}
 function fixClock(sid,d){const p=staffById(sid),cs=clockSum(sid,d),sh=shiftsOn(sid,d).filter(s=>!s.sick)[0];
   $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Fix ${esc(p.name)}, ${esc(short(d))}</h3><p class="note">This replaces the clock-ins for that day. The change is marked as fixed.</p>
-    <div class="row"><div><label class="f" for="cfIn">In</label><input type="time" id="cfIn" value="${cs.first?hmOf(cs.first):sh?sh.start:''}"></div><div><label class="f" for="cfOut">Out</label><input type="time" id="cfOut" value="${cs.last?hmOf(cs.last):sh?sh.end:''}"></div><div><label class="f" for="cfBrk">Break (min)</label><input type="number" id="cfBrk" min="0" step="5" value="${cs.n?cs.brk:sh?brkOf(sh):0}"></div></div>
+    <div class="row"><div><label class="f" for="cfIn">In</label><input type="time" id="cfIn" value="${esc(cs.first?hmOf(cs.first):sh?sh.start:'')}"></div><div><label class="f" for="cfOut">Out</label><input type="time" id="cfOut" value="${esc(cs.last?hmOf(cs.last):sh?sh.end:'')}"></div><div><label class="f" for="cfBrk">Break (min)</label><input type="number" id="cfBrk" min="0" step="5" value="${+(cs.n?cs.brk:sh?brkOf(sh):0)||0}"></div></div>
     <div class="btns" style="margin-top:14px;justify-content:space-between"><span class="btns"><button class="btn" id="cfSave">Save</button><button class="btn ghost" id="mCancel">Cancel</button></span>${cs.n?'<button class="btn danger" id="cfDel">Remove clock-ins</button>':''}</div></div></div>`;
   $('mCancel').onclick=closeModal;$('mb').onclick=e=>{if(e.target.id==='mb')closeModal()};
   if($('cfDel'))$('cfDel').onclick=()=>{mark();db.clock=(db.clock||[]).filter(c=>!(c.staffId===sid&&c.date===d));save();closeModal();renderWeek();toast('Clock-ins removed',true)};
@@ -1198,9 +1271,8 @@ function fixClock(sid,d){const p=staffById(sid),cs=clockSum(sid,d),sh=shiftsOn(s
     const tIn=parse(d),[ih,im]=i.split(':').map(Number);tIn.setHours(ih,im,0,0);const tOut=parse(d),[oh,om]=o.split(':').map(Number);tOut.setHours(oh,om,0,0);if(tOut<=tIn)tOut.setDate(tOut.getDate()+1);
     mark();db.clock=(db.clock||[]).filter(c=>!(c.staffId===sid&&c.date===d));db.clock.push({id:uid(),staffId:sid,date:d,type:'in',at:tIn.toISOString(),edited:true},{id:uid(),staffId:sid,date:d,type:'out',at:tOut.toISOString(),brk:br,edited:true});save();closeModal();renderWeek();toast('Clock-ins fixed',true)}}
 $('clockCsv').onclick=()=>{const rows=clockRows(weekDays(week)).filter(r=>r.cs.n||r.note);if(!rows.length){toast('No clock-ins this week');return}
-  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const out=[['Date','Name','Rota','In','Out','Break (min)','Worked (hrs)','Rota (hrs)','Note','Fixed'].map(q).join(',')].concat(rows.map(r=>[r.d,r.p.name,r.sh.map(s=>s.start+'-'+s.end).join(' '),r.cs.first?hmOf(r.cs.first):'',r.cs.last?hmOf(r.cs.last):'',r.cs.n?r.cs.brk:'',r.cs.n?fmt(r.cs.worked):'',fmt(r.ros),r.note,r.cs.edited?'yes':''].map(q).join(',')));
+  const q=csvCell;const out=[['Date','Name','Rota','In','Out','Break (min)','Worked (hrs)','Rota (hrs)','Note','Fixed'].map(q).join(',')].concat(rows.map(r=>[r.d,r.p.name,r.sh.map(s=>s.start+'-'+s.end).join(' '),r.cs.first?hmOf(r.cs.first):'',r.cs.last?hmOf(r.cs.last):'',r.cs.n?r.cs.brk:'',r.cs.n?fmt(r.cs.worked):'',fmt(r.ros),r.note,r.cs.edited?'yes':''].map(q).join(',')));
   download(`clock-ins-${week}.csv`,out.join('\n'),'text/csv');setTimeout(()=>longToast('🔒 Clock-ins downloaded. Keep the file somewhere private.'),300)};
-try{if(localStorage.getItem('fc-kiosk')==='1'&&db.settings.kioskCode)setTimeout(kioskOn,300)}catch(e){}
 // ---------- shift notice log: when each shift was given and changed ----------
 const shStart=(d,t)=>{const x=parse(d);const[h,m]=(t||'00:00').split(':').map(Number);x.setHours(h,m,0,0);return x};
 const nSig=o=>o.s+'|'+o.d+'|'+o.st+'-'+o.en+'|'+(o.sk?1:0);
@@ -1226,11 +1298,13 @@ function renderNotice(days){const el=$('noticeBody');if(!el)return;const lim=+db
   el.innerHTML=`<div class="tablewrap"><table class="t"><thead><tr><th>When</th><th>Who</th><th>Shift</th><th>What happened</th><th class="n">Notice</th><th></th></tr></thead><tbody>${rows.map(e=>{const sh=e.kind!=='published'&&e.kind!=='sick'&&e.hrs<lim;
     const shift=esc(short(e.d))+' '+esc(e.st+'–'+e.en)+(e.from&&(e.from.d!==e.d||e.from.st!==e.st||e.from.en!==e.en)?` <small class="note">(was ${esc(short(e.from.d))} ${esc(e.from.st+'–'+e.from.en)})</small>`:'');
     const who=e.kind==='moved'?esc(nm(e.from.s))+' → '+esc(nm(e.s)):esc(nm(e.s));
-    return `<tr><td>${esc(when(e.at))}</td><td>${who}</td><td>${shift}</td><td>${esc(nWord[e.kind]||e.kind)}</td><td class="n">${e.hrs>=48?Math.round(e.hrs/24)+' days':Math.max(0,e.hrs)+' hrs'}</td><td>${sh?'<span class="kTag late">Short notice</span>':''}</td></tr>`}).join('')}</tbody></table></div>`}
+    return `<tr><td>${esc(when(e.at))}</td><td>${who}</td><td>${shift}</td><td>${esc(nWord[e.kind]||e.kind)}</td><td class="n">${e.hrs>=48?Math.round(e.hrs/24)+' days':Math.max(0,+e.hrs||0)+' hrs'}</td><td>${sh?'<span class="kTag late">Short notice</span>':''}</td></tr>`}).join('')}</tbody></table></div>`}
 $('noticeHrs').onchange=e=>{const v=Math.max(1,Math.round(+e.target.value||24));db.settings.noticeHrs=v;save();renderNotice(weekDays(week))};
-$('noticeCsv').onclick=()=>{const rows=noticeRows(weekDays(week));if(!rows.length){toast('Nothing logged for this week');return}const lim=+db.settings.noticeHrs||24,q=v=>'"'+String(v??'').replace(/"/g,'""')+'"',nm=id=>(staffById(id)||{}).name||'';
+$('noticeCsv').onclick=()=>{const rows=noticeRows(weekDays(week));if(!rows.length){toast('Nothing logged for this week');return}const lim=+db.settings.noticeHrs||24,q=csvCell,nm=id=>(staffById(id)||{}).name||'';
   const out=[['Logged at','Staff','Shift date','Start','End','What happened','Previous staff','Previous date','Previous start','Previous end','Notice (hours)','Short notice'].map(q).join(',')].concat(rows.map(e=>[new Date(e.at).toLocaleString('en-IE'),nm(e.s),e.d,e.st,e.en,nWord[e.kind]||e.kind,e.from?nm(e.from.s):'',e.from?e.from.d:'',e.from?e.from.st:'',e.from?e.from.en:'',e.hrs,(e.kind!=='published'&&e.kind!=='sick'&&e.hrs<lim)?'yes':''].map(q).join(',')));
   download(`shift-notice-log-${week}.csv`,out.join('\n'),'text/csv');setTimeout(()=>longToast('🔒 Notice log downloaded. Keep it somewhere private.'),300)};
+// spreadsheet-safe CSV cell: a cell starting with = + - @ is prefixed with ' so Excel won't run it as a formula
+const csvCell=v=>{let t=String(v??'');if(/^[=+\-@\t\r]/.test(t)&&isNaN(t))t="'"+t;return`"${t.replace(/"/g,'""')}"`};
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
 function longToast(m){toast(m);clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),5000)}
 $('exportCsv').onclick=()=>{setTimeout(()=>longToast('🔒 Payroll file downloaded. Keep it somewhere private.'),300);const days=weekDays(week);const ie=d=>d.split('-').reverse().join('/');const money=n=>n.toFixed(2);
@@ -1249,8 +1323,8 @@ $('hoursTable').addEventListener('click',e=>{const ap=e.target.closest('[data-ad
 $('shareAll').onclick=async()=>{const days=weekDays(week);
   const V=db.settings.venue;const first=n=>n.split(' ')[0];
   const txt=`Rota${V?' at '+V:''}\nWeek of ${parse(week).toLocaleDateString('en-IE',{day:'numeric',month:'long'})}\n\n`+days.map(d=>{const on=onShift(d),groups={},sick=[];
-    on.forEach(x=>{if(x.s.sick){sick.push(first(x.p.name));return}const t=tplById(x.s.tpl);const k=(t?t.name+' ':'')+x.s.start+'–'+x.s.end;(groups[k]=groups[k]||[]).push(first(x.p.name))});
-    const lines=Object.keys(groups).sort((a,b)=>a.replace(/^\D*/,'').localeCompare(b.replace(/^\D*/,''))).map(k=>`${k}: ${groups[k].join(', ')}`);if(sick.length)lines.push('Off sick: '+sick.join(', '));
+    on.forEach(x=>{if(x.s.sick){sick.push(x.p.id);return}const t=tplById(x.s.tpl);const k=(t?t.name+' ':'')+x.s.start+'–'+x.s.end;(groups[k]=groups[k]||[]).push(first(x.p.name))});
+    const lines=Object.keys(groups).sort((a,b)=>a.replace(/^\D*/,'').localeCompare(b.replace(/^\D*/,''))).map(k=>`${k}: ${groups[k].join(', ')}`);{const n=new Set(sick).size;if(n)lines.push(n+' off sick')} // never name who is sick in a group chat
     return`${parse(d).toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'}).replace(',','').toUpperCase()}\n${lines.length?lines.join('\n'):'No shifts'}`}).join('\n\n');
   copyText(txt,'Rota copied. Paste it into the group chat','Rota for the group chat')};
 
@@ -1264,11 +1338,11 @@ $('exportJson').onclick=doBackup;
 function showLastBackup(){$('lastBackup').textContent=db.lastBackup?'Last backup: '+new Date(db.lastBackup).toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'}):'No backup downloaded yet.'}
 function renderBackupTip(){const now=Date.now(),since=db.lastBackup||db.firstUse,days=(now-new Date(since).getTime())/864e5;
   const show=days>=7&&now>(db.backupSnooze||0)&&db.staff.some(p=>!p.example);const el=$('backupTip');el.classList.toggle('hide',!show);if(!show)return;
-  el.innerHTML=`<span><b>💾 Time for a backup.</b> ${db.lastBackup?'Your last backup was '+Math.floor(days)+' days ago.':'You haven\'t downloaded a backup yet.'} Everything lives on this device, so a backup keeps the rota safe if it's lost or replaced.</span><span class="btns"><button class="btn sm" id="bkNow">Download backup</button><button class="btn ghost sm" id="bkLater">Remind me in 3 days</button></span>`;
+  el.innerHTML=`<span><b>💾 Time for a backup.</b> ${db.lastBackup?'Your last backup was '+Math.floor(days)+' days ago.':'You haven\'t downloaded a backup yet.'} ${(()=>{try{return cloud.session}catch(e){return null}})()?'A backup is a handy extra copy of the rota.':'Everything lives on this device, so a backup keeps the rota safe if it\'s lost or replaced.'}</span><span class="btns"><button class="btn sm" id="bkNow">Download backup</button><button class="btn ghost sm" id="bkLater">Remind me in 3 days</button></span>`;
   $('bkNow').onclick=doBackup;$('bkLater').onclick=()=>{db.backupSnooze=now+3*864e5;save();renderBackupTip()}}
 if(!db.firstUse){db.firstUse=new Date().toISOString();save()}
 showLastBackup();renderBackupTip();
-$('importJson').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!d.staff&&d.shifts&&d.shifts[0]&&d.shifts[0].name)throw 0;db=Object.assign(db,d);save();location.reload()}catch(err){toast('That file is not a Floor Call backup')}})};
+$('importJson').onchange=e=>{const f=e.target.files[0];if(!f)return;f.text().then(t=>{try{const d=JSON.parse(t);if(!isObj(d)||(!d.staff&&d.shifts&&d.shifts[0]&&d.shifts[0].name))throw 0;sanitizeDb(d);db=Object.assign(db,d);save();location.reload()}catch(err){toast('That file is not a Floor Call backup')}})};
 
 function applyTheme(){const th=db.settings.theme||'auto';if(th==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',th);$('themeBtn').textContent=th==='dark'?'Dark mode':th==='light'?'Light mode':'Auto theme'}
 {let seen=false;try{seen=localStorage.getItem('shiftdesk-priv')==='1'}catch(e){}if(!seen)$('privTip').classList.remove('hide');
@@ -1294,12 +1368,19 @@ const CLOUD={url:'https://sgptrjinovouinbvzfmw.supabase.co',key:'sb_publishable_
 const cloud={client:null,session:null,venue:null,venueName:'',member:null,role:null,version:0,dirty:false,pushing:false,timer:null,lastSync:null,members:[],requests:[],myRequests:[],rotas:[],staffWeek:null,ready:false};
 const cloudOn=()=>!!(CLOUD.url&&CLOUD.key);
 const isMgr=()=>cloud.role==='owner'||cloud.role==='manager';
-const joinCode=new URLSearchParams(location.search).get('join');
+// an invite link (?join=CODE): read the code, then take it out of the address bar straight away
+const joinCode=(()=>{const q=new URLSearchParams(location.search),c=q.get('join');if(c){q.delete('join');const qs=q.toString();try{history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash)}catch(e){}}return c})();
+// invite codes are hex; show them in groups of 4, accept them with or without spaces or dashes
+const normCode=c=>String(c||'').replace(/[^0-9a-z]/gi,'').toUpperCase();
+const groupCode=c=>normCode(c).replace(/(.{4})(?=.)/g,'$1 ');
+const BADCODE='That invite code isn\'t valid or has run out. Ask your manager for a new one.';
 function loadLib(){return new Promise((res,rej)=>{if(window.supabase)return res();const s=document.createElement('script');s.src='vendor/supabase-2.120.1.js';s.onload=res;s.onerror=()=>rej(new Error('Could not load the sign-in library'));document.head.appendChild(s)})}
 const cErr=e=>{const m=(e&&(e.message||e.error_description))||String(e||'Something went wrong');
   if(/Invalid login credentials/i.test(m))return'That email and password don\'t match. Check them, or use "Forgot password".';
   if(/already registered|already been registered/i.test(m))return'That email already has a login. Use Sign in instead.';
   if(/Password should be/i.test(m))return'The password needs to be at least 8 characters.';
+  if(/code is not valid|has expired/i.test(m))return BADCODE;
+  if(/too many/i.test(m))return'Too many wrong invite codes. Wait an hour, then try again with the code your manager sent.';
   if(/Failed to fetch|NetworkError/i.test(m))return'No internet connection. Your changes are saved on this device and will sync when you\'re back online.';
   return m};
 
@@ -1333,28 +1414,29 @@ function pill(state,text){const p=$('syncPill');if(!p)return;p.classList.remove(
 function openAuth(mode){mode=mode||(joinCode?'create':'signin');
   $('modalHost').innerHTML=`<div class="modalBack top" id="mb"><div class="modal"><h3>${joinCode?'Join your team on Floor Call':'Team sign-in'}</h3>
     <div class="authTabs"><button class="btn ${mode==='signin'?'':'ghost'} sm" id="aSignin">Sign in</button><button class="btn ${mode==='create'?'':'ghost'} sm" id="aCreate">Create login</button></div>
-    ${mode==='create'?`<label class="f" for="aCode">Invite code from your manager</label><input id="aCode" value="${esc(joinCode||'')}" placeholder="Leave blank if you're setting up a new venue" autocapitalize="characters">
+    ${mode==='create'?`<label class="f" for="aCode">Invite code from your manager</label><input id="aCode" value="${esc(groupCode(joinCode||''))}" placeholder="Leave blank if you're setting up a new venue" autocapitalize="characters">
       <div id="aNewVenue" class="${joinCode?'hide':''}"><label class="f" for="aVenue">Venue name (new venues only)</label><input id="aVenue" value="${esc(db.settings.venue||'')}"></div>`:''}
     <div id="aSocial" class="socialBox hide"></div>
     <label class="f" for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" inputmode="email">
     <label class="f" for="aPass">Password</label><input id="aPass" type="password" autocomplete="${mode==='create'?'new-password':'current-password'}" placeholder="${mode==='create'?'At least 8 characters':''}">
     <p class="note" id="aMsg" style="min-height:1em"></p>
     <div class="btns" style="margin-top:6px"><button class="btn" id="aGo">${mode==='create'?'Create login':'Sign in'}</button><button class="btn ghost" id="mCancel">Not now</button>${mode==='signin'?'<button class="btn ghost sm" id="aForgot" style="margin-left:auto">Forgot password</button>':''}</div>
-    <p class="note" style="margin-top:10px">Your login is only for Floor Call. Managers see the full rota and staff details; staff see the published rota and their own requests.</p></div></div>`;
+    <p class="note" style="margin-top:10px">Your login is only for Floor Call. Managers see the full rota and staff details; staff see the published rota and their own requests.</p>
+    ${mode==='create'?'<p class="note" style="margin-top:6px">By creating a login you agree to the <a href="terms.html" target="_blank" rel="noopener">terms</a> and <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a>.</p>':'<p class="note" style="margin-top:6px"><a href="terms.html" target="_blank" rel="noopener">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener">Privacy notice</a></p>'}</div></div>`;
   $('aSignin').onclick=()=>openAuth('signin');$('aCreate').onclick=()=>openAuth('create');$('mCancel').onclick=closeModal;
   if($('aCode'))$('aCode').oninput=e=>$('aNewVenue').classList.toggle('hide',!!e.target.value.trim());
   if($('aForgot'))$('aForgot').onclick=async()=>{const em=$('aEmail').value.trim();if(!em){$('aMsg').textContent='Type your email first.';return}
     const{error}=await cloud.client.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});$('aMsg').textContent=error?cErr(error):'If that email has a login, a reset link is on its way. If nothing arrives, ask your manager.'};
   $('aGo').onclick=async()=>{const em=$('aEmail').value.trim(),pw=$('aPass').value;const msg=t=>$('aMsg').textContent=t;
     if(!em||!pw){msg('Type your email and password.');return}$('aGo').disabled=true;msg('One moment…');
-    try{if(mode==='create'){const code=($('aCode').value||'').trim();
+    try{if(mode==='create'){const code=normCode($('aCode').value);
         const{data,error}=await cloud.client.auth.signUp({email:em,password:pw});if(error)throw error;
         if(!data.session){const r=await cloud.client.auth.signInWithPassword({email:em,password:pw});if(r.error)throw new Error('Your login was made, but email confirmation is switched on. Ask your manager to turn it off in Supabase, or confirm from your email.')}
         cloud.session=(await cloud.client.auth.getSession()).data.session;
-        if(code){const r=await cloud.client.rpc('claim_invite',{p_code:code});if(r.error)throw r.error}
+        if(code){const r=await cloud.client.rpc('claim_invite',{p_code:code});if(r.error)throw r.error;if(!r.data)throw new Error(BADCODE)}
         else{const r=await cloud.client.rpc('create_venue',{p_name:$('aVenue').value.trim()||db.settings.venue||'My venue',p_display:db.settings.me||''});if(r.error)throw r.error}
       }else{const{error}=await cloud.client.auth.signInWithPassword({email:em,password:pw});if(error)throw error}
-      closeModal();if(joinCode)history.replaceState(null,'',location.pathname);await afterSignIn(true);
+      closeModal();await afterSignIn(true);
     }catch(e){msg(cErr(e));$('aGo').disabled=false}};
   renderSocial(mode);
   setTimeout(()=>{const el=$(mode==='create'?'aCode':'aEmail');if(el&&!(mode==='create'&&joinCode))el.focus()},50)}
@@ -1370,7 +1452,7 @@ async function renderSocial(mode){const box=$('aSocial');if(!box)return;const li
   box.innerHTML=list.map(([k,n])=>`<button class="btn ghost socialBtn" data-prov="${k}">Continue with ${n}</button>`).join('')+'<p class="orLine"><span>or use your email</span></p>';
   box.classList.remove('hide');
   box.querySelectorAll('[data-prov]').forEach(b=>b.onclick=async()=>{
-    const code=(($('aCode')&&$('aCode').value)||'').trim();
+    const code=normCode($('aCode')&&$('aCode').value);
     const pend={mode,code,venue:($('aVenue')&&$('aVenue').value.trim())||db.settings.venue||'',me:db.settings.me||'',at:Date.now()};
     try{sessionStorage.setItem('fc-oauth',JSON.stringify(pend))}catch(e){}
     b.disabled=true;$('aMsg').textContent='Opening '+b.textContent.replace('Continue with ','')+'…';
@@ -1380,13 +1462,24 @@ async function renderSocial(mode){const box=$('aSocial');if(!box)return;const li
 // after coming back from Google or Microsoft: finish joining with the invite code, or set up the new venue
 async function finishSocial(){let p=null;try{p=JSON.parse(sessionStorage.getItem('fc-oauth')||'null');sessionStorage.removeItem('fc-oauth')}catch(e){}
   if(!p||Date.now()-(p.at||0)>30*60*1000)return false;
-  try{if(p.code){const r=await cloud.client.rpc('claim_invite',{p_code:p.code});if(r.error&&!/already in this venue/.test(r.error.message||''))throw r.error}
+  try{if(p.code){const r=await cloud.client.rpc('claim_invite',{p_code:normCode(p.code)});if(r.error&&!/already in this venue/.test(r.error.message||''))throw r.error;if(!r.error&&!r.data)throw new Error(BADCODE)}
     else if(p.mode==='create'){const{data:mem}=await cloud.client.from('members').select('id').eq('user_id',cloud.session.user.id).limit(1);
       if(!mem||!mem.length){const r=await cloud.client.rpc('create_venue',{p_name:p.venue||'My venue',p_display:p.me||''});if(r.error)throw r.error}}
   }catch(e){longToast(cErr(e))}
   return true}
 
-async function cloudSignOut(){if(cloud.dirty)await pushNow();await cloud.client.auth.signOut();Object.assign(cloud,{session:null,venue:null,member:null,role:null,version:0,dirty:false,members:[],requests:[],myRequests:[]});
+// sign out, and (ticked by default) remove the venue's data from this device too
+function cloudSignOut(){$('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Sign out?</h3>
+    <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-top:10px"><input type="checkbox" id="soWipe" checked style="width:auto;margin-top:3px"> <span><b>Also remove this venue's data from this device</b><br><span class="note">Leave this ticked on a shared or work device. ${isMgr()?'The team copy stays online, and comes back when you sign in again.':'Your rota and requests come back when you sign in again.'}</span></span></label>
+    <p class="note" id="soMsg"></p><div class="btns" style="margin-top:12px"><button class="btn" id="soGo">Sign out</button><button class="btn ghost" id="mCancel">Cancel</button></div></div></div>`;
+  $('mCancel').onclick=closeModal;$('soGo').onclick=async()=>{const wipe=$('soWipe').checked;$('soGo').disabled=true;
+    if(cloud.dirty)await pushNow();
+    if(wipe&&isMgr()&&cloud.dirty){$('soMsg').textContent='Some changes haven\'t reached the team copy yet. Connect to the internet and try again, or untick the box to keep them on this device.';$('soGo').disabled=false;return}
+    closeModal();await doSignOut(wipe)}}
+async function doSignOut(wipe){clearInterval(cloud.poll);try{await cloud.client.auth.signOut()}catch(e){}
+  if(wipe){['shiftdesk-v2','shiftdesk-v1','fc-kiosk','fc-kiosk-lock','shiftdesk-auth'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});try{sessionStorage.removeItem('fc-oauth')}catch(e){}
+    location.replace(location.pathname);return}
+  Object.assign(cloud,{session:null,venue:null,member:null,role:null,version:0,dirty:false,members:[],requests:[],myRequests:[]});
   setStaffMode(false);pill(null,'Not signed in');renderCloudCard();renderAccess();renderMgrRequests();toast('Signed out')}
 
 // --- what happens after signing in
@@ -1415,9 +1508,9 @@ async function pullState(fresh){pill('busy','Syncing…');
       <div class="btns" style="margin-top:12px"><button class="btn" id="cTeam">Use the team copy</button><button class="btn ghost" id="cMine">Replace it with this device's copy</button></div><p class="note" style="margin-top:8px">Tip: download a backup from Settings first if you're unsure.</p></div></div>`;
     $('cTeam').onclick=()=>{closeModal();applyRemote(remote,rv)};$('cMine').onclick=()=>{closeModal();cloud.version=rv;cloud.dirty=true;pushNow()};return}
   applyRemote(remote,rv)}
-function applyRemote(remote,rv){const keep={pin:db.settings?.pin,theme:db.settings?.theme,lastBackup:db.lastBackup,backupSnooze:db.backupSnooze};
+function applyRemote(remote,rv){remote=sanitizeDb(JSON.parse(JSON.stringify(isObj(remote)?remote:{})));const keep={pin:db.settings?.pin,theme:db.settings?.theme,lastBackup:db.lastBackup,backupSnooze:db.backupSnooze};
   db=Object.assign({settings:{},staff:[],templates:[],shifts:[],nights:{}},remote);db.settings=Object.assign({},db.settings,{pin:keep.pin,theme:keep.theme});db.lastBackup=keep.lastBackup;db.backupSnooze=keep.backupSnooze;db.cloudVenue=cloud.venue;
-  cloud.version=rv;cloud.dirty=false;cloud.lastSync=new Date();localSave();try{refreshAll();renderBackupTip&&renderBackupTip()}catch(e){}synced()}
+  cloud.version=rv;cloud.dirty=false;cloud.lastSync=new Date();localSave();try{refreshAll();renderBackupTip&&renderBackupTip()}catch(e){}synced();migratePins()}
 function confirmUpload(){$('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Put this rota online?</h3><p class="note">Your new team account is empty. Upload the rota, team, stock and reports from this device so other managers can see them, and staff can see the rota you publish?</p>
   <p class="note">Only managers can see contact details, pay rates and notes. Staff only see first names and shift times on rotas you publish.</p>
   <div class="btns" style="margin-top:12px"><button class="btn" id="cUp">Upload</button><button class="btn ghost" id="mCancel">Not yet</button></div></div></div>`;
@@ -1451,31 +1544,41 @@ const localSave=save;save=function(){localSave();if(cloud.session&&isMgr()&&db.c
 const _publishWeek=publishWeek;publishWeek=function(){_publishWeek();publishPublic(week)};
 async function publishPublic(w){if(!cloud.session||!isMgr())return;const days=weekDays(w);
   const people=db.staff.filter(p=>!p.example).map(p=>({key:p.id,name:(p.name||'').split(' ')[0],role:p.role||'',
-    shifts:days.flatMap(d=>shiftsOn(p.id,d).filter(s=>!s.sick&&s.start).map(s=>({d,start:s.start,end:s.end,t:(tplById(s.tpl)||{}).name||''}))),
-    off:days.filter(d=>offOn(p.id,d))})).filter(x=>x.shifts.length||x.off.length);
+    shifts:days.flatMap(d=>shiftsOn(p.id,d).filter(s=>!s.sick&&s.start).map(s=>({d,start:s.start,end:s.end,t:(tplById(s.tpl)||{}).name||''})))})).filter(x=>x.shifts.length);
+  // (booked-off days, reasons and sick days are never sent: staff only see who is working when)
   const{error}=await cloud.client.from('rota_public').upsert({venue_id:cloud.venue,week:w,data:{venue:db.settings.venue||cloud.venueName,people},published_at:new Date().toISOString()});
   if(error)toast('Published here, but staff can\'t see it yet: '+cErr(error));else toast('Published. Staff with a login can see this week now.')}
 
 // --- managers: team access
-async function loadMembers(){if(!isMgr())return;const{data}=await cloud.client.from('members').select('id,role,staff_key,display_name,user_id,invite_code,invite_expires,created_at').eq('venue_id',cloud.venue).order('created_at');cloud.members=data||[]}
+// (invite codes are never read back from the database: make_invite returns the code once, when it's made)
+const MEMBER_COLS='id,role,staff_key,display_name,user_id,invite_expires,created_at';
+async function loadMembers(){if(!isMgr())return;const{data}=await cloud.client.from('members').select(MEMBER_COLS).eq('venue_id',cloud.venue).order('created_at');cloud.members=data||[]}
 function memberFor(staffId){return cloud.members.find(m=>m.staff_key===staffId)}
+// removing a person from the team also removes their app login (staff can't keep seeing the rota after they leave)
+const _removePerson=removePerson;removePerson=function(id){const p=staffById(id),ms=cloud.session&&isMgr()?cloud.members.filter(m=>m.staff_key===id&&m.role!=='owner'):[];
+  _removePerson(id);if(p&&ms.length)cloudForget(ms,p.name)};
+async function cloudForget(ms,name){let bad=0;for(const m of ms){const r=await cloud.client.from('members').delete().eq('id',m.id);if(r.error)bad++}
+  await loadMembers();renderAccess();
+  if(bad)longToast(`${name} was removed here, but their app login couldn't be switched off. Remove it under Settings, Team access.`);
+  else toast(`${name} removed, and their app login switched off`,true)}
 async function inviteStaff(staffId,role){const p=staffById(staffId);if(!p)return;role=role||'staff';
   let m=memberFor(staffId);
-  if(!m){const r=await cloud.client.from('members').insert({venue_id:cloud.venue,role,staff_key:p.id,display_name:(p.name||'').split(' ')[0]}).select().single();if(r.error){toast(cErr(r.error));return}m=r.data}
+  if(!m){const r=await cloud.client.from('members').insert({venue_id:cloud.venue,role,staff_key:p.id,display_name:(p.name||'').split(' ')[0]}).select(MEMBER_COLS).single();if(r.error){toast(cErr(r.error));return}m=r.data}
   else if(m.role!==role&&!m.user_id){const r=await cloud.client.from('members').update({role}).eq('id',m.id);if(r.error){toast(cErr(r.error));return}}
   const{data:code,error}=await cloud.client.rpc('make_invite',{p_member:m.id});if(error){toast(cErr(error));return}
   await loadMembers();showInvite(p,code,role)}
-function showInvite(p,code,role){const link=location.origin+location.pathname+'?join='+code,first=(p.name||'').split(' ')[0];
-  const txt=`Hi ${first}, you can now see the rota on Floor Call${db.settings.venue?' for '+db.settings.venue:''}. Open this link, tap "Create login", and your invite code is filled in: ${link}\nInvite code: ${code} (works once, for 14 days)`;
-  $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Invite ${esc(first)} as ${role==='manager'?'a manager':'staff'}</h3><p class="note">Send ${esc(first)} this code or link. It works once and runs out in 14 days.</p><div class="codeBox">${esc(code)}</div>
+function showInvite(p,code,role){const link=location.origin+location.pathname+'?join='+normCode(code),first=(p.name||'').split(' ')[0];
+  const txt=`Hi ${first}, you can now see the rota on Floor Call${db.settings.venue?' for '+db.settings.venue:''}. Open this link, tap "Create login", and your invite code is filled in: ${link}\nInvite code: ${groupCode(code)} (works once, for 14 days)`;
+  $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Invite ${esc(first)} as ${role==='manager'?'a manager':'staff'}</h3><p class="note">Send ${esc(first)} this code or link. It works once and runs out in 14 days.</p><div class="codeBox">${esc(groupCode(code))}</div>
     <div class="btns">${p.phone?`<a class="btn" href="${esc(waLink(p.phone,txt))}" target="_blank" rel="noopener">Send by WhatsApp</a>`:''}<button class="btn ${p.phone?'ghost':''}" id="iCopy">Copy message</button><button class="btn ghost" id="mCancel">Done</button></div></div></div>`;
   $('iCopy').onclick=()=>copyText(txt,'Invite copied','Invite message');$('mCancel').onclick=()=>{closeModal();renderAccess()}}
 function renderAccess(){const c=$('accessCard');if(!c)return;const show=cloudOn()&&cloud.session&&isMgr();c.classList.toggle('hide',!show);if(!show)return;
   const rows=db.staff.filter(p=>!p.example).map(p=>{const m=memberFor(p.id);const st=!m?'<span class="reqTag">No login</span>':m.user_id?`<span class="reqTag approved">${m.role==='staff'?'Staff':'Manager'} · signed up</span>`:`<span class="reqTag pending">Invited${m.invite_expires&&new Date(m.invite_expires)<new Date()?' (expired)':''}</span>`;
-    return`<div class="toRow"><span><b>${esc(p.name)}</b> ${st}</span><span class="btns">${!m||!m.user_id?`<button class="btn ghost sm" data-inv="${p.id}">${m?'New code':'Invite'}</button>`:''}${m&&m.role!=='owner'?`<button class="iconBtn" data-revoke="${m.id}" title="Remove app access" aria-label="Remove app access for ${esc(p.name)}">✕</button>`:''}</span></div>`}).join('');
-  const others=cloud.members.filter(m=>!m.staff_key&&m.role!=='owner');
+    return`<div class="toRow"><span><b>${esc(p.name)}</b> ${st}</span><span class="btns">${!m||!m.user_id?`<button class="btn ghost sm" data-inv="${esc(p.id)}">${m?'New code':'Invite'}</button>`:''}${m&&m.role!=='owner'?`<button class="iconBtn" data-revoke="${esc(m.id)}" title="Remove app access" aria-label="Remove app access for ${esc(p.name)}">✕</button>`:''}</span></div>`}).join('');
+  const others=cloud.members.filter(m=>!m.staff_key&&m.role!=='owner'),former=cloud.members.filter(m=>m.staff_key&&m.role!=='owner'&&!staffById(m.staff_key));
   c.innerHTML=`<h2>Team access</h2><p class="sub">Invite people to sign in. Staff see the published rota and can ask for time off, swaps and availability. ${cloud.role==='owner'?'You can also make someone a manager, with full access.':''}</p>
-    ${rows||'<p class="note">Add your team in Team &amp; shifts first.</p>'}${others.length?others.map(m=>`<div class="toRow"><span><b>${esc(m.display_name||'Manager')}</b> <span class="reqTag">${esc(m.role)}</span></span><button class="iconBtn" data-revoke="${m.id}" aria-label="Remove access">✕</button></div>`).join(''):''}`;
+    ${rows||'<p class="note">Add your team in Team &amp; shifts first.</p>'}${others.length?others.map(m=>`<div class="toRow"><span><b>${esc(m.display_name||'Manager')}</b> <span class="reqTag">${esc(m.role)}</span></span><button class="iconBtn" data-revoke="${esc(m.id)}" aria-label="Remove access">✕</button></div>`).join(''):''}
+    ${former.length?`<h3 style="font-size:14px;margin:14px 0 4px">Former staff — still has access</h3><p class="note" style="margin:0 0 6px">These logins belong to people who are no longer on your team.</p>${former.map(m=>`<div class="toRow"><span><b>${esc(m.display_name||'Someone')}</b> <span class="reqTag pending">${m.user_id?'Can still sign in':'Invite not used yet'}</span></span><button class="btn ghost sm" data-revoke="${esc(m.id)}">Remove access</button></div>`).join('')}`:''}`;
   c.onclick=async e=>{const t=e.target.closest('[data-inv],[data-revoke]');if(!t)return;
     if(t.dataset.inv){let role='staff';if(cloud.role==='owner'){const p=staffById(t.dataset.inv);$('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Invite ${esc(p.name.split(' ')[0])} as…</h3><div class="btns" style="margin-top:12px"><button class="btn" id="rS">Staff</button><button class="btn ghost" id="rM">Manager (full access)</button><button class="btn ghost" id="mCancel">Cancel</button></div></div></div>`;
         $('mCancel').onclick=closeModal;$('rS').onclick=()=>{closeModal();inviteStaff(t.dataset.inv,'staff')};$('rM').onclick=()=>{closeModal();inviteStaff(t.dataset.inv,'manager')};return}
@@ -1487,6 +1590,7 @@ function renderCloudCard(){const c=$('cloudCard');if(!c)return;c.classList.toggl
   if(!cloud.session){c.innerHTML=`<h2>Team sign-in</h2><p class="sub">Sign in to keep the rota in sync across devices and let staff see the rota on their phones. Without signing in, everything stays on this device only.</p><div class="btns"><button class="btn" id="cIn">Sign in</button><button class="btn ghost" id="cNew">Set up a new venue</button></div>`;
     $('cIn').onclick=()=>openAuth('signin');$('cNew').onclick=()=>openAuth('create');return}
   c.innerHTML=`<h2>Team sign-in</h2><p class="sub">Signed in as <b>${esc(cloud.session.user.email)}</b>${cloud.venue?` · ${esc(cloud.venueName||'your venue')} · ${cloud.role==='owner'?'Owner':cloud.role==='manager'?'Manager':'Staff'}`:''}.</p>
+    <p class="note">${isMgr()?'Your venue\'s rota, team details, reports and stock are kept on this device and in Floor Call\'s online database (Supabase, EU – Ireland region), so other managers can see them. Staff only get the rotas you publish.':'Your rota and requests are kept in Floor Call\'s online database (Supabase, EU – Ireland region).'} <a href="privacy.html" target="_blank" rel="noopener">Privacy notice</a></p>
     <p class="note" id="cSyncTxt">${cloud.lastSync?'Last synced '+cloud.lastSync.toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit'}):''}</p>
     <div class="btns">${isMgr()?'<button class="btn ghost" id="cSync">Sync now</button>':''}<button class="btn ghost" id="cOut">Sign out</button></div>`;
   if($('cSync'))$('cSync').onclick=async()=>{if(cloud.dirty)await pushNow();else await pullState(false)};$('cOut').onclick=cloudSignOut}
@@ -1501,7 +1605,7 @@ async function loadRequests(){if(!isMgr())return;const{data}=await cloud.client.
 function renderMgrRequests(){const c=$('reqCardMgr');if(!c)return;const pend=(cloud.requests||[]).filter(r=>r.status==='pending');const show=cloud.session&&isMgr()&&pend.length;c.classList.toggle('hide',!show);if(!show)return;
   const nameOf=r=>{const m=cloud.members.find(x=>x.id===r.member_id);const p=m&&staffById(m.staff_key);return p?p.name:(m?.display_name||'Someone')};
   c.innerHTML=`<h2>Requests from staff <span class="reqTag pending">${pend.length}</span></h2>${pend.map(r=>`<div class="reqCard"><b>${esc(nameOf(r))}</b> · ${reqText(r)}<br><small class="note">Sent ${esc(new Date(r.created_at).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</small>
-    <div class="btns"><button class="btn sm" data-ok="${r.id}">Approve</button><button class="btn ghost sm" data-no="${r.id}">Decline</button></div></div>`).join('')}`;
+    <div class="btns"><button class="btn sm" data-ok="${esc(r.id)}">Approve</button><button class="btn ghost sm" data-no="${esc(r.id)}">Decline</button></div></div>`).join('')}`;
   c.onclick=async e=>{const id=e.target.dataset.ok||e.target.dataset.no;if(!id)return;const r=cloud.requests.find(x=>x.id===id);if(!r)return;const ok=!!e.target.dataset.ok;
     const reply=ok?'':(prompt('Optional: a short reason for declining','')||'');
     const m=cloud.members.find(x=>x.id===r.member_id),sid=m&&m.staff_key,p=sid&&staffById(sid),pl=r.payload||{};
@@ -1535,7 +1639,7 @@ function renderMine(){if(!cloud.session||isMgr())return;const me=cloud.member,ro
       <p class="note" style="margin-top:8px">Published ${esc(new Date(cur.published_at).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</p>`;
     $('wPrev').onclick=()=>{cloud.staffWeek=rotas[ix-1].week;renderMine()};$('wNext').onclick=()=>{cloud.staffWeek=rotas[ix+1].week;renderMine()}}
   const R=cloud.myRequests;
-  $('mineReqs').innerHTML=`<h2>My requests</h2>${R.length?R.map(r=>`<div class="reqCard">${reqText(r)} <span class="reqTag ${r.status}">${r.status==='pending'?'Waiting':r.status[0].toUpperCase()+r.status.slice(1)}</span>${r.reply?`<br><small class="note">Manager: ${esc(r.reply)}</small>`:''}${r.status==='pending'?`<div class="btns"><button class="btn ghost sm" data-cancel="${r.id}">Cancel</button></div>`:''}</div>`).join(''):'<p class="empty">No requests yet.</p>'}
+  $('mineReqs').innerHTML=`<h2>My requests</h2>${R.length?R.map(r=>`<div class="reqCard">${reqText(r)} <span class="reqTag ${esc(r.status)}">${r.status==='pending'?'Waiting':r.status[0].toUpperCase()+r.status.slice(1)}</span>${r.reply?`<br><small class="note">Manager: ${esc(r.reply)}</small>`:''}${r.status==='pending'?`<div class="btns"><button class="btn ghost sm" data-cancel="${esc(r.id)}">Cancel</button></div>`:''}</div>`).join(''):'<p class="empty">No requests yet.</p>'}
     <div class="btns" style="margin-top:10px"><button class="btn ghost sm" id="mOut">Sign out</button></div>`;
   $('mineReqs').onclick=async e=>{const id=e.target.dataset.cancel;if(id){const r=await cloud.client.from('requests').update({status:'cancelled'}).eq('id',id);if(r.error)toast(cErr(r.error));else{toast('Request cancelled');loadMine()}}};
   $('mOut').onclick=cloudSignOut;$('mOff').onclick=()=>staffRequest('timeoff');$('mSwap').onclick=()=>staffRequest('swap');$('mAvail').onclick=()=>staffRequest('availability')}
@@ -1558,14 +1662,27 @@ function staffRequest(kind){const me=cloud.member;let body='';
 // --- start
 async function cloudInit(){if(!cloudOn())return;renderCloudCard();
   try{await loadLib()}catch(e){pill('err','Offline');return}
-  cloud.client=window.supabase.createClient(CLOUD.url,CLOUD.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'shiftdesk-auth'}});
-  cloud.client.auth.onAuthStateChange((ev,session)=>{cloud.session=session;if(ev==='PASSWORD_RECOVERY'){const np=prompt('Type a new password (at least 8 characters)');if(np)cloud.client.auth.updateUser({password:np}).then(r=>toast(r.error?cErr(r.error):'Password changed'))}});
-  const{data:{session}}=await cloud.client.auth.getSession();
-  if(session){cloud.session=session;const social=await finishSocial();if(/[?&](code|error)=/.test(location.search)||location.hash.includes('access_token'))history.replaceState(null,'',location.pathname);await afterSignIn(social)}
-  else{pill(null,'Not signed in');const q=new URLSearchParams(location.search);if(q.get('error_description')){longToast('Sign-in didn\'t finish: '+q.get('error_description'));history.replaceState(null,'',location.pathname)}if(joinCode)setTimeout(()=>openAuth('create'),500)}}
+  // PKCE: the sign-in link or Google/Microsoft redirect comes back with ?code=, which supabase-js swaps for a session itself
+  cloud.client=window.supabase.createClient(CLOUD.url,CLOUD.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce',storageKey:'shiftdesk-auth'}});
+  cloud.client.auth.onAuthStateChange((ev,session)=>{cloud.session=session;if(ev==='PASSWORD_RECOVERY')setTimeout(openNewPassword,0)});
+  const{data:{session}}=await cloud.client.auth.getSession(); // waits until any ?code= has been swapped for a session
+  const q=new URLSearchParams(location.search),errTxt=q.get('error_description');
+  if(/[?&](code|error|error_code|error_description)=/.test(location.search)||location.hash.includes('access_token'))history.replaceState(null,'',location.pathname); // only now, after the swap
+  if(session){cloud.session=session;const social=await finishSocial();await afterSignIn(social)}
+  else{pill(null,'Not signed in');if(errTxt)longToast('Sign-in didn\'t finish: '+errTxt);if(joinCode)setTimeout(()=>openAuth('create'),500)}}
+// after tapping a password-reset link: choose a new password
+function openNewPassword(){$('modalHost').innerHTML=`<div class="modalBack top" id="mb"><div class="modal"><h3>Choose a new password</h3>
+    <label class="f" for="npPass">New password</label><input id="npPass" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+    <label class="f" for="npPass2" style="margin-top:8px">Type it again</label><input id="npPass2" type="password" autocomplete="new-password">
+    <p class="note" id="npMsg" style="min-height:1em"></p><div class="btns" style="margin-top:6px"><button class="btn" id="npGo">Save new password</button><button class="btn ghost" id="mCancel">Not now</button></div></div></div>`;
+  $('mCancel').onclick=closeModal;setTimeout(()=>$('npPass')&&$('npPass').focus(),50);
+  $('npGo').onclick=async()=>{const a=$('npPass').value,b=$('npPass2').value,msg=t=>$('npMsg').textContent=t;
+    if(a.length<8){msg('The password needs to be at least 8 characters.');return}if(a!==b){msg('The two passwords don\'t match.');return}
+    $('npGo').disabled=true;const r=await cloud.client.auth.updateUser({password:a});if(r.error){msg(cErr(r.error));$('npGo').disabled=false;return}closeModal();toast('Password changed')}}
 cloudInit();
 /*CLOUD-END*/
-save();renderRota();if(!db.seenGuide&&!joinCode)setTimeout(()=>openGuide(0),400);
+save();renderRota();migratePins();
+{let k=false;try{k=localStorage.getItem('fc-kiosk')==='1'&&!!db.settings.kioskCode}catch(e){}if(k)kioskOn();else{document.documentElement.classList.remove('kioskBoot');if(!db.seenGuide&&!joinCode)setTimeout(()=>openGuide(0),400)}}
 setTimeout(()=>{const b=$('boot');b.classList.add('gone');setTimeout(()=>b.remove(),400)},250);
 }
 </script>

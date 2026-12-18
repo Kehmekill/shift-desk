@@ -5,12 +5,19 @@ const CLOUD={url:'https://sgptrjinovouinbvzfmw.supabase.co',key:'sb_publishable_
 const cloud={client:null,session:null,venue:null,venueName:'',member:null,role:null,version:0,dirty:false,pushing:false,timer:null,lastSync:null,members:[],requests:[],myRequests:[],rotas:[],staffWeek:null,ready:false};
 const cloudOn=()=>!!(CLOUD.url&&CLOUD.key);
 const isMgr=()=>cloud.role==='owner'||cloud.role==='manager';
-const joinCode=new URLSearchParams(location.search).get('join');
+// an invite link (?join=CODE): read the code, then take it out of the address bar straight away
+const joinCode=(()=>{const q=new URLSearchParams(location.search),c=q.get('join');if(c){q.delete('join');const qs=q.toString();try{history.replaceState(null,'',location.pathname+(qs?'?'+qs:'')+location.hash)}catch(e){}}return c})();
+// invite codes are hex; show them in groups of 4, accept them with or without spaces or dashes
+const normCode=c=>String(c||'').replace(/[^0-9a-z]/gi,'').toUpperCase();
+const groupCode=c=>normCode(c).replace(/(.{4})(?=.)/g,'$1 ');
+const BADCODE='That invite code isn\'t valid or has run out. Ask your manager for a new one.';
 function loadLib(){return new Promise((res,rej)=>{if(window.supabase)return res();const s=document.createElement('script');s.src='vendor/supabase-2.120.1.js';s.onload=res;s.onerror=()=>rej(new Error('Could not load the sign-in library'));document.head.appendChild(s)})}
 const cErr=e=>{const m=(e&&(e.message||e.error_description))||String(e||'Something went wrong');
   if(/Invalid login credentials/i.test(m))return'That email and password don\'t match. Check them, or use "Forgot password".';
   if(/already registered|already been registered/i.test(m))return'That email already has a login. Use Sign in instead.';
   if(/Password should be/i.test(m))return'The password needs to be at least 8 characters.';
+  if(/code is not valid|has expired/i.test(m))return BADCODE;
+  if(/too many/i.test(m))return'Too many wrong invite codes. Wait an hour, then try again with the code your manager sent.';
   if(/Failed to fetch|NetworkError/i.test(m))return'No internet connection. Your changes are saved on this device and will sync when you\'re back online.';
   return m};
 
@@ -44,28 +51,29 @@ function pill(state,text){const p=$('syncPill');if(!p)return;p.classList.remove(
 function openAuth(mode){mode=mode||(joinCode?'create':'signin');
   $('modalHost').innerHTML=`<div class="modalBack top" id="mb"><div class="modal"><h3>${joinCode?'Join your team on Floor Call':'Team sign-in'}</h3>
     <div class="authTabs"><button class="btn ${mode==='signin'?'':'ghost'} sm" id="aSignin">Sign in</button><button class="btn ${mode==='create'?'':'ghost'} sm" id="aCreate">Create login</button></div>
-    ${mode==='create'?`<label class="f" for="aCode">Invite code from your manager</label><input id="aCode" value="${esc(joinCode||'')}" placeholder="Leave blank if you're setting up a new venue" autocapitalize="characters">
+    ${mode==='create'?`<label class="f" for="aCode">Invite code from your manager</label><input id="aCode" value="${esc(groupCode(joinCode||''))}" placeholder="Leave blank if you're setting up a new venue" autocapitalize="characters">
       <div id="aNewVenue" class="${joinCode?'hide':''}"><label class="f" for="aVenue">Venue name (new venues only)</label><input id="aVenue" value="${esc(db.settings.venue||'')}"></div>`:''}
     <div id="aSocial" class="socialBox hide"></div>
     <label class="f" for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" inputmode="email">
     <label class="f" for="aPass">Password</label><input id="aPass" type="password" autocomplete="${mode==='create'?'new-password':'current-password'}" placeholder="${mode==='create'?'At least 8 characters':''}">
     <p class="note" id="aMsg" style="min-height:1em"></p>
     <div class="btns" style="margin-top:6px"><button class="btn" id="aGo">${mode==='create'?'Create login':'Sign in'}</button><button class="btn ghost" id="mCancel">Not now</button>${mode==='signin'?'<button class="btn ghost sm" id="aForgot" style="margin-left:auto">Forgot password</button>':''}</div>
-    <p class="note" style="margin-top:10px">Your login is only for Floor Call. Managers see the full rota and staff details; staff see the published rota and their own requests.</p></div></div>`;
+    <p class="note" style="margin-top:10px">Your login is only for Floor Call. Managers see the full rota and staff details; staff see the published rota and their own requests.</p>
+    ${mode==='create'?'<p class="note" style="margin-top:6px">By creating a login you agree to the <a href="terms.html" target="_blank" rel="noopener">terms</a> and <a href="privacy.html" target="_blank" rel="noopener">privacy notice</a>.</p>':'<p class="note" style="margin-top:6px"><a href="terms.html" target="_blank" rel="noopener">Terms</a> · <a href="privacy.html" target="_blank" rel="noopener">Privacy notice</a></p>'}</div></div>`;
   $('aSignin').onclick=()=>openAuth('signin');$('aCreate').onclick=()=>openAuth('create');$('mCancel').onclick=closeModal;
   if($('aCode'))$('aCode').oninput=e=>$('aNewVenue').classList.toggle('hide',!!e.target.value.trim());
   if($('aForgot'))$('aForgot').onclick=async()=>{const em=$('aEmail').value.trim();if(!em){$('aMsg').textContent='Type your email first.';return}
     const{error}=await cloud.client.auth.resetPasswordForEmail(em,{redirectTo:location.origin+location.pathname});$('aMsg').textContent=error?cErr(error):'If that email has a login, a reset link is on its way. If nothing arrives, ask your manager.'};
   $('aGo').onclick=async()=>{const em=$('aEmail').value.trim(),pw=$('aPass').value;const msg=t=>$('aMsg').textContent=t;
     if(!em||!pw){msg('Type your email and password.');return}$('aGo').disabled=true;msg('One moment…');
-    try{if(mode==='create'){const code=($('aCode').value||'').trim();
+    try{if(mode==='create'){const code=normCode($('aCode').value);
         const{data,error}=await cloud.client.auth.signUp({email:em,password:pw});if(error)throw error;
         if(!data.session){const r=await cloud.client.auth.signInWithPassword({email:em,password:pw});if(r.error)throw new Error('Your login was made, but email confirmation is switched on. Ask your manager to turn it off in Supabase, or confirm from your email.')}
         cloud.session=(await cloud.client.auth.getSession()).data.session;
-        if(code){const r=await cloud.client.rpc('claim_invite',{p_code:code});if(r.error)throw r.error}
+        if(code){const r=await cloud.client.rpc('claim_invite',{p_code:code});if(r.error)throw r.error;if(!r.data)throw new Error(BADCODE)}
         else{const r=await cloud.client.rpc('create_venue',{p_name:$('aVenue').value.trim()||db.settings.venue||'My venue',p_display:db.settings.me||''});if(r.error)throw r.error}
       }else{const{error}=await cloud.client.auth.signInWithPassword({email:em,password:pw});if(error)throw error}
-      closeModal();if(joinCode)history.replaceState(null,'',location.pathname);await afterSignIn(true);
+      closeModal();await afterSignIn(true);
     }catch(e){msg(cErr(e));$('aGo').disabled=false}};
   renderSocial(mode);
   setTimeout(()=>{const el=$(mode==='create'?'aCode':'aEmail');if(el&&!(mode==='create'&&joinCode))el.focus()},50)}
@@ -81,7 +89,7 @@ async function renderSocial(mode){const box=$('aSocial');if(!box)return;const li
   box.innerHTML=list.map(([k,n])=>`<button class="btn ghost socialBtn" data-prov="${k}">Continue with ${n}</button>`).join('')+'<p class="orLine"><span>or use your email</span></p>';
   box.classList.remove('hide');
   box.querySelectorAll('[data-prov]').forEach(b=>b.onclick=async()=>{
-    const code=(($('aCode')&&$('aCode').value)||'').trim();
+    const code=normCode($('aCode')&&$('aCode').value);
     const pend={mode,code,venue:($('aVenue')&&$('aVenue').value.trim())||db.settings.venue||'',me:db.settings.me||'',at:Date.now()};
     try{sessionStorage.setItem('fc-oauth',JSON.stringify(pend))}catch(e){}
     b.disabled=true;$('aMsg').textContent='Opening '+b.textContent.replace('Continue with ','')+'…';
@@ -91,13 +99,24 @@ async function renderSocial(mode){const box=$('aSocial');if(!box)return;const li
 // after coming back from Google or Microsoft: finish joining with the invite code, or set up the new venue
 async function finishSocial(){let p=null;try{p=JSON.parse(sessionStorage.getItem('fc-oauth')||'null');sessionStorage.removeItem('fc-oauth')}catch(e){}
   if(!p||Date.now()-(p.at||0)>30*60*1000)return false;
-  try{if(p.code){const r=await cloud.client.rpc('claim_invite',{p_code:p.code});if(r.error&&!/already in this venue/.test(r.error.message||''))throw r.error}
+  try{if(p.code){const r=await cloud.client.rpc('claim_invite',{p_code:normCode(p.code)});if(r.error&&!/already in this venue/.test(r.error.message||''))throw r.error;if(!r.error&&!r.data)throw new Error(BADCODE)}
     else if(p.mode==='create'){const{data:mem}=await cloud.client.from('members').select('id').eq('user_id',cloud.session.user.id).limit(1);
       if(!mem||!mem.length){const r=await cloud.client.rpc('create_venue',{p_name:p.venue||'My venue',p_display:p.me||''});if(r.error)throw r.error}}
   }catch(e){longToast(cErr(e))}
   return true}
 
-async function cloudSignOut(){if(cloud.dirty)await pushNow();await cloud.client.auth.signOut();Object.assign(cloud,{session:null,venue:null,member:null,role:null,version:0,dirty:false,members:[],requests:[],myRequests:[]});
+// sign out, and (ticked by default) remove the venue's data from this device too
+function cloudSignOut(){$('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Sign out?</h3>
+    <label style="display:flex;gap:8px;align-items:flex-start;font-size:14px;margin-top:10px"><input type="checkbox" id="soWipe" checked style="width:auto;margin-top:3px"> <span><b>Also remove this venue's data from this device</b><br><span class="note">Leave this ticked on a shared or work device. ${isMgr()?'The team copy stays online, and comes back when you sign in again.':'Your rota and requests come back when you sign in again.'}</span></span></label>
+    <p class="note" id="soMsg"></p><div class="btns" style="margin-top:12px"><button class="btn" id="soGo">Sign out</button><button class="btn ghost" id="mCancel">Cancel</button></div></div></div>`;
+  $('mCancel').onclick=closeModal;$('soGo').onclick=async()=>{const wipe=$('soWipe').checked;$('soGo').disabled=true;
+    if(cloud.dirty)await pushNow();
+    if(wipe&&isMgr()&&cloud.dirty){$('soMsg').textContent='Some changes haven\'t reached the team copy yet. Connect to the internet and try again, or untick the box to keep them on this device.';$('soGo').disabled=false;return}
+    closeModal();await doSignOut(wipe)}}
+async function doSignOut(wipe){clearInterval(cloud.poll);try{await cloud.client.auth.signOut()}catch(e){}
+  if(wipe){['shiftdesk-v2','shiftdesk-v1','fc-kiosk','fc-kiosk-lock','shiftdesk-auth'].forEach(k=>{try{localStorage.removeItem(k)}catch(e){}});try{sessionStorage.removeItem('fc-oauth')}catch(e){}
+    location.replace(location.pathname);return}
+  Object.assign(cloud,{session:null,venue:null,member:null,role:null,version:0,dirty:false,members:[],requests:[],myRequests:[]});
   setStaffMode(false);pill(null,'Not signed in');renderCloudCard();renderAccess();renderMgrRequests();toast('Signed out')}
 
 // --- what happens after signing in
@@ -126,9 +145,9 @@ async function pullState(fresh){pill('busy','Syncing…');
       <div class="btns" style="margin-top:12px"><button class="btn" id="cTeam">Use the team copy</button><button class="btn ghost" id="cMine">Replace it with this device's copy</button></div><p class="note" style="margin-top:8px">Tip: download a backup from Settings first if you're unsure.</p></div></div>`;
     $('cTeam').onclick=()=>{closeModal();applyRemote(remote,rv)};$('cMine').onclick=()=>{closeModal();cloud.version=rv;cloud.dirty=true;pushNow()};return}
   applyRemote(remote,rv)}
-function applyRemote(remote,rv){const keep={pin:db.settings?.pin,theme:db.settings?.theme,lastBackup:db.lastBackup,backupSnooze:db.backupSnooze};
+function applyRemote(remote,rv){remote=sanitizeDb(JSON.parse(JSON.stringify(isObj(remote)?remote:{})));const keep={pin:db.settings?.pin,theme:db.settings?.theme,lastBackup:db.lastBackup,backupSnooze:db.backupSnooze};
   db=Object.assign({settings:{},staff:[],templates:[],shifts:[],nights:{}},remote);db.settings=Object.assign({},db.settings,{pin:keep.pin,theme:keep.theme});db.lastBackup=keep.lastBackup;db.backupSnooze=keep.backupSnooze;db.cloudVenue=cloud.venue;
-  cloud.version=rv;cloud.dirty=false;cloud.lastSync=new Date();localSave();try{refreshAll();renderBackupTip&&renderBackupTip()}catch(e){}synced()}
+  cloud.version=rv;cloud.dirty=false;cloud.lastSync=new Date();localSave();try{refreshAll();renderBackupTip&&renderBackupTip()}catch(e){}synced();migratePins()}
 function confirmUpload(){$('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Put this rota online?</h3><p class="note">Your new team account is empty. Upload the rota, team, stock and reports from this device so other managers can see them, and staff can see the rota you publish?</p>
   <p class="note">Only managers can see contact details, pay rates and notes. Staff only see first names and shift times on rotas you publish.</p>
   <div class="btns" style="margin-top:12px"><button class="btn" id="cUp">Upload</button><button class="btn ghost" id="mCancel">Not yet</button></div></div></div>`;
@@ -162,31 +181,41 @@ const localSave=save;save=function(){localSave();if(cloud.session&&isMgr()&&db.c
 const _publishWeek=publishWeek;publishWeek=function(){_publishWeek();publishPublic(week)};
 async function publishPublic(w){if(!cloud.session||!isMgr())return;const days=weekDays(w);
   const people=db.staff.filter(p=>!p.example).map(p=>({key:p.id,name:(p.name||'').split(' ')[0],role:p.role||'',
-    shifts:days.flatMap(d=>shiftsOn(p.id,d).filter(s=>!s.sick&&s.start).map(s=>({d,start:s.start,end:s.end,t:(tplById(s.tpl)||{}).name||''}))),
-    off:days.filter(d=>offOn(p.id,d))})).filter(x=>x.shifts.length||x.off.length);
+    shifts:days.flatMap(d=>shiftsOn(p.id,d).filter(s=>!s.sick&&s.start).map(s=>({d,start:s.start,end:s.end,t:(tplById(s.tpl)||{}).name||''})))})).filter(x=>x.shifts.length);
+  // (booked-off days, reasons and sick days are never sent: staff only see who is working when)
   const{error}=await cloud.client.from('rota_public').upsert({venue_id:cloud.venue,week:w,data:{venue:db.settings.venue||cloud.venueName,people},published_at:new Date().toISOString()});
   if(error)toast('Published here, but staff can\'t see it yet: '+cErr(error));else toast('Published. Staff with a login can see this week now.')}
 
 // --- managers: team access
-async function loadMembers(){if(!isMgr())return;const{data}=await cloud.client.from('members').select('id,role,staff_key,display_name,user_id,invite_code,invite_expires,created_at').eq('venue_id',cloud.venue).order('created_at');cloud.members=data||[]}
+// (invite codes are never read back from the database: make_invite returns the code once, when it's made)
+const MEMBER_COLS='id,role,staff_key,display_name,user_id,invite_expires,created_at';
+async function loadMembers(){if(!isMgr())return;const{data}=await cloud.client.from('members').select(MEMBER_COLS).eq('venue_id',cloud.venue).order('created_at');cloud.members=data||[]}
 function memberFor(staffId){return cloud.members.find(m=>m.staff_key===staffId)}
+// removing a person from the team also removes their app login (staff can't keep seeing the rota after they leave)
+const _removePerson=removePerson;removePerson=function(id){const p=staffById(id),ms=cloud.session&&isMgr()?cloud.members.filter(m=>m.staff_key===id&&m.role!=='owner'):[];
+  _removePerson(id);if(p&&ms.length)cloudForget(ms,p.name)};
+async function cloudForget(ms,name){let bad=0;for(const m of ms){const r=await cloud.client.from('members').delete().eq('id',m.id);if(r.error)bad++}
+  await loadMembers();renderAccess();
+  if(bad)longToast(`${name} was removed here, but their app login couldn't be switched off. Remove it under Settings, Team access.`);
+  else toast(`${name} removed, and their app login switched off`,true)}
 async function inviteStaff(staffId,role){const p=staffById(staffId);if(!p)return;role=role||'staff';
   let m=memberFor(staffId);
-  if(!m){const r=await cloud.client.from('members').insert({venue_id:cloud.venue,role,staff_key:p.id,display_name:(p.name||'').split(' ')[0]}).select().single();if(r.error){toast(cErr(r.error));return}m=r.data}
+  if(!m){const r=await cloud.client.from('members').insert({venue_id:cloud.venue,role,staff_key:p.id,display_name:(p.name||'').split(' ')[0]}).select(MEMBER_COLS).single();if(r.error){toast(cErr(r.error));return}m=r.data}
   else if(m.role!==role&&!m.user_id){const r=await cloud.client.from('members').update({role}).eq('id',m.id);if(r.error){toast(cErr(r.error));return}}
   const{data:code,error}=await cloud.client.rpc('make_invite',{p_member:m.id});if(error){toast(cErr(error));return}
   await loadMembers();showInvite(p,code,role)}
-function showInvite(p,code,role){const link=location.origin+location.pathname+'?join='+code,first=(p.name||'').split(' ')[0];
-  const txt=`Hi ${first}, you can now see the rota on Floor Call${db.settings.venue?' for '+db.settings.venue:''}. Open this link, tap "Create login", and your invite code is filled in: ${link}\nInvite code: ${code} (works once, for 14 days)`;
-  $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Invite ${esc(first)} as ${role==='manager'?'a manager':'staff'}</h3><p class="note">Send ${esc(first)} this code or link. It works once and runs out in 14 days.</p><div class="codeBox">${esc(code)}</div>
+function showInvite(p,code,role){const link=location.origin+location.pathname+'?join='+normCode(code),first=(p.name||'').split(' ')[0];
+  const txt=`Hi ${first}, you can now see the rota on Floor Call${db.settings.venue?' for '+db.settings.venue:''}. Open this link, tap "Create login", and your invite code is filled in: ${link}\nInvite code: ${groupCode(code)} (works once, for 14 days)`;
+  $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Invite ${esc(first)} as ${role==='manager'?'a manager':'staff'}</h3><p class="note">Send ${esc(first)} this code or link. It works once and runs out in 14 days.</p><div class="codeBox">${esc(groupCode(code))}</div>
     <div class="btns">${p.phone?`<a class="btn" href="${esc(waLink(p.phone,txt))}" target="_blank" rel="noopener">Send by WhatsApp</a>`:''}<button class="btn ${p.phone?'ghost':''}" id="iCopy">Copy message</button><button class="btn ghost" id="mCancel">Done</button></div></div></div>`;
   $('iCopy').onclick=()=>copyText(txt,'Invite copied','Invite message');$('mCancel').onclick=()=>{closeModal();renderAccess()}}
 function renderAccess(){const c=$('accessCard');if(!c)return;const show=cloudOn()&&cloud.session&&isMgr();c.classList.toggle('hide',!show);if(!show)return;
   const rows=db.staff.filter(p=>!p.example).map(p=>{const m=memberFor(p.id);const st=!m?'<span class="reqTag">No login</span>':m.user_id?`<span class="reqTag approved">${m.role==='staff'?'Staff':'Manager'} · signed up</span>`:`<span class="reqTag pending">Invited${m.invite_expires&&new Date(m.invite_expires)<new Date()?' (expired)':''}</span>`;
-    return`<div class="toRow"><span><b>${esc(p.name)}</b> ${st}</span><span class="btns">${!m||!m.user_id?`<button class="btn ghost sm" data-inv="${p.id}">${m?'New code':'Invite'}</button>`:''}${m&&m.role!=='owner'?`<button class="iconBtn" data-revoke="${m.id}" title="Remove app access" aria-label="Remove app access for ${esc(p.name)}">✕</button>`:''}</span></div>`}).join('');
-  const others=cloud.members.filter(m=>!m.staff_key&&m.role!=='owner');
+    return`<div class="toRow"><span><b>${esc(p.name)}</b> ${st}</span><span class="btns">${!m||!m.user_id?`<button class="btn ghost sm" data-inv="${esc(p.id)}">${m?'New code':'Invite'}</button>`:''}${m&&m.role!=='owner'?`<button class="iconBtn" data-revoke="${esc(m.id)}" title="Remove app access" aria-label="Remove app access for ${esc(p.name)}">✕</button>`:''}</span></div>`}).join('');
+  const others=cloud.members.filter(m=>!m.staff_key&&m.role!=='owner'),former=cloud.members.filter(m=>m.staff_key&&m.role!=='owner'&&!staffById(m.staff_key));
   c.innerHTML=`<h2>Team access</h2><p class="sub">Invite people to sign in. Staff see the published rota and can ask for time off, swaps and availability. ${cloud.role==='owner'?'You can also make someone a manager, with full access.':''}</p>
-    ${rows||'<p class="note">Add your team in Team &amp; shifts first.</p>'}${others.length?others.map(m=>`<div class="toRow"><span><b>${esc(m.display_name||'Manager')}</b> <span class="reqTag">${esc(m.role)}</span></span><button class="iconBtn" data-revoke="${m.id}" aria-label="Remove access">✕</button></div>`).join(''):''}`;
+    ${rows||'<p class="note">Add your team in Team &amp; shifts first.</p>'}${others.length?others.map(m=>`<div class="toRow"><span><b>${esc(m.display_name||'Manager')}</b> <span class="reqTag">${esc(m.role)}</span></span><button class="iconBtn" data-revoke="${esc(m.id)}" aria-label="Remove access">✕</button></div>`).join(''):''}
+    ${former.length?`<h3 style="font-size:14px;margin:14px 0 4px">Former staff — still has access</h3><p class="note" style="margin:0 0 6px">These logins belong to people who are no longer on your team.</p>${former.map(m=>`<div class="toRow"><span><b>${esc(m.display_name||'Someone')}</b> <span class="reqTag pending">${m.user_id?'Can still sign in':'Invite not used yet'}</span></span><button class="btn ghost sm" data-revoke="${esc(m.id)}">Remove access</button></div>`).join('')}`:''}`;
   c.onclick=async e=>{const t=e.target.closest('[data-inv],[data-revoke]');if(!t)return;
     if(t.dataset.inv){let role='staff';if(cloud.role==='owner'){const p=staffById(t.dataset.inv);$('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Invite ${esc(p.name.split(' ')[0])} as…</h3><div class="btns" style="margin-top:12px"><button class="btn" id="rS">Staff</button><button class="btn ghost" id="rM">Manager (full access)</button><button class="btn ghost" id="mCancel">Cancel</button></div></div></div>`;
         $('mCancel').onclick=closeModal;$('rS').onclick=()=>{closeModal();inviteStaff(t.dataset.inv,'staff')};$('rM').onclick=()=>{closeModal();inviteStaff(t.dataset.inv,'manager')};return}
@@ -198,6 +227,7 @@ function renderCloudCard(){const c=$('cloudCard');if(!c)return;c.classList.toggl
   if(!cloud.session){c.innerHTML=`<h2>Team sign-in</h2><p class="sub">Sign in to keep the rota in sync across devices and let staff see the rota on their phones. Without signing in, everything stays on this device only.</p><div class="btns"><button class="btn" id="cIn">Sign in</button><button class="btn ghost" id="cNew">Set up a new venue</button></div>`;
     $('cIn').onclick=()=>openAuth('signin');$('cNew').onclick=()=>openAuth('create');return}
   c.innerHTML=`<h2>Team sign-in</h2><p class="sub">Signed in as <b>${esc(cloud.session.user.email)}</b>${cloud.venue?` · ${esc(cloud.venueName||'your venue')} · ${cloud.role==='owner'?'Owner':cloud.role==='manager'?'Manager':'Staff'}`:''}.</p>
+    <p class="note">${isMgr()?'Your venue\'s rota, team details, reports and stock are kept on this device and in Floor Call\'s online database (Supabase, EU – Ireland region), so other managers can see them. Staff only get the rotas you publish.':'Your rota and requests are kept in Floor Call\'s online database (Supabase, EU – Ireland region).'} <a href="privacy.html" target="_blank" rel="noopener">Privacy notice</a></p>
     <p class="note" id="cSyncTxt">${cloud.lastSync?'Last synced '+cloud.lastSync.toLocaleTimeString('en-IE',{hour:'2-digit',minute:'2-digit'}):''}</p>
     <div class="btns">${isMgr()?'<button class="btn ghost" id="cSync">Sync now</button>':''}<button class="btn ghost" id="cOut">Sign out</button></div>`;
   if($('cSync'))$('cSync').onclick=async()=>{if(cloud.dirty)await pushNow();else await pullState(false)};$('cOut').onclick=cloudSignOut}
@@ -212,7 +242,7 @@ async function loadRequests(){if(!isMgr())return;const{data}=await cloud.client.
 function renderMgrRequests(){const c=$('reqCardMgr');if(!c)return;const pend=(cloud.requests||[]).filter(r=>r.status==='pending');const show=cloud.session&&isMgr()&&pend.length;c.classList.toggle('hide',!show);if(!show)return;
   const nameOf=r=>{const m=cloud.members.find(x=>x.id===r.member_id);const p=m&&staffById(m.staff_key);return p?p.name:(m?.display_name||'Someone')};
   c.innerHTML=`<h2>Requests from staff <span class="reqTag pending">${pend.length}</span></h2>${pend.map(r=>`<div class="reqCard"><b>${esc(nameOf(r))}</b> · ${reqText(r)}<br><small class="note">Sent ${esc(new Date(r.created_at).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</small>
-    <div class="btns"><button class="btn sm" data-ok="${r.id}">Approve</button><button class="btn ghost sm" data-no="${r.id}">Decline</button></div></div>`).join('')}`;
+    <div class="btns"><button class="btn sm" data-ok="${esc(r.id)}">Approve</button><button class="btn ghost sm" data-no="${esc(r.id)}">Decline</button></div></div>`).join('')}`;
   c.onclick=async e=>{const id=e.target.dataset.ok||e.target.dataset.no;if(!id)return;const r=cloud.requests.find(x=>x.id===id);if(!r)return;const ok=!!e.target.dataset.ok;
     const reply=ok?'':(prompt('Optional: a short reason for declining','')||'');
     const m=cloud.members.find(x=>x.id===r.member_id),sid=m&&m.staff_key,p=sid&&staffById(sid),pl=r.payload||{};
@@ -246,7 +276,7 @@ function renderMine(){if(!cloud.session||isMgr())return;const me=cloud.member,ro
       <p class="note" style="margin-top:8px">Published ${esc(new Date(cur.published_at).toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}</p>`;
     $('wPrev').onclick=()=>{cloud.staffWeek=rotas[ix-1].week;renderMine()};$('wNext').onclick=()=>{cloud.staffWeek=rotas[ix+1].week;renderMine()}}
   const R=cloud.myRequests;
-  $('mineReqs').innerHTML=`<h2>My requests</h2>${R.length?R.map(r=>`<div class="reqCard">${reqText(r)} <span class="reqTag ${r.status}">${r.status==='pending'?'Waiting':r.status[0].toUpperCase()+r.status.slice(1)}</span>${r.reply?`<br><small class="note">Manager: ${esc(r.reply)}</small>`:''}${r.status==='pending'?`<div class="btns"><button class="btn ghost sm" data-cancel="${r.id}">Cancel</button></div>`:''}</div>`).join(''):'<p class="empty">No requests yet.</p>'}
+  $('mineReqs').innerHTML=`<h2>My requests</h2>${R.length?R.map(r=>`<div class="reqCard">${reqText(r)} <span class="reqTag ${esc(r.status)}">${r.status==='pending'?'Waiting':r.status[0].toUpperCase()+r.status.slice(1)}</span>${r.reply?`<br><small class="note">Manager: ${esc(r.reply)}</small>`:''}${r.status==='pending'?`<div class="btns"><button class="btn ghost sm" data-cancel="${esc(r.id)}">Cancel</button></div>`:''}</div>`).join(''):'<p class="empty">No requests yet.</p>'}
     <div class="btns" style="margin-top:10px"><button class="btn ghost sm" id="mOut">Sign out</button></div>`;
   $('mineReqs').onclick=async e=>{const id=e.target.dataset.cancel;if(id){const r=await cloud.client.from('requests').update({status:'cancelled'}).eq('id',id);if(r.error)toast(cErr(r.error));else{toast('Request cancelled');loadMine()}}};
   $('mOut').onclick=cloudSignOut;$('mOff').onclick=()=>staffRequest('timeoff');$('mSwap').onclick=()=>staffRequest('swap');$('mAvail').onclick=()=>staffRequest('availability')}
@@ -269,10 +299,22 @@ function staffRequest(kind){const me=cloud.member;let body='';
 // --- start
 async function cloudInit(){if(!cloudOn())return;renderCloudCard();
   try{await loadLib()}catch(e){pill('err','Offline');return}
-  cloud.client=window.supabase.createClient(CLOUD.url,CLOUD.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'shiftdesk-auth'}});
-  cloud.client.auth.onAuthStateChange((ev,session)=>{cloud.session=session;if(ev==='PASSWORD_RECOVERY'){const np=prompt('Type a new password (at least 8 characters)');if(np)cloud.client.auth.updateUser({password:np}).then(r=>toast(r.error?cErr(r.error):'Password changed'))}});
-  const{data:{session}}=await cloud.client.auth.getSession();
-  if(session){cloud.session=session;const social=await finishSocial();if(/[?&](code|error)=/.test(location.search)||location.hash.includes('access_token'))history.replaceState(null,'',location.pathname);await afterSignIn(social)}
-  else{pill(null,'Not signed in');const q=new URLSearchParams(location.search);if(q.get('error_description')){longToast('Sign-in didn\'t finish: '+q.get('error_description'));history.replaceState(null,'',location.pathname)}if(joinCode)setTimeout(()=>openAuth('create'),500)}}
+  // PKCE: the sign-in link or Google/Microsoft redirect comes back with ?code=, which supabase-js swaps for a session itself
+  cloud.client=window.supabase.createClient(CLOUD.url,CLOUD.key,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'pkce',storageKey:'shiftdesk-auth'}});
+  cloud.client.auth.onAuthStateChange((ev,session)=>{cloud.session=session;if(ev==='PASSWORD_RECOVERY')setTimeout(openNewPassword,0)});
+  const{data:{session}}=await cloud.client.auth.getSession(); // waits until any ?code= has been swapped for a session
+  const q=new URLSearchParams(location.search),errTxt=q.get('error_description');
+  if(/[?&](code|error|error_code|error_description)=/.test(location.search)||location.hash.includes('access_token'))history.replaceState(null,'',location.pathname); // only now, after the swap
+  if(session){cloud.session=session;const social=await finishSocial();await afterSignIn(social)}
+  else{pill(null,'Not signed in');if(errTxt)longToast('Sign-in didn\'t finish: '+errTxt);if(joinCode)setTimeout(()=>openAuth('create'),500)}}
+// after tapping a password-reset link: choose a new password
+function openNewPassword(){$('modalHost').innerHTML=`<div class="modalBack top" id="mb"><div class="modal"><h3>Choose a new password</h3>
+    <label class="f" for="npPass">New password</label><input id="npPass" type="password" autocomplete="new-password" placeholder="At least 8 characters">
+    <label class="f" for="npPass2" style="margin-top:8px">Type it again</label><input id="npPass2" type="password" autocomplete="new-password">
+    <p class="note" id="npMsg" style="min-height:1em"></p><div class="btns" style="margin-top:6px"><button class="btn" id="npGo">Save new password</button><button class="btn ghost" id="mCancel">Not now</button></div></div></div>`;
+  $('mCancel').onclick=closeModal;setTimeout(()=>$('npPass')&&$('npPass').focus(),50);
+  $('npGo').onclick=async()=>{const a=$('npPass').value,b=$('npPass2').value,msg=t=>$('npMsg').textContent=t;
+    if(a.length<8){msg('The password needs to be at least 8 characters.');return}if(a!==b){msg('The two passwords don\'t match.');return}
+    $('npGo').disabled=true;const r=await cloud.client.auth.updateUser({password:a});if(r.error){msg(cErr(r.error));$('npGo').disabled=false;return}closeModal();toast('Password changed')}}
 cloudInit();
 /*CLOUD-END*/
