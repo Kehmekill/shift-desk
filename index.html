@@ -316,6 +316,34 @@ table.stockT{width:100%;border-collapse:collapse}
   .printHead{display:block;font:700 18px/1.3 system-ui,sans-serif;margin:0 0 8px}.printHead small{display:block;font-weight:400;font-size:11px;color:#555}
   .weekbar,.weekbar h2{display:none!important}}
 .socialBox{display:flex;flex-direction:column;gap:8px;margin:10px 0 2px}.socialBtn{width:100%;justify-content:center}.orLine{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:6px 0 0}.orLine::before,.orLine::after{content:'';flex:1;height:1px;background:var(--line)}
+
+.kTag{margin-left:6px;font-size:12px;font-weight:600;border-radius:999px;padding:1px 7px;background:var(--card);border:1px solid var(--line)}
+.kTag.in{border-color:#2f7fd8;color:#2f7fd8}.kTag.late{border-color:#d99a1e;color:#b07a10}.kTag.brk{border-color:#8a94a6;color:var(--muted)}
+.kiosk{position:fixed;inset:0;z-index:200;background:#0f1726;color:#f3f5f9;display:flex;flex-direction:column;padding:24px 28px;overflow:auto;font-size:18px}
+.kiosk.hide{display:none}
+.kTop{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+.kTime{font-size:64px;font-weight:700;letter-spacing:-.02em;line-height:1}.kDate{color:#a9b4c8;font-size:20px;margin-top:6px}
+.kVenue{font-size:20px;color:#a9b4c8;text-align:right;flex:1}
+.kExit{background:transparent;border:1px solid #33435f;color:#a9b4c8;border-radius:10px;padding:8px 14px;font-size:15px;cursor:pointer}
+.kHint{margin:22px 0 12px;color:#a9b4c8;font-size:18px}
+.kGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+.kTile{background:#1b2a4a;border:2px solid transparent;border-radius:18px;padding:18px;text-align:left;color:inherit;cursor:pointer;display:flex;flex-direction:column;gap:6px;min-height:120px;font:inherit}
+.kTile:active{transform:scale(.98)}.kTile.st-in{border-color:#2f7fd8}.kTile.st-break{border-color:#8a94a6}.kTile.st-done{opacity:.65}
+.kTile b{font-size:22px}.kTile small{color:#a9b4c8;font-size:16px}.kTile .kSt{margin-top:auto;font-weight:600;font-size:16px}
+.kTile.st-in .kSt{color:#7fb3f0}.kTile.st-break .kSt{color:#c5ccd8}
+.kOthers{margin-top:18px}.kOthers button{background:transparent;border:1px dashed #33435f;color:#a9b4c8;border-radius:12px;padding:12px 16px;font-size:16px;cursor:pointer}
+.kPadBack{position:fixed;inset:0;background:rgba(5,10,20,.75);display:flex;align-items:center;justify-content:center;z-index:210}
+.kPadBack.hide{display:none}
+.kPad{background:#1b2a4a;border-radius:24px;padding:26px;width:min(380px,92vw);text-align:center}
+.kPad h3{margin:0 0 4px;font-size:26px}.kPad p{margin:0 0 14px;color:#a9b4c8}
+.kDots{display:flex;gap:14px;justify-content:center;margin:8px 0 18px}.kDots i{width:18px;height:18px;border-radius:50%;border:2px solid #a9b4c8}.kDots i.f{background:#f2b134;border-color:#f2b134}
+.kDots.bad{animation:kShake .35s}@keyframes kShake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.kKeys{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.kKeys button,.kAct button{background:#0f1726;border:1px solid #33435f;color:#f3f5f9;border-radius:16px;font-size:28px;font-weight:600;padding:16px 0;cursor:pointer;font-family:inherit}
+.kAct{display:flex;flex-direction:column;gap:12px;margin-top:6px}.kAct button{font-size:24px;padding:20px}
+.kAct button.go{background:#f2b134;color:#14182a;border-color:#f2b134}
+.kMsg{font-size:24px;font-weight:700;margin:10px 0}
+@media(max-width:600px){.kTime{font-size:44px}.kiosk{padding:16px}}
 </style>
 </head>
 <body>
@@ -378,7 +406,7 @@ table.stockT{width:100%;border-collapse:collapse}
     <div class="bar"><i class="w" id="barW" style="width:0"></i><i class="b" id="barB" style="width:0"></i></div>
     <div class="legend"><span id="legW">Walk-ins</span><span id="legB">Pre-booked</span></div>
   </div>
-  <div class="card"><h2>On shift today</h2><p class="sub">From the rota. Change it on the Rota tab.</p><div class="onTonight" id="onTonight"></div></div>
+  <div class="card"><div class="btns" style="justify-content:space-between;align-items:center"><h2 style="margin:0">On shift today</h2><button class="btn sm" id="openKiosk">Open clock-in screen</button></div><p class="sub">From the rota. Change it on the Rota tab. Clock-ins show here as staff tap in on the tablet.</p><div class="onTonight" id="onTonight"></div></div>
   <div class="two">
     <div class="card"><div class="btns" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Incidents</h2><button class="btn ghost sm" id="incTime">+ Time now</button></div><p class="sub">One per line. Tap "+ Time now" to start a line with the time.</p><textarea id="inc" placeholder="Slip on ice near rink gate 19:40, first aid given, no injury"></textarea></div>
     <div class="card"><h2>To address going forward</h2><p class="sub">One per line.</p><textarea id="fwd" placeholder="Fire extinguisher by exit 2 due for service"></textarea></div>
@@ -403,6 +431,7 @@ table.stockT{width:100%;border-collapse:collapse}
   <div class="card"><h2>Hours this week</h2><p class="sub">From the rota, including any times you adjusted. When you change someone's shifts, they're flagged here so you can send them the update in one tap.</p>
     <p class="note" id="pendingNote" style="font-weight:600;color:var(--accent)"></p><div id="msgAllWrap"></div>
     <div class="tablewrap"><table class="t" id="hoursTable"></table></div></div>
+  <div class="card" id="clockCard"><div class="btns" style="justify-content:space-between;align-items:center"><h2 style="margin:0">Clock-ins</h2><button class="btn ghost sm" id="clockCsv">Download clock-ins (CSV)</button></div><p class="sub">From the clock-in screen. Late means more than 5 minutes after the shift started. Tap Fix to correct a time.</p><div id="clockBody"></div></div>
   <div class="card"><h2>Nights this week</h2><div class="kpis" id="weekStats" style="margin-bottom:14px"></div>
     <div class="tablewrap"><table class="t"><thead><tr><th>Date</th><th class="n">Walk-ins</th><th class="n">Pre-booked</th><th class="n">Tickets</th><th class="n">Incidents</th></tr></thead><tbody id="nightRows"></tbody></table></div></div>
 </section>
@@ -459,6 +488,7 @@ table.stockT{width:100%;border-collapse:collapse}
 
 <!-- STAFF VIEW -->
 <div id="modalHost"></div>
+<div id="kiosk" class="kiosk hide" aria-label="Clock-in screen"><div class="kTop"><div><div class="kTime" id="kTime"></div><div class="kDate" id="kDate"></div></div><div class="kVenue" id="kVenue"></div><button class="kExit" id="kExit">Exit</button></div><p class="kHint">Tap your name to clock in or out</p><div class="kGrid" id="kGrid"></div><div class="kOthers"><button id="kMore">Not on today's rota? Show everyone</button></div><div id="kPad" class="kPadBack hide"></div></div>
 <div class="toast" id="toast"></div>
 
 <script>
@@ -768,16 +798,16 @@ $('addStaff').onclick=()=>{const name=$('tName').value.trim();if(!name){toast('A
   db.staff.push({id:uid(),name,role:$('tRole').value.trim(),phone:$('tPhone').value.trim()});save();$('tName').value=$('tRole').value=$('tPhone').value='';renderTeam();toast(name+' added')};
 $('addTpl').onclick=()=>{const name=$('sName').value.trim(),start=$('sStart').value,end=$('sEnd').value;if(!name||!start||!end){toast('Add a name, start and finish');return}
   db.templates.push({id:uid(),name,start,end,brk:Math.max(0,+$('sBrk').value||0),color:COLORS[db.templates.length%COLORS.length]});save();$('sName').value=$('sStart').value=$('sEnd').value='';$('sBrk').value='30';renderTeam();toast('Shift type added')};
-const PFIELDS=[['name','Full name','text'],['role','Role','role'],['phone','Mobile','tel'],['email','Email','email'],['rate','Hourly rate (€)','number'],['contract','Contracted hours a week','number'],['startDate','Start date','date'],['emName','Emergency contact name','text'],['emPhone','Emergency contact phone','tel'],['notes','Notes (availability, training, etc.)','area']];
+const PFIELDS=[['name','Full name','text'],['role','Role','role'],['phone','Mobile','tel'],['email','Email','email'],['rate','Hourly rate (€)','number'],['contract','Contracted hours a week','number'],['startDate','Start date','date'],['emName','Emergency contact name','text'],['emPhone','Emergency contact phone','tel'],['pin','Clock-in PIN (4 digits)','pin'],['notes','Notes (availability, training, etc.)','area']];
 function openPersonEditor(id){const p=staffById(id);if(!p)return;
-  const fld=([k,l,t])=>`<div class="${t==='area'?'full':''}"><label class="f" for="pf_${k}">${l}</label>${t==='role'?roleSelect('pf_'+k,p[k]||''):t==='area'?`<textarea id="pf_${k}" style="min-height:70px">${esc(p[k]||'')}</textarea>`:`<input id="pf_${k}" type="${t==='tel'?'text':t}" ${t==='tel'?'inputmode="tel"':''} ${t==='number'?'min="0" step="0.5"':''} value="${esc(p[k]||'')}">`}</div>`;
+  const fld=([k,l,t])=>`<div class="${t==='area'?'full':''}"><label class="f" for="pf_${k}">${l}</label>${t==='role'?roleSelect('pf_'+k,p[k]||''):t==='area'?`<textarea id="pf_${k}" style="min-height:70px">${esc(p[k]||'')}</textarea>`:`<input id="pf_${k}" type="${t==='tel'||t==='pin'?'text':t}" ${t==='tel'?'inputmode="tel"':''} ${t==='pin'?'inputmode="numeric" maxlength="4" autocomplete="off"':''} ${t==='number'?'min="0" step="0.5"':''} value="${esc(p[k]||'')}">`}</div>`;
   $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal wide"><h3>Edit ${esc(p.name)}</h3><p class="note">PPS numbers and bank details belong in your payroll software, not here.</p>
     <div class="pgrid">${PFIELDS.map(fld).join('')}</div>
     <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px"><b>Time off</b><p class="note" style="margin:2px 0 6px">Booked-off days show on the rota, and you're warned if a shift lands on one. This saves straight away.</p><div id="toList"></div>
       <div class="row" style="align-items:end;margin-top:6px"><div><label class="f" for="toFrom">From</label><input type="date" id="toFrom"></div><div><label class="f" for="toTo">To</label><input type="date" id="toTo"></div><div><label class="f" for="toWhy">Reason</label><select id="toWhy"><option>Holiday</option><option>Unavailable</option><option>Appointment</option><option>Other</option></select></div><div><button class="btn ghost" id="toAdd" style="width:100%">Book off</button></div></div></div>
     <div class="pgrid" style="margin-top:8px"><div><label class="f" for="pf_contact">Send rota by</label><select id="pf_contact"><option value="whatsapp" ${p.contact!=='text'?'selected':''}>WhatsApp</option><option value="text" ${p.contact==='text'?'selected':''}>Text message</option></select></div></div>
     <div class="btns" style="margin-top:16px;justify-content:space-between"><span class="btns"><button class="btn" id="mSave">Save</button><button class="btn ghost" id="mCancel">Cancel</button></span><button class="btn danger" id="mDel">Remove person</button></div></div></div>`;
-  $('mSave').onclick=()=>{PFIELDS.forEach(([k])=>{const v=$('pf_'+k).value.trim();if(k==='name'&&!v)return;p[k]=v});p.contact=$('pf_contact').value;delete p.example;save();closeModal();refreshAll();toast('Saved')};
+  $('mSave').onclick=()=>{const np=$('pf_pin').value.trim();if(np&&!/^\d{4}$/.test(np)){toast('The clock-in PIN must be 4 digits');return}if(np&&db.staff.some(o=>o.id!==p.id&&o.pin===np)){toast('Someone else already has that PIN');return}PFIELDS.forEach(([k])=>{const v=$('pf_'+k).value.trim();if(k==='name'&&!v)return;p[k]=v});p.contact=$('pf_contact').value;delete p.example;save();closeModal();refreshAll();toast('Saved')};
   $('mDel').onclick=()=>removePerson(id);$('mCancel').onclick=closeModal;$('mb').onclick=e=>{if(e.target.id==='mb')closeModal()};
   const fmtD=x=>parse(x).toLocaleDateString('en-IE',{weekday:'short',day:'numeric',month:'short'});
   const drawTo=()=>{const L=(db.timeOff||[]).filter(o=>o.staffId===id&&(o.to||o.from)>=monday(today())).sort((a,b)=>a.from.localeCompare(b.from));
@@ -808,7 +838,7 @@ function onShift(d){return db.shifts.filter(s=>s.date===d).map(s=>({s,p:staffByI
 function loadNight(){const d=$('d').value,n=db.nights[d]||{};
   $('walk').value=n.walk??'';$('booked').value=n.booked??'';$('tix').value=n.tix??'';$('take').value=n.take??'';$('inc').value=n.inc||'';$('fwd').value=n.fwd||'';
   $('dateTitle').textContent=nice(d);drawSplit();
-  const on=onShift(d);$('onTonight').innerHTML=on.length?on.map(x=>`<span><b>${esc(x.p.name)}</b> ${esc(tlabel(x.s))}</span>`).join(''):'<p class="empty">No one on the rota for this day.</p>'}
+  const on=onShift(d);$('onTonight').innerHTML=on.length?on.map(x=>`<span><b>${esc(x.p.name)}</b> ${esc(tlabel(x.s))}${d===today()&&!x.s.sick?clockTag(x.p.id,x.s):''}</span>`).join(''):'<p class="empty">No one on the rota for this day.</p>'}
 function storeNight(){db.nights[$('d').value]={walk:$('walk').value,booked:$('booked').value,tix:$('tix').value,take:$('take').value,inc:$('inc').value,fwd:$('fwd').value};save();drawSplit()}
 ['walk','booked','tix','take','inc','fwd'].forEach(id=>$(id).addEventListener('input',storeNight));
 $('d').onchange=loadNight;
@@ -849,7 +879,7 @@ function personWeekText(p,days){const S=db.settings,first=(p.name||'').split(' '
   L.push('');if(work.length)L.push(`Total: ${fmt(tot)} hours${!S.paidBreaks&&days.some(d=>shiftsOn(p.id,d).some(x=>!x.sick&&brkOf(x)))?' after breaks':''}`);if(off.length&&work.length)L.push(`Days off: ${off.join(', ')}`);
   L.push('','Let me know if anything doesn\'t work for you.');if(S.me)L.push(S.me);
   return L.join('\n')}
-function renderWeek(){const days=weekDays(week);
+function renderWeek(){const days=weekDays(week);renderClock(days);
   $('weekTitle2').textContent='Week of '+parse(week).toLocaleDateString('en-IE',{day:'numeric',month:'long'});
   let all=0;
   const body=db.staff.map(p=>{const per=days.map(d=>shiftsOn(p.id,d).reduce((a,s)=>a+wh(s),0));const tot=per.reduce((a,b)=>a+b,0);all+=tot;
@@ -1075,6 +1105,100 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&drag){drag.over&&dr
 // ---------- print ----------
 $('printRota').onclick=()=>{const days=weekDays(week);$('printHead').innerHTML=`${esc(db.settings.venue||'Rota')} · Week of ${esc(parse(week).toLocaleDateString('en-IE',{day:'numeric',month:'long',year:'numeric'}))}<small>Printed ${esc(new Date().toLocaleString('en-IE',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}))}${(db.published||{})[week]?'':' · Not yet published, may change'}</small>`;
   const was=document.body.classList.contains('rotaFull');if(was)setRotaFull(false);showTab('rota');setTimeout(()=>window.print(),100)};
+// ---------- clock-in screen for a tablet at the staff door ----------
+const hmOf=t=>{const d=new Date(t);return pad(d.getHours())+':'+pad(d.getMinutes())};
+const clockDay=(sid,d)=>(db.clock||[]).filter(c=>c.staffId===sid&&c.date===d).sort((a,b)=>a.at.localeCompare(b.at));
+function clockState(sid,d){const L=clockDay(sid,d),l=L[L.length-1];if(!l)return'none';return l.type==='in'||l.type==='breakEnd'?'in':l.type==='breakStart'?'break':'out'}
+function openDay(sid){const t=today(),y=addDays(t,-1);if(['in','break'].includes(clockState(sid,t)))return t;if(['in','break'].includes(clockState(sid,y)))return y;return t}
+function clockSum(sid,d){const L=clockDay(sid,d);let w=0,b=0,inAt=null,bAt=null,first=null,last=null,edited=false;
+  L.forEach(c=>{const t=new Date(c.at).getTime();if(c.edited)edited=true;
+    if(c.type==='in'){inAt=t;if(!first)first=c.at}
+    else if(c.type==='breakStart'){if(inAt!=null)w+=t-inAt;inAt=null;bAt=t}
+    else if(c.type==='breakEnd'){if(bAt!=null)b+=t-bAt;bAt=null;inAt=t}
+    else if(c.type==='out'){if(inAt!=null)w+=t-inAt;if(bAt!=null)b+=t-bAt;inAt=bAt=null;last=c.at;if(c.brk){w-=c.brk*6e4;b+=c.brk*6e4}}});
+  return{worked:Math.max(0,w)/36e5,brk:Math.round(b/6e4),first,last,open:inAt!=null||bAt!=null,n:L.length,edited}}
+const minsTxt=m=>m>=60?Math.floor(m/60)+' h '+(m%60)+' min':m+' min';
+const lateBy=(s,firstAt)=>{if(!firstAt||!s||!s.start)return 0;const[h,m]=s.start.split(':').map(Number);const st=parse(s.date);st.setHours(h,m,0,0);return Math.round((new Date(firstAt)-st)/6e4)};
+function clockTag(sid,s){const st=clockState(sid,today()),cs=clockSum(sid,today());
+  if(st==='in'){const l=lateBy(s,cs.first);return `<span class="kTag ${l>5?'late':'in'}">In ${hmOf(cs.first)}${l>5?' · '+minsTxt(l)+' late':''}</span>`}
+  if(st==='break')return '<span class="kTag brk">On break</span>';
+  if(st==='out')return `<span class="kTag">Done ${hmOf(cs.last)}</span>`;
+  const[h,m]=s.start.split(':').map(Number),n=new Date(),started=n.getHours()*60+n.getMinutes()>h*60+m+5;
+  return started?'<span class="kTag late">Not in yet</span>':''}
+function newPin(){const used=new Set(db.staff.map(p=>p.pin).filter(Boolean));for(let i=0;i<500;i++){const c=String(Math.floor(1000+Math.random()*9000));if(!used.has(c))return c}return String(Math.floor(1000+Math.random()*9000))}
+let kAll=false,kTimer=null,kLock=null,kWake=null;
+$('openKiosk').onclick=()=>{if(!db.staff.length){toast('Add your team first');return}
+  const missing=db.staff.filter(p=>!/^\d{4}$/.test(p.pin||''));
+  $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Open the clock-in screen</h3>
+    <p class="note">Use this on a tablet or phone by the staff door. Staff tap their name and type their own 4-digit PIN to clock in, take a break and clock out. Their times show on the Tonight and Hours tabs.</p>
+    <label class="f" for="kCode">Manager code to leave the screen (4 to 6 digits)</label><input id="kCode" inputmode="numeric" maxlength="6" autocomplete="off" value="${esc(db.settings.kioskCode||'')}">
+    ${missing.length?`<p class="note" style="margin-top:10px"><b>${missing.length} ${missing.length===1?'person needs':'people need'} a PIN.</b> Floor Call will make ${missing.length===1?'one':'them'} now, and you can see or change each PIN in the person's details. Give each person theirs privately.</p>`:''}
+    <div class="btns" style="margin-top:14px"><button class="btn" id="kGo">Start the clock-in screen</button><button class="btn ghost" id="mCancel">Cancel</button></div></div></div>`;
+  $('mCancel').onclick=closeModal;$('mb').onclick=e=>{if(e.target.id==='mb')closeModal()};
+  $('kGo').onclick=()=>{const c=$('kCode').value.trim();if(!/^\d{4,6}$/.test(c)){toast('Pick a manager code of 4 to 6 digits');return}
+    db.settings.kioskCode=c;const made=missing.map(p=>{p.pin=newPin();return p});save();
+    if(made.length){$('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>New clock-in PINs</h3><p class="note">Give each person their own PIN privately. You can see them again in each person's details.</p><div class="tablewrap"><table class="t"><tbody>${made.map(p=>`<tr><td>${esc(p.name)}</td><td class="n" style="font-weight:700;letter-spacing:.15em">${esc(p.pin)}</td></tr>`).join('')}</tbody></table></div><div class="btns" style="margin-top:14px"><button class="btn" id="kGo2">Done, start the screen</button></div></div></div>`;$('kGo2').onclick=()=>{closeModal();kioskOn()}}
+    else{closeModal();kioskOn()}}};
+function kioskOn(){if(!db.settings.clockSince){db.settings.clockSince=today();save()}try{localStorage.setItem('fc-kiosk','1')}catch(e){}kAll=false;$('kiosk').classList.remove('hide');document.body.style.overflow='hidden';
+  try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen().catch(()=>{})}catch(e){}
+  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>kWake=w).catch(()=>{})}catch(e){}
+  kTick();clearInterval(kTimer);kTimer=setInterval(kTick,15000);kGridDraw()}
+function kioskOff(){try{localStorage.removeItem('fc-kiosk')}catch(e){}$('kiosk').classList.add('hide');$('kPad').classList.add('hide');document.body.style.overflow='';clearInterval(kTimer);
+  try{if(document.fullscreenElement)document.exitFullscreen()}catch(e){}try{kWake&&kWake.release()}catch(e){}kWake=null;loadNight&&!$('tonight').classList.contains('hide')&&loadNight()}
+function kTick(){const n=new Date();$('kTime').textContent=pad(n.getHours())+':'+pad(n.getMinutes());$('kDate').textContent=n.toLocaleDateString('en-IE',{weekday:'long',day:'numeric',month:'long'});$('kVenue').textContent=db.settings.venue||'';if(!$('kPad').classList.contains('hide'))return;kGridDraw()}
+function kGridDraw(){const t=today(),on=new Set(db.shifts.filter(s=>s.date===t&&!s.sick).map(s=>s.staffId));
+  const open=new Set(db.staff.filter(p=>['in','break'].includes(clockState(p.id,openDay(p.id)))).map(p=>p.id));
+  const list=db.staff.filter(p=>kAll||on.has(p.id)||open.has(p.id)).sort((a,b)=>{const sa=shiftsOn(a.id,t)[0],sb=shiftsOn(b.id,t)[0];return (sa?sa.start:'99')<(sb?sb.start:'99')?-1:(sa?sa.start:'99')>(sb?sb.start:'99')?1:a.name.localeCompare(b.name)});
+  $('kGrid').innerHTML=list.length?list.map(p=>{const d=openDay(p.id),st=clockState(p.id,d),cs=clockSum(p.id,d),sh=shiftsOn(p.id,t).filter(s=>!s.sick);
+    const lab=st==='in'?'In since '+hmOf(clockDay(p.id,d).filter(c=>c.type==='in'||c.type==='breakEnd').pop().at):st==='break'?'On break':st==='out'?'Done at '+hmOf(cs.last):'Not in';
+    const cls=st==='in'?'st-in':st==='break'?'st-break':st==='out'?'st-done':'';
+    return `<button class="kTile ${cls}" data-kp="${p.id}"><b>${esc(p.name.split(' ')[0])} ${esc((p.name.split(' ')[1]||'').slice(0,1))}</b><small>${sh.length?esc(sh.map(s=>s.start+'–'+s.end).join(', ')):'Not on the rota today'}</small><span class="kSt">${lab}</span></button>`}).join(''):'<p class="kHint">Nobody is on today\'s rota. Tap below to show everyone.</p>';
+  $('kMore').textContent=kAll?'Show only today\'s rota':'Not on today\'s rota? Show everyone'}
+$('kMore').onclick=()=>{kAll=!kAll;kGridDraw()};
+$('kGrid').onclick=e=>{const b=e.target.closest('[data-kp]');if(b)kPad(b.dataset.kp)};
+$('kExit').onclick=()=>kPad(null);
+let kFails=0,kIdle=null;
+function kPad(sid){const p=sid&&staffById(sid);if(kLock&&Date.now()<kLock){kShow(`<h3>Too many tries</h3><p>Wait a moment and try again.</p>`,2500);return}
+  let code='';const need=sid?4:(db.settings.kioskCode||'').length||4;
+  const draw=(bad)=>{$('kPad').innerHTML=`<div class="kPad"><h3>${sid?esc(p.name):'Manager code'}</h3><p>${sid?'Type your PIN':'Type the code to leave this screen'}</p><div class="kDots ${bad?'bad':''}">${Array.from({length:need},(_,i)=>`<i class="${i<code.length?'f':''}"></i>`).join('')}</div><div class="kKeys">${[1,2,3,4,5,6,7,8,9].map(n=>`<button data-k="${n}">${n}</button>`).join('')}<button data-k="x" aria-label="Cancel" style="font-size:18px">Cancel</button><button data-k="0">0</button><button data-k="b" aria-label="Delete">⌫</button></div></div>`};
+  draw();$('kPad').classList.remove('hide');kArm();
+  $('kPad').onclick=e=>{const k=e.target.closest('[data-k]');if(!k){if(e.target.id==='kPad')kClose();return}kArm();const v=k.dataset.k;
+    if(v==='x'){kClose();return}if(v==='b'){code=code.slice(0,-1);draw();return}if(code.length>=need)return;code+=v;draw();
+    if(code.length===need){const ok=sid?code===p.pin:code===db.settings.kioskCode;
+      if(!ok){kFails++;if(kFails>=5){kLock=Date.now()+30000;kFails=0}code='';setTimeout(()=>draw(true),120);return}
+      kFails=0;if(!sid){kClose();kioskOff();toast('Clock-in screen closed');return}kActions(p)}}}
+function kActions(p){const d=openDay(p.id),st=clockState(p.id,d);
+  const acts=st==='in'?[['breakStart','Start break',''],['out','Clock out','go']]:st==='break'?[['breakEnd','End break','go']]:[['in','Clock in','go']];
+  $('kPad').innerHTML=`<div class="kPad"><h3>Hi ${esc(p.name.split(' ')[0])}</h3><p>${st==='in'?'You\'re clocked in.':st==='break'?'You\'re on a break.':st==='out'?'You clocked out earlier today.':'Ready to start?'}</p><div class="kAct">${acts.map(([t,l,c])=>`<button class="${c}" data-ka="${t}">${l}</button>`).join('')}<button data-ka="cancel" style="font-size:18px;padding:12px">Cancel</button></div></div>`;
+  $('kPad').onclick=e=>{const b=e.target.closest('[data-ka]');if(!b){if(e.target.id==='kPad')kClose();return}const t=b.dataset.ka;if(t==='cancel'){kClose();return}
+    const at=new Date().toISOString(),day=t==='in'?today():openDay(p.id);(db.clock=db.clock||[]).push({id:uid(),staffId:p.id,date:day,type:t,at});if(db.clock.length>6000)db.clock=db.clock.slice(-6000);save();
+    const msg={in:'Clocked in at ',breakStart:'Break started at ',breakEnd:'Back from break at ',out:'Clocked out at '}[t]+hmOf(at);
+    kShow(`<div class="kMsg">${esc(msg)}</div><p>${t==='out'?'Thanks, see you next time.':t==='in'?'Have a good shift.':''}</p>`,2600)}}
+function kShow(html,ms){$('kPad').innerHTML=`<div class="kPad">${html}</div>`;$('kPad').classList.remove('hide');$('kPad').onclick=()=>kClose();clearTimeout(kIdle);kIdle=setTimeout(kClose,ms)}
+function kArm(){clearTimeout(kIdle);kIdle=setTimeout(kClose,20000)}
+function kClose(){clearTimeout(kIdle);$('kPad').classList.add('hide');$('kPad').innerHTML='';kGridDraw()}
+// timesheet on the Hours tab
+function clockRows(days){const rows=[];days.forEach(d=>{if(d>today())return;db.staff.forEach(p=>{const sh=shiftsOn(p.id,d).filter(s=>!s.sick),cs=clockSum(p.id,d);if(!sh.length&&!cs.n)return;if(!cs.n&&d<(db.settings.clockSince||'9999'))return;
+  const ros=sh.reduce((a,s)=>a+wh(s),0),l=sh[0]?lateBy(sh[0],cs.first):0;let note='';
+  if(!cs.n)note=d<today()||(sh[0]&&lateBy(sh[0],new Date().toISOString())>5)?'Not clocked in':'';else if(cs.open&&d<today())note='No clock-out';else if(l>5)note=minsTxt(l)+' late';
+  rows.push({d,p,sh,cs,ros,note})})});return rows}
+function renderClock(days){const el=$('clockBody');if(!el)return;const rows=clockRows(days),any=rows.some(r=>r.cs.n);
+  if(!any){el.innerHTML='<p class="empty">Nobody has clocked in this week. Open the clock-in screen from the Tonight tab on a tablet by the staff door.</p>';return}
+  el.innerHTML=`<div class="tablewrap"><table class="t"><thead><tr><th>Day</th><th>Name</th><th>Rota</th><th class="n">In</th><th class="n">Out</th><th class="n">Break</th><th class="n">Worked</th><th class="n">Rota hrs</th><th></th><th></th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(short(r.d))}</td><td>${esc(r.p.name)}</td><td>${esc(r.sh.map(s=>s.start+'–'+s.end).join(', ')||'–')}</td><td class="n">${r.cs.first?hmOf(r.cs.first):'–'}</td><td class="n">${r.cs.last?hmOf(r.cs.last):r.cs.open?'…':'–'}</td><td class="n">${r.cs.n?r.cs.brk+' min':'–'}</td><td class="n">${r.cs.n?fmt(r.cs.worked):'–'}</td><td class="n">${fmt(r.ros)}</td><td>${r.note?`<span class="kTag late">${esc(r.note)}</span>`:''}${r.cs.edited?' <span class="kTag">Fixed</span>':''}</td><td><button class="btn ghost sm" data-cfix="${r.p.id}|${r.d}">Fix</button></td></tr>`).join('')}</tbody></table></div>`;
+  el.querySelectorAll('[data-cfix]').forEach(b=>b.onclick=()=>{const[sid,d]=b.dataset.cfix.split('|');fixClock(sid,d)})}
+function fixClock(sid,d){const p=staffById(sid),cs=clockSum(sid,d),sh=shiftsOn(sid,d).filter(s=>!s.sick)[0];
+  $('modalHost').innerHTML=`<div class="modalBack" id="mb"><div class="modal"><h3>Fix ${esc(p.name)}, ${esc(short(d))}</h3><p class="note">This replaces the clock-ins for that day. The change is marked as fixed.</p>
+    <div class="row"><div><label class="f" for="cfIn">In</label><input type="time" id="cfIn" value="${cs.first?hmOf(cs.first):sh?sh.start:''}"></div><div><label class="f" for="cfOut">Out</label><input type="time" id="cfOut" value="${cs.last?hmOf(cs.last):sh?sh.end:''}"></div><div><label class="f" for="cfBrk">Break (min)</label><input type="number" id="cfBrk" min="0" step="5" value="${cs.n?cs.brk:sh?brkOf(sh):0}"></div></div>
+    <div class="btns" style="margin-top:14px;justify-content:space-between"><span class="btns"><button class="btn" id="cfSave">Save</button><button class="btn ghost" id="mCancel">Cancel</button></span>${cs.n?'<button class="btn danger" id="cfDel">Remove clock-ins</button>':''}</div></div></div>`;
+  $('mCancel').onclick=closeModal;$('mb').onclick=e=>{if(e.target.id==='mb')closeModal()};
+  if($('cfDel'))$('cfDel').onclick=()=>{mark();db.clock=(db.clock||[]).filter(c=>!(c.staffId===sid&&c.date===d));save();closeModal();renderWeek();toast('Clock-ins removed',true)};
+  $('cfSave').onclick=()=>{const i=$('cfIn').value,o=$('cfOut').value,br=Math.max(0,+$('cfBrk').value||0);if(!i||!o){toast('Fill in both times');return}
+    const tIn=parse(d),[ih,im]=i.split(':').map(Number);tIn.setHours(ih,im,0,0);const tOut=parse(d),[oh,om]=o.split(':').map(Number);tOut.setHours(oh,om,0,0);if(tOut<=tIn)tOut.setDate(tOut.getDate()+1);
+    mark();db.clock=(db.clock||[]).filter(c=>!(c.staffId===sid&&c.date===d));db.clock.push({id:uid(),staffId:sid,date:d,type:'in',at:tIn.toISOString(),edited:true},{id:uid(),staffId:sid,date:d,type:'out',at:tOut.toISOString(),brk:br,edited:true});save();closeModal();renderWeek();toast('Clock-ins fixed',true)}}
+$('clockCsv').onclick=()=>{const rows=clockRows(weekDays(week)).filter(r=>r.cs.n||r.note);if(!rows.length){toast('No clock-ins this week');return}
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const out=[['Date','Name','Rota','In','Out','Break (min)','Worked (hrs)','Rota (hrs)','Note','Fixed'].map(q).join(',')].concat(rows.map(r=>[r.d,r.p.name,r.sh.map(s=>s.start+'-'+s.end).join(' '),r.cs.first?hmOf(r.cs.first):'',r.cs.last?hmOf(r.cs.last):'',r.cs.n?r.cs.brk:'',r.cs.n?fmt(r.cs.worked):'',fmt(r.ros),r.note,r.cs.edited?'yes':''].map(q).join(',')));
+  download(`clock-ins-${week}.csv`,out.join('\n'),'text/csv');setTimeout(()=>longToast('🔒 Clock-ins downloaded. Keep the file somewhere private.'),300)};
+try{if(localStorage.getItem('fc-kiosk')==='1'&&db.settings.kioskCode)setTimeout(kioskOn,300)}catch(e){}
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
 function longToast(m){toast(m);clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),5000)}
 $('exportCsv').onclick=()=>{setTimeout(()=>longToast('🔒 Payroll file downloaded. Keep it somewhere private.'),300);const days=weekDays(week);const ie=d=>d.split('-').reverse().join('/');const money=n=>n.toFixed(2);
