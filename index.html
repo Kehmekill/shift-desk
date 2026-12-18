@@ -485,7 +485,7 @@ html.kioskBoot header.top,html.kioskBoot main,html.kioskBoot #modalHost{visibili
 <!-- SETTINGS -->
 <section id="setup" class="hide">
   <div class="card"><h2>Settings</h2><p class="sub">Used for the report.</p>
-    <div class="row"><div><label class="f" for="venue">Venue name</label><input id="venue" placeholder="e.g. The Ice Rink"></div><div><label class="f" for="boss">Report goes to</label><input id="boss" placeholder="e.g. General manager"></div><div><label class="f" for="bossMail">Their email</label><input id="bossMail" type="email"></div><div><label class="f" for="me">Your name</label><input id="me"></div><div><label class="f" for="country">Country</label><select id="country"><option value="IE">Ireland</option><option value="GB">United Kingdom</option><option value="AU">Australia</option></select></div></div><p class="note" id="countryNote" style="margin:4px 0 8px"></p><label class="chk"><input type="checkbox" id="paidBreaks"> Breaks are paid (don't take them off the hours)</label></div>
+    <div class="row"><div><label class="f" for="venue">Venue name</label><input id="venue" placeholder="e.g. The Ice Rink"></div><div><label class="f" for="boss">Report goes to</label><input id="boss" placeholder="e.g. General manager"></div><div><label class="f" for="bossMail">Their email</label><input id="bossMail" type="email"></div><div><label class="f" for="me">Your name</label><input id="me"></div><div><label class="f" for="country">Country</label><select id="country"><option value="IE">Ireland</option><option value="GB">United Kingdom (Great Britain)</option><option value="NI">Northern Ireland</option><option value="AU">Australia</option></select></div></div><p class="note" id="countryNote" style="margin:4px 0 8px"></p><label class="chk"><input type="checkbox" id="paidBreaks"> Breaks are paid (don't take them off the hours)</label></div>
   <div class="card"><h2>Backup</h2><p class="sub">Everything is stored in this browser on this device (and online too, if you've signed in to team sync). Download a backup now and then, or to move to another computer.</p><p class="note" id="lastBackup" style="margin:-6px 0 12px"></p>
     <div class="btns"><button class="btn" id="exportJson">Download backup</button><label class="btn ghost" style="display:inline-flex;align-items:center">Restore backup<input type="file" id="importJson" accept=".json" class="hide"></label></div></div>
   <div class="card"><h2>Help</h2><p class="sub">A quick walkthrough of how Floor Call works.</p><button class="btn ghost" id="showGuide">Show the quick guide</button></div>
@@ -528,7 +528,7 @@ function sanitizeDb(d){if(!isObj(d))return d;
   const arr=k=>(d[k]=Array.isArray(d[k])?d[k].filter(isObj):[]);
   if(!isObj(d.settings))d.settings={};const S=d.settings;
   ['venue','boss','bossMail','me','country'].forEach(k=>{if(S[k]!=null)S[k]=cleanStr(S[k])});
-  if(S.country!=null&&!['IE','GB','AU'].includes(S.country))delete S.country;
+  if(S.country!=null&&!['IE','GB','NI','AU'].includes(S.country))delete S.country;
   if(S.noticeHrs!=null)S.noticeHrs=cleanNumOrBlank(S.noticeHrs);
   if(S.kioskCode!=null&&!/^\d{4,6}$/.test(String(S.kioskCode)))delete S.kioskCode;
   if(S.pinSalt!=null&&!/^[0-9a-f]{32}$/.test(String(S.pinSalt)))delete S.pinSalt;
@@ -576,8 +576,8 @@ if(db.templates.map(t=>t.name).join()==='Day,Evening,Close'){const[d,e,c]=db.tem
     Object.keys(r.needs||{}).forEach(dt=>{const nn={};Object.entries(r.needs[dt]).forEach(([k,n])=>{const id=map[k]?map[k].id:k;nn[id]=Math.max(nn[id]||0,n)});r.needs[dt]=nn})})}
 
 const $=id=>document.getElementById(id);
-// ---------- country: Ireland (default), United Kingdom, Australia ----------
-const COUNTRY={IE:{name:'Ireland',locale:'en-IE',cur:'€',dial:'353'},GB:{name:'the United Kingdom',locale:'en-GB',cur:'£',dial:'44'},AU:{name:'Australia',locale:'en-AU',cur:'A$',dial:'61'}};
+// ---------- country: Ireland (default), United Kingdom (Great Britain), Northern Ireland, Australia ----------
+const COUNTRY={IE:{name:'Ireland',locale:'en-IE',cur:'€',dial:'353'},GB:{name:'Great Britain',locale:'en-GB',cur:'£',dial:'44'},NI:{name:'Northern Ireland',locale:'en-GB',cur:'£',dial:'44'},AU:{name:'Australia',locale:'en-AU',cur:'A$',dial:'61'}};
 const ctry=()=>COUNTRY[db.settings.country]?db.settings.country:'IE';
 const CT=()=>COUNTRY[ctry()];
 const loc=()=>CT().locale;  // dates and numbers
@@ -718,9 +718,15 @@ function offOn(sid,d){return(db.timeOff||[]).find(o=>o.staffId===sid&&o.from<=d&
 function shiftSpan(d,s){const[sh,sm]=s.start.split(':').map(Number),[eh,em]=s.end.split(':').map(Number);const a=parse(d);a.setHours(sh,sm,0,0);const b=parse(d);b.setHours(eh,em,0,0);if(b<=a)b.setDate(b.getDate()+1);return[a,b]}
 // ---------- working-time checks, by country ----------
 // Ireland: Organisation of Working Time Act 1997 basics (unchanged from earlier versions).
-// United Kingdom: Working Time Regulations 1998. Sources (checked December 2026):
+// United Kingdom (Great Britain: England, Scotland, Wales): Working Time Regulations 1998. Sources (checked December 2026):
 //   gov.uk/rest-breaks-work · hse.gov.uk/contact/faqs/workingtime.htm · acas.org.uk/working-time-rules
-//   Northern Ireland has equivalent rules: nidirect.gov.uk/articles/rest-breaks
+// Northern Ireland ('NI'): Working Time Regulations (Northern Ireland) 2016 (SR 2016/49). Same limits as Great Britain below.
+//   Sources (searched December 2026): nidirect.gov.uk/articles/rest-breaks · nidirect.gov.uk/articles/working-hours-and-young-workers
+//   · legislation.gov.uk/nisr/2016/49/regulation/12 (rest breaks) and /regulation/14 · lra.org.uk/hours-and-pay/rests-and-breaks
+//   The Employment Rights Act 2025 does not extend to Northern Ireland. NI's own Good Jobs (Employment Rights) Bill was still
+//   going through the Assembly when checked (December 2026): economy-ni.gov.uk "Good Jobs" pages; Lewis Silkin, "The NI 'Good Jobs'
+//   Bill: where are we now" (March 2026); Arthur Cox, "Northern Ireland Good Jobs Bill: what the delay means for employers".
+// Rules shared by Great Britain and Northern Ireland:
 //   Adults: one uninterrupted 20-minute break when working more than 6 hours (not at the start or end of the day);
 //   11 hours' rest between working days; 24 hours off each week or 48 each fortnight; average 48-hour week (opt-out in writing allowed).
 //   Young workers (over school leaving age, under 18): 30-minute break over 4.5 hours; 12 hours' daily rest; 48 hours off a week;
@@ -739,8 +745,9 @@ const RULES={
     foot:'Based on the basics of the Organisation of Working Time Act (Ireland): 11 hours\' rest between working days, breaks of 15 minutes after 4½ hours and 30 after 6, and an average 48-hour week. Rules differ for under-18s.',
     note:'Irish law: at least 15 minutes after 4.5 hours, and 30 minutes after 6 hours.'},
   GB:{rest:11,brk:h=>h>6?20:0,brkTxt:'one unbroken 20-minute break, not at the start or end of the shift, for more than 6 hours',week:48,weekTxt:'the limit is an average of 48 a week, usually over 17 weeks, unless they\'ve opted out in writing',maxDays:7,daysTxt:'needs 24 hours off in a row each week, or 48 over two weeks',
-    foot:'Based on the basics of the UK Working Time Regulations 1998 (Northern Ireland has the same rules): a 20-minute break when working more than 6 hours, 11 hours\' rest between working days, 24 hours off each week (or 48 a fortnight), and an average 48-hour week unless the worker opts out in writing. Tick "Under 18" on a person for the young-worker rules. Keep records showing breaks and rest are given.',
-    note:'UK law: one unbroken 20-minute break for shifts over 6 hours (30 minutes over 4.5 hours for under-18s).'},
+    foot:'Based on the basics of the Working Time Regulations 1998 (Great Britain: England, Scotland and Wales): a 20-minute break when working more than 6 hours, 11 hours\' rest between working days, 24 hours off each week (or 48 a fortnight), and an average 48-hour week unless the worker opts out in writing. Tick "Under 18" on a person for the young-worker rules. Keep records showing breaks and rest are given. For a venue in Northern Ireland, choose Northern Ireland in Settings.',
+    note:'UK law (Great Britain): one unbroken 20-minute break for shifts over 6 hours (30 minutes over 4.5 hours for under-18s).'},
+  NI:null, // filled in below: same limits as GB, Northern Ireland wording
   AU:{rest:10,restTxt:'10 needed between finishing one day and starting the next, or 8 at a roster changeover',brk:h=>h>6?30:0,
     brkTxt:'an unpaid meal break of at least 30 minutes, taken after the first 2 hours and within the first 6, for more than 6 hours',
     day:11.5,dayTxt:'full-time and part-time staff can work up to 11.5 ordinary hours a day',maxDays:99,minShift:2,minTxt:'casuals must be paid for at least 2 hours each time they\'re called in',weekInfo:38,
@@ -749,7 +756,11 @@ const RULES={
     note:'Hospitality Award (Australia): unpaid meal break of at least 30 minutes for shifts over 6 hours. Check your own award or agreement.'},
   GBY:{young:true,rest:12,brk:h=>h>4.5?30:0,brkTxt:'a 30-minute break for more than 4.5 hours',day:8,maxWeek:40,maxDays:6,daysTxt:'under-18s need 48 hours off in a row each week',restTxt:'12 needed for under-18s'}
 };
-const rulesFor=p=>ctry()==='GB'&&p&&p.under18?RULES.GBY:RULES[ctry()]||RULES.IE;
+RULES.NI=Object.assign({},RULES.GB,{
+  foot:'Based on the basics of the Working Time Regulations (Northern Ireland) 2016: a 20-minute break when working more than 6 hours, 11 hours\' rest between working days, 24 hours off each week (or 48 a fortnight), and an average 48-hour week unless the worker opts out in writing. Tick "Under 18" on a person for the young-worker rules. Keep records showing breaks and rest are given.',
+  note:'Northern Ireland law: one unbroken 20-minute break for shifts over 6 hours (30 minutes over 4.5 hours for under-18s).'});
+const ukLike=()=>ctry()==='GB'||ctry()==='NI';  // both use the UK young-worker rules (RULES.GBY)
+const rulesFor=p=>ukLike()&&p&&p.under18?RULES.GBY:RULES[ctry()]||RULES.IE;
 const defaultBrk=h=>(RULES[ctry()]||RULES.IE).brk(h);
 function weekChecks(days){const out=[];
   db.staff.forEach(p=>{const R=rulesFor(p),nm=p.name.split(' ')[0]+(R.young?' (under 18)':'');const list=[];[addDays(days[0],-1),...days].forEach(d=>shiftsOn(p.id,d).filter(s=>!s.sick&&s.start&&s.end).forEach(s=>{const[a,b]=shiftSpan(d,s);list.push({d,s,a,b})}));
@@ -893,7 +904,7 @@ function openShiftEditor(id){const s=db.shifts.find(x=>x.id===id);if(!s)return;c
 // ---------- team ----------
 function renderTeam(){if($('tRole'))$('tRole').outerHTML=roleSelect('tRole',$('tRole').value||'');
   $('roleList').innerHTML=db.roles.length?db.roles.map((r,i)=>{const n=db.staff.filter(p=>p.role===r).length;return`<div class="listrow"><span><b>${esc(r)}</b> <span class="note">${n} ${n===1?'person':'people'}</span></span><button class="btn ghost sm" data-delrole="${i}">Remove</button></div>`}).join(''):'<p class="empty">No roles yet. Add one above.</p>';
-  $('staffList').innerHTML=db.staff.length?db.staff.map(p=>`<div class="listrow"><span><b>${esc(p.name)}</b> <span class="note">${[p.role,p.phone,p.email,p.rate?cur()+p.rate+'/h':'',p.contract?p.contract+' h/week':'',p.under18&&ctry()==='GB'?'Under 18':''].filter(Boolean).map(esc).join(' · ')}</span>${p.notes?`<br><span class="note">${esc(p.notes)}</span>`:''}</span><span class="btns"><button class="btn ghost sm" data-editstaff="${esc(p.id)}">Edit</button><button class="btn ghost sm" data-delstaff="${esc(p.id)}">Remove</button></span></div>`).join(''):'<p class="empty">No one added yet.</p>';
+  $('staffList').innerHTML=db.staff.length?db.staff.map(p=>`<div class="listrow"><span><b>${esc(p.name)}</b> <span class="note">${[p.role,p.phone,p.email,p.rate?cur()+p.rate+'/h':'',p.contract?p.contract+' h/week':'',p.under18&&ukLike()?'Under 18':''].filter(Boolean).map(esc).join(' · ')}</span>${p.notes?`<br><span class="note">${esc(p.notes)}</span>`:''}</span><span class="btns"><button class="btn ghost sm" data-editstaff="${esc(p.id)}">Edit</button><button class="btn ghost sm" data-delstaff="${esc(p.id)}">Remove</button></span></div>`).join(''):'<p class="empty">No one added yet.</p>';
   $('tplList').innerHTML=db.templates.length?db.templates.map(t=>`<div class="listrow"><span><span class="dot" style="background:${esc(t.color)}"></span><b>${esc(t.name)}</b> <span class="note">${esc(t.start)}–${esc(t.end)} · ${fmt(Math.max(0,hrs(t.start,t.end)-(db.settings.paidBreaks?0:(+t.brk||0)/60)))} h ${db.settings.paidBreaks?'paid':'paid after break'}</span></span><span class="btns"><label class="brkIn">Break <input type="number" min="0" step="5" inputmode="numeric" value="${+t.brk||0}" data-tplbrk="${esc(t.id)}" aria-label="Break minutes for ${esc(t.name)}"> min</label><label class="brkIn">Min staff <input type="number" min="0" step="1" inputmode="numeric" value="${+t.min||0}" data-tplmin="${esc(t.id)}" aria-label="Minimum staff for ${esc(t.name)}"></label><button class="btn ghost sm" data-deltpl="${esc(t.id)}">Remove</button></span></div>`).join(''):'<p class="empty">No shift types yet.</p>';
 }
 $('addStaff').onclick=()=>{const name=$('tName').value.trim();if(!name){toast('Add a name');return}
@@ -907,7 +918,7 @@ function openPersonEditor(id){const p=staffById(id);if(!p)return;
     <div class="pgrid">${PFIELDS.map(fld).join('')}</div>
     <div style="margin-top:12px;border-top:1px solid var(--line);padding-top:10px"><b>Time off</b><p class="note" style="margin:2px 0 6px">Booked-off days show on the rota, and you're warned if a shift lands on one. This saves straight away.</p><div id="toList"></div>
       <div class="row" style="align-items:end;margin-top:6px"><div><label class="f" for="toFrom">From</label><input type="date" id="toFrom"></div><div><label class="f" for="toTo">To</label><input type="date" id="toTo"></div><div><label class="f" for="toWhy">Reason</label><select id="toWhy"><option>Holiday</option><option>Unavailable</option><option>Appointment</option><option>Other</option></select></div><div><button class="btn ghost" id="toAdd" style="width:100%">Book off</button></div></div></div>
-    ${ctry()==='GB'?`<label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-top:10px"><input type="checkbox" id="pf_u18" style="width:auto" ${p.under18?'checked':''}> Under 18 (uses the UK young-worker rules: 30-minute breaks, 12 hours' rest, 8 hours a day, 40 a week)</label>`:''}
+    ${ukLike()?`<label style="display:flex;gap:8px;align-items:center;font-size:14px;margin-top:10px"><input type="checkbox" id="pf_u18" style="width:auto" ${p.under18?'checked':''}> Under 18 (uses the ${ctry()==='NI'?'Northern Ireland':'UK'} young-worker rules: 30-minute breaks, 12 hours' rest, 8 hours a day, 40 a week)</label>`:''}
     <div class="pgrid" style="margin-top:8px"><div><label class="f" for="pf_contact">Send rota by</label><select id="pf_contact"><option value="whatsapp" ${p.contact!=='text'?'selected':''}>WhatsApp</option><option value="text" ${p.contact==='text'?'selected':''}>Text message</option></select></div></div>
     <div class="btns" style="margin-top:16px;justify-content:space-between"><span class="btns"><button class="btn" id="mSave">Save</button><button class="btn ghost" id="mCancel">Cancel</button></span><button class="btn danger" id="mDel">Remove person</button></div></div></div>`;
   $('mSave').onclick=async()=>{const np=$('pf_pin').value.trim();if(np&&!PIN_RE.test(np)){toast('The clock-in PIN must be 4 digits');return}
@@ -1389,9 +1400,10 @@ $('paidBreaks').checked=!!db.settings.paidBreaks;$('paidBreaks').onchange=()=>{d
 showVenue();
 // country: currency, date style, phone codes, working-time checks and the notice text all follow it
 const NOTICE_TXT={IE:'Useful if anyone asks.',
-  GB:'In the UK, the Employment Rights Act 2025 will give workers a right to reasonable notice of shifts, and to payment when a shift is cancelled, moved or cut short at short notice. Expected in 2027, details not final. This log shows how much notice each change gave.',
+  GB:'In Great Britain, the Employment Rights Act 2025 will give workers a right to reasonable notice of shifts, and to payment when a shift is cancelled, moved or cut short at short notice. Expected in 2027, details not final. This log shows how much notice each change gave.',
+  NI:'Northern Ireland: the Employment Rights Act 2025 doesn\'t apply here. The Good Jobs Bill may bring similar shift-notice rules; not law yet.',
   AU:'Useful if anyone asks about roster changes.'};
-const COUNTRY_TXT={IE:'Money in euro (€), Irish working-time checks, and Irish (+353) numbers for WhatsApp.',GB:'Money in pounds (£), UK working-time checks (Great Britain and Northern Ireland), and UK (+44) numbers for WhatsApp.',AU:'Money in Australian dollars (A$), rostering checks based on the Hospitality Award, and Australian (+61) numbers for WhatsApp.'};
+const COUNTRY_TXT={IE:'Money in euro (€), Irish working-time checks, and Irish (+353) numbers for WhatsApp.',GB:'Money in pounds (£), working-time checks for Great Britain (England, Scotland and Wales), and UK (+44) numbers for WhatsApp. For a venue in Northern Ireland, choose Northern Ireland.',NI:'Money in pounds (£), Northern Ireland working-time checks, and UK (+44) numbers for WhatsApp.',AU:'Money in Australian dollars (A$), rostering checks based on the Hospitality Award, and Australian (+61) numbers for WhatsApp.'};
 function applyCountry(){const c=ctry();$('country').value=c;document.querySelectorAll('.curSym').forEach(e=>e.textContent=cur());
   $('ruleNote').textContent=(RULES[c]||RULES.IE).note;$('noticeLaw').textContent=NOTICE_TXT[c];$('countryNote').textContent=COUNTRY_TXT[c]}
 $('country').onchange=()=>{db.settings.country=$('country').value;save();applyCountry();refreshAll();if(!$('week').classList.contains('hide'))renderWeek();toast('Country set to '+$('country').selectedOptions[0].textContent)};
