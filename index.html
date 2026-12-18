@@ -727,6 +727,13 @@ function shiftSpan(d,s){const[sh,sm]=s.start.split(':').map(Number),[eh,em]=s.en
 //   usually no more than 8 hours a day or 40 a week. Employers must keep records showing breaks and rest are given (Acas).
 //   Employment Rights Act 2025: reasonable notice of shifts and pay for short-notice cancellations, expected in 2027, details not final
 //   (gov.uk ERA factsheet "zero hours and similar contracts"; CIPD).
+// Australia (rostering only, no pay or penalty rates): Hospitality Industry (General) Award 2020, MA000009
+//   awards.fairwork.gov.au/MA000009.html · fairwork.gov.au (breaks page). Defaults, labelled "check your own award or agreement":
+//   over 5 and up to 6 hours: unpaid meal break of up to 30 min if the employee asks (info only);
+//   over 6 hours: unpaid meal break of at least 30 min, after the first 2 hours and within the first 6 (warn if under 30);
+//   over 8 and up to 10 hours: plus a paid 20-min rest break (or two 10-min); over 10 hours: plus two paid 20-min rest breaks (info);
+//   at least 10 hours between finishing one day and starting the next (8 at a roster changeover); up to 11.5 ordinary hours a day
+//   for full-time and part-time staff; casuals paid at least 2 hours per engagement; full-time average 38 ordinary hours a week.
 const RULES={
   IE:{rest:11,brk:h=>h>6?30:h>4.5?15:0,week:48,weekTxt:'the limit is an average of 48 a week over 4 months',maxDays:7,daysTxt:'needs 24 hours off in a row each week, or 48 over two weeks',
     foot:'Based on the basics of the Organisation of Working Time Act (Ireland): 11 hours\' rest between working days, breaks of 15 minutes after 4½ hours and 30 after 6, and an average 48-hour week. Rules differ for under-18s.',
@@ -734,6 +741,12 @@ const RULES={
   GB:{rest:11,brk:h=>h>6?20:0,brkTxt:'one unbroken 20-minute break, not at the start or end of the shift, for more than 6 hours',week:48,weekTxt:'the limit is an average of 48 a week, usually over 17 weeks, unless they\'ve opted out in writing',maxDays:7,daysTxt:'needs 24 hours off in a row each week, or 48 over two weeks',
     foot:'Based on the basics of the UK Working Time Regulations 1998 (Northern Ireland has the same rules): a 20-minute break when working more than 6 hours, 11 hours\' rest between working days, 24 hours off each week (or 48 a fortnight), and an average 48-hour week unless the worker opts out in writing. Tick "Under 18" on a person for the young-worker rules. Keep records showing breaks and rest are given.',
     note:'UK law: one unbroken 20-minute break for shifts over 6 hours (30 minutes over 4.5 hours for under-18s).'},
+  AU:{rest:10,restTxt:'10 needed between finishing one day and starting the next, or 8 at a roster changeover',brk:h=>h>6?30:0,
+    brkTxt:'an unpaid meal break of at least 30 minutes, taken after the first 2 hours and within the first 6, for more than 6 hours',
+    day:11.5,dayTxt:'full-time and part-time staff can work up to 11.5 ordinary hours a day',maxDays:99,minShift:2,minTxt:'casuals must be paid for at least 2 hours each time they\'re called in',weekInfo:38,
+    shiftInfo:h=>h>10?'two paid 20-minute rest breaks are due as well as the meal break. Paid rest breaks count as worked time, so don\'t add them to the break minutes':h>8?'a paid 20-minute rest break (or two of 10 minutes) is due as well as the meal break. Paid rest breaks count as worked time, so don\'t add them to the break minutes':h>5&&h<=6?'they can ask for an unpaid meal break of up to 30 minutes':'',
+    foot:'Based on the Hospitality Award (Hospitality Industry (General) Award 2020) — check your own award or agreement. Meal break of at least 30 minutes (unpaid) for shifts over 6 hours, paid rest breaks on longer shifts, 10 hours between days (8 at a roster changeover), up to 11.5 ordinary hours a day, casuals paid at least 2 hours, and full-time staff average 38 ordinary hours a week. Floor Call doesn\'t work out pay or penalty rates.',
+    note:'Hospitality Award (Australia): unpaid meal break of at least 30 minutes for shifts over 6 hours. Check your own award or agreement.'},
   GBY:{young:true,rest:12,brk:h=>h>4.5?30:0,brkTxt:'a 30-minute break for more than 4.5 hours',day:8,maxWeek:40,maxDays:6,daysTxt:'under-18s need 48 hours off in a row each week',restTxt:'12 needed for under-18s'}
 };
 const rulesFor=p=>ctry()==='GB'&&p&&p.under18?RULES.GBY:RULES[ctry()]||RULES.IE;
@@ -742,11 +755,15 @@ function weekChecks(days){const out=[];
   db.staff.forEach(p=>{const R=rulesFor(p),nm=p.name.split(' ')[0]+(R.young?' (under 18)':'');const list=[];[addDays(days[0],-1),...days].forEach(d=>shiftsOn(p.id,d).filter(s=>!s.sick&&s.start&&s.end).forEach(s=>{const[a,b]=shiftSpan(d,s);list.push({d,s,a,b})}));
     list.sort((x,y)=>x.a-y.a);
     for(let i=1;i<list.length;i++){const g=(list[i].a-list[i-1].b)/36e5;if(list[i].d!==list[i-1].d&&days.includes(list[i].d)&&g<R.rest)out.push({p,d:list[i].d,t:`${nm}: only ${fmt(Math.max(0,g))} hours' rest before ${short(list[i].d)} (${R.restTxt||R.rest+' needed between working days'})`})}
-    let tot=0,worked=0;days.forEach(d=>{const sh=shiftsOn(p.id,d);let dayH=0;if(sh.some(s=>!s.sick&&s.start))worked++;sh.forEach(s=>{tot+=wh(s);dayH+=wh(s);if(s.sick||!s.start)return;const len=hrs(s.start,s.end),b=brkOf(s),need=R.brk(len);if(need&&b<need)out.push({p,d,t:`${nm}, ${short(d)} ${s.start}–${s.end}: ${b?b+' min':'no'} break (${R.brkTxt?'needs '+R.brkTxt:'at least '+need+' min needed for a shift that long'})`})});
-      if(R.day&&dayH>R.day)out.push({p,d,t:`${nm}: ${fmt(dayH)} hours on ${short(d)} (usually no more than ${R.day} a day)`});
+    let tot=0,worked=0;days.forEach(d=>{const sh=shiftsOn(p.id,d);let dayH=0;if(sh.some(s=>!s.sick&&s.start))worked++;sh.forEach(s=>{tot+=wh(s);dayH+=wh(s);if(s.sick||!s.start)return;const len=hrs(s.start,s.end),b=brkOf(s),need=R.brk(len);
+        if(R.minShift&&len<R.minShift)out.push({p,d,t:`${nm}, ${short(d)} ${s.start}–${s.end}: only ${fmt(len)} hours (${R.minTxt})`});
+        {const inf=R.shiftInfo&&R.shiftInfo(len);if(inf)out.push({p,d,info:true,t:`${nm}, ${short(d)} ${s.start}–${s.end}: ${inf}`})}
+        if(need&&b<need)out.push({p,d,t:`${nm}, ${short(d)} ${s.start}–${s.end}: ${b?b+' min':'no'} break (${R.brkTxt?'needs '+R.brkTxt:'at least '+need+' min needed for a shift that long'})`})});
+      if(R.day&&dayH>R.day)out.push({p,d,t:`${nm}: ${fmt(dayH)} hours on ${short(d)} (${R.dayTxt||'usually no more than '+R.day+' a day'})`});
       const o=offOn(p.id,d);if(o&&sh.some(s=>!s.sick))out.push({p,d,t:`${nm} is booked off on ${short(d)}${o.why?' ('+o.why+')':''} but has a shift`})});
     if(R.week&&tot>R.week)out.push({p,t:`${nm}: ${fmt(tot)} hours this week (${R.weekTxt})`});
     if(R.maxWeek&&tot>R.maxWeek)out.push({p,t:`${nm}: ${fmt(tot)} hours this week (usually no more than ${R.maxWeek} a week)`});
+    if(R.weekInfo&&tot>R.weekInfo)out.push({p,info:true,t:`${nm}: ${fmt(tot)} hours this week. Full-time staff average 38 ordinary hours a week; hours above that may be overtime under the Award`});
     if(worked>=R.maxDays)out.push({p,t:`${nm} works ${worked} days (${R.daysTxt})`})});
   return out}
 function renderChecks(days){const all=weekChecks(days),c=all.filter(x=>!x.info),info=all.filter(x=>x.info),el=$('checksBar'),R=RULES[ctry()]||RULES.IE;el.classList.toggle('hide',!all.length);if(!all.length)return;
