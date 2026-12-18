@@ -315,6 +315,7 @@ table.stockT{width:100%;border-collapse:collapse}
   .rota td.cell:empty::after{content:''!important}.rota td.cell.changed::after{content:''}
   .printHead{display:block;font:700 18px/1.3 system-ui,sans-serif;margin:0 0 8px}.printHead small{display:block;font-weight:400;font-size:11px;color:#555}
   .weekbar,.weekbar h2{display:none!important}}
+.socialBox{display:flex;flex-direction:column;gap:8px;margin:10px 0 2px}.socialBtn{width:100%;justify-content:center}.orLine{display:flex;align-items:center;gap:10px;color:var(--muted);font-size:13px;margin:6px 0 0}.orLine::before,.orLine::after{content:'';flex:1;height:1px;background:var(--line)}
 </style>
 </head>
 <body>
@@ -1176,10 +1177,11 @@ function pill(state,text){const p=$('syncPill');if(!p)return;p.classList.remove(
 function openAuth(mode){mode=mode||(joinCode?'create':'signin');
   $('modalHost').innerHTML=`<div class="modalBack top" id="mb"><div class="modal"><h3>${joinCode?'Join your team on Floor Call':'Team sign-in'}</h3>
     <div class="authTabs"><button class="btn ${mode==='signin'?'':'ghost'} sm" id="aSignin">Sign in</button><button class="btn ${mode==='create'?'':'ghost'} sm" id="aCreate">Create login</button></div>
-    <label class="f" for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" inputmode="email">
-    <label class="f" for="aPass">Password</label><input id="aPass" type="password" autocomplete="${mode==='create'?'new-password':'current-password'}" placeholder="${mode==='create'?'At least 8 characters':''}">
     ${mode==='create'?`<label class="f" for="aCode">Invite code from your manager</label><input id="aCode" value="${esc(joinCode||'')}" placeholder="Leave blank if you're setting up a new venue" autocapitalize="characters">
       <div id="aNewVenue" class="${joinCode?'hide':''}"><label class="f" for="aVenue">Venue name (new venues only)</label><input id="aVenue" value="${esc(db.settings.venue||'')}"></div>`:''}
+    <div id="aSocial" class="socialBox hide"></div>
+    <label class="f" for="aEmail">Email</label><input id="aEmail" type="email" autocomplete="email" inputmode="email">
+    <label class="f" for="aPass">Password</label><input id="aPass" type="password" autocomplete="${mode==='create'?'new-password':'current-password'}" placeholder="${mode==='create'?'At least 8 characters':''}">
     <p class="note" id="aMsg" style="min-height:1em"></p>
     <div class="btns" style="margin-top:6px"><button class="btn" id="aGo">${mode==='create'?'Create login':'Sign in'}</button><button class="btn ghost" id="mCancel">Not now</button>${mode==='signin'?'<button class="btn ghost sm" id="aForgot" style="margin-left:auto">Forgot password</button>':''}</div>
     <p class="note" style="margin-top:10px">Your login is only for Floor Call. Managers see the full rota and staff details; staff see the published rota and their own requests.</p></div></div>`;
@@ -1198,7 +1200,35 @@ function openAuth(mode){mode=mode||(joinCode?'create':'signin');
       }else{const{error}=await cloud.client.auth.signInWithPassword({email:em,password:pw});if(error)throw error}
       closeModal();if(joinCode)history.replaceState(null,'',location.pathname);await afterSignIn(true);
     }catch(e){msg(cErr(e));$('aGo').disabled=false}};
-  setTimeout(()=>{const el=$('aEmail');if(el)el.focus()},50)}
+  renderSocial(mode);
+  setTimeout(()=>{const el=$(mode==='create'?'aCode':'aEmail');if(el&&!(mode==='create'&&joinCode))el.focus()},50)}
+
+// --- one-tap sign-in (Google, Microsoft, Apple, Facebook): a button shows only once that provider is switched on in Supabase
+const SOCIAL=[['google','Google'],['azure','Microsoft'],['apple','Apple'],['facebook','Facebook']];
+async function socialOn(){if(cloud.providers)return cloud.providers;
+  try{const ctl=new AbortController();setTimeout(()=>ctl.abort(),4000);
+    const r=await fetch(CLOUD.url+'/auth/v1/settings',{headers:{apikey:CLOUD.key},signal:ctl.signal});const j=await r.json();
+    cloud.providers=SOCIAL.filter(([k])=>j.external&&j.external[k]);}catch(e){cloud.providers=[]}
+  return cloud.providers}
+async function renderSocial(mode){const box=$('aSocial');if(!box)return;const list=await socialOn();if(!list.length||!$('aSocial'))return;
+  box.innerHTML=list.map(([k,n])=>`<button class="btn ghost socialBtn" data-prov="${k}">Continue with ${n}</button>`).join('')+'<p class="orLine"><span>or use your email</span></p>';
+  box.classList.remove('hide');
+  box.querySelectorAll('[data-prov]').forEach(b=>b.onclick=async()=>{
+    const code=(($('aCode')&&$('aCode').value)||'').trim();
+    const pend={mode,code,venue:($('aVenue')&&$('aVenue').value.trim())||db.settings.venue||'',me:db.settings.me||'',at:Date.now()};
+    try{sessionStorage.setItem('fc-oauth',JSON.stringify(pend))}catch(e){}
+    b.disabled=true;$('aMsg').textContent='Opening '+b.textContent.replace('Continue with ','')+'…';
+    const opt={redirectTo:location.origin+location.pathname};if(b.dataset.prov==='azure')opt.scopes='email';
+    const{error}=await cloud.client.auth.signInWithOAuth({provider:b.dataset.prov,options:opt});
+    if(error){$('aMsg').textContent=cErr(error);b.disabled=false}})}
+// after coming back from Google or Microsoft: finish joining with the invite code, or set up the new venue
+async function finishSocial(){let p=null;try{p=JSON.parse(sessionStorage.getItem('fc-oauth')||'null');sessionStorage.removeItem('fc-oauth')}catch(e){}
+  if(!p||Date.now()-(p.at||0)>30*60*1000)return false;
+  try{if(p.code){const r=await cloud.client.rpc('claim_invite',{p_code:p.code});if(r.error&&!/already in this venue/.test(r.error.message||''))throw r.error}
+    else if(p.mode==='create'){const{data:mem}=await cloud.client.from('members').select('id').eq('user_id',cloud.session.user.id).limit(1);
+      if(!mem||!mem.length){const r=await cloud.client.rpc('create_venue',{p_name:p.venue||'My venue',p_display:p.me||''});if(r.error)throw r.error}}
+  }catch(e){longToast(cErr(e))}
+  return true}
 
 async function cloudSignOut(){if(cloud.dirty)await pushNow();await cloud.client.auth.signOut();Object.assign(cloud,{session:null,venue:null,member:null,role:null,version:0,dirty:false,members:[],requests:[],myRequests:[]});
   setStaffMode(false);pill(null,'Not signed in');renderCloudCard();renderAccess();renderMgrRequests();toast('Signed out')}
@@ -1208,7 +1238,7 @@ async function afterSignIn(fresh){
   const{data:{session}}=await cloud.client.auth.getSession();cloud.session=session;if(!session){pill(null,'Not signed in');renderCloudCard();return}
   const{data:mem,error}=await cloud.client.from('members').select('id,venue_id,role,staff_key,display_name,venues(name)').eq('user_id',session.user.id).order('created_at');
   if(error){pill('err','Sync error');toast(cErr(error));return}
-  if(!mem||!mem.length){pill('err','No venue');renderCloudCard();if(fresh)longToast('Signed in, but this login isn\'t linked to a venue yet. Ask your manager for an invite code.');return}
+  if(!mem||!mem.length){pill('err','No venue');renderCloudCard();if(fresh)longToast('Signed in, but this login isn\'t linked to a venue yet. Ask your manager for an invite code, or set up a new venue under Create login.');return}
   const m=mem.find(x=>x.role!=='staff')||mem[0];cloud.member=m;cloud.venue=m.venue_id;cloud.role=m.role;cloud.venueName=m.venues?.name||'';
   if(isMgr()){setStaffMode(false);await pullState(fresh);await loadMembers();await loadRequests();startPolling()}
   else{setStaffMode(true);await loadMine();startPolling()}
@@ -1375,7 +1405,8 @@ async function cloudInit(){if(!cloudOn())return;renderCloudCard();
   cloud.client=window.supabase.createClient(CLOUD.url,CLOUD.key,{auth:{persistSession:true,autoRefreshToken:true,storageKey:'shiftdesk-auth'}});
   cloud.client.auth.onAuthStateChange((ev,session)=>{cloud.session=session;if(ev==='PASSWORD_RECOVERY'){const np=prompt('Type a new password (at least 8 characters)');if(np)cloud.client.auth.updateUser({password:np}).then(r=>toast(r.error?cErr(r.error):'Password changed'))}});
   const{data:{session}}=await cloud.client.auth.getSession();
-  if(session)await afterSignIn(false);else{pill(null,'Not signed in');if(joinCode)setTimeout(()=>openAuth('create'),500)}}
+  if(session){cloud.session=session;const social=await finishSocial();if(/[?&](code|error)=/.test(location.search)||location.hash.includes('access_token'))history.replaceState(null,'',location.pathname);await afterSignIn(social)}
+  else{pill(null,'Not signed in');const q=new URLSearchParams(location.search);if(q.get('error_description')){longToast('Sign-in didn\'t finish: '+q.get('error_description'));history.replaceState(null,'',location.pathname)}if(joinCode)setTimeout(()=>openAuth('create'),500)}}
 cloudInit();
 /*CLOUD-END*/
 save();renderRota();if(!db.seenGuide&&!joinCode)setTimeout(()=>openGuide(0),400);
