@@ -37,6 +37,11 @@ nav button:hover{background:var(--soft);color:var(--ink)}
 nav button.on{background:var(--accent-soft);color:var(--accent)}
 nav button svg{width:18px;height:18px;flex:none}
 main{max-width:1180px;margin:auto;padding:20px}
+body.rotaFull .top,body.rotaFull #privTip,body.rotaFull #backupTip,body.rotaFull #todayCard,body.rotaFull #weekSum,body.rotaFull #reqCardMgr,body.rotaFull #exBanner,body.rotaFull #rotaEmpty,body.rotaFull #qAdd,body.rotaFull #pubBar,body.rotaFull #syncPill{display:none!important}
+body.rotaFull main{max-width:none;padding:10px 14px}body.rotaFull #rota>.card{margin-bottom:10px;padding:12px}body.rotaFull .weekbar{margin-bottom:8px}
+body.rotaFull .gridwrap{max-height:calc(100vh - 210px);overflow:auto}body.rotaFull table.rota{min-width:0}
+body.rotaFull .rota thead th{position:sticky;top:0;z-index:2}body.rotaFull .rota th.day{min-width:0}
+body.rotaFull #fullRota{background:#f2b134;border-color:#d99a1e;color:#111}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;margin-bottom:16px;box-shadow:var(--shadow)}
 .card h2{margin:0 0 4px;font-size:16px}
 .sub{margin:0 0 14px;color:var(--muted);font-size:13px}
@@ -325,7 +330,7 @@ table.stockT{width:100%;border-collapse:collapse}
   <div class="todayCard" id="todayCard"></div>
   <div class="weekbar">
     <div class="btns"><button class="btn ghost sm" id="prevWk" aria-label="Previous week">‹</button><h2 id="weekTitle"></h2><button class="btn ghost sm" id="nextWk" aria-label="Next week">›</button><button class="btn ghost sm" id="thisWk">This week</button></div>
-    <div class="btns"><button class="btn ghost sm" id="copyPrev">Copy last week</button><button class="btn ghost sm" id="clearWk">Clear week</button></div>
+    <div class="btns"><button class="btn ghost sm" id="copyPrev">Copy last week</button><button class="btn ghost sm" id="clearWk">Clear week</button><button class="btn ghost sm" id="fullRota" title="Show the rota on the whole screen">⛶ Full screen</button></div>
   </div>
   <div class="weekSum" id="weekSum">
   </div>
@@ -1020,6 +1025,13 @@ function weekSummaryText(){const days=weekDays(week),S=db.settings;let walk=0,bo
   return(t+`\nThanks,\n${S.me||''}`).trim()}
 $('copyWeek').onclick=()=>copyText(weekSummaryText(),'Week summary copied','Week summary');
 $('incTime').onclick=()=>{const ta=$('inc'),n=new Date(),hm=pad(n.getHours())+':'+pad(n.getMinutes());ta.value=(ta.value&&!ta.value.endsWith('\n')?ta.value+'\n':ta.value)+hm+' ';ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);ta.dispatchEvent(new Event('input'))};
+// ---------- full-screen rota ----------
+function setRotaFull(on){document.body.classList.toggle('rotaFull',on);$('fullRota').textContent=on?'✕ Exit full screen':'⛶ Full screen';
+  if(on){showTab('rota');const el=document.documentElement;if(el.requestFullscreen&&!document.fullscreenElement)el.requestFullscreen().catch(()=>{})}
+  else if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen().catch(()=>{});window.scrollTo(0,0)}
+$('fullRota').onclick=()=>setRotaFull(!document.body.classList.contains('rotaFull'));
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('rotaFull'))setRotaFull(false)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('rotaFull')&&!document.querySelector('.modalBack'))setRotaFull(false)});
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
 function longToast(m){toast(m);clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').classList.remove('show'),5000)}
 $('exportCsv').onclick=()=>{setTimeout(()=>longToast('🔒 Payroll file downloaded. Keep it somewhere private.'),300);const days=weekDays(week);const ie=d=>d.split('-').reverse().join('/');const money=n=>n.toFixed(2);
